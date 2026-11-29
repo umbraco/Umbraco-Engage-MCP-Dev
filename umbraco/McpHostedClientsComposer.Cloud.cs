@@ -95,8 +95,8 @@ public class RegisterMcpHostedClientsHandler
             DisplayName: "Umbraco Engage MCP Worker",
             WorkerOrigins:
             [
-                "https://engage.developer.17.mcp.umbraco.ai",
-                "https://engage.developer.17.dev.mcp.umbraco.ai",
+                "https://engage.developer.18.mcp.umbraco.ai",
+                "https://engage.developer.18.dev.mcp.umbraco.ai",
             ]),
     ];
 
