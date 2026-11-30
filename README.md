@@ -13,7 +13,7 @@ An MCP (Model Context Protocol) server for [Umbraco Engage](https://umbraco.com/
 
 The MCP server authenticates using an Umbraco API user, ensuring secure, permission-based access to the Umbraco Engage API. Credentials are provided via OAuth2 client credentials and used for every request to the Engage Management API.
 
-It chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco-cms/mcp-dev), proxying its tools with a `cms:` prefix. This gives your AI agent access to both Engage and CMS capabilities in a single session — useful when personalization, A/B tests, or campaigns need to reference real documents, media, or content types.
+It chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco-cms/mcp-dev), proxying its tools with a `cms--` prefix. This gives your AI agent access to both Engage and CMS capabilities in a single session — useful when personalization, A/B tests, or campaigns need to reference real documents, media, or content types.
 
 ## Which version for which Umbraco
 
@@ -157,11 +157,20 @@ For example, `UMBRACO_INCLUDE_SLICES=read,list` registers only read and list too
 
 ## CMS MCP Server Chaining
 
-This server automatically chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco-cms/mcp-dev), sharing the same API user credentials. All CMS tools are proxied with a `cms:` prefix (e.g. `cms:get-document`, `cms:list-media`).
+This server automatically chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco-cms/mcp-dev), sharing the same API user credentials. All CMS tools are proxied with a `cms--` prefix (e.g. `cms--get-document`, `cms--get-media-root`).
 
 This means your AI agent can work with both Engage and CMS content in a single conversation without needing to configure two separate MCP servers. Any mode, collection, and slice filter configuration is passed through to the chained server.
 
 To disable chaining, set `DISABLE_MCP_CHAINING=true`.
+
+The hosted (Cloudflare Worker) server chains the same CMS tools, with the same `cms--` prefix,
+in-process rather than as a subprocess, using the signed-in backoffice user's token. By default
+its consent screen has no tool choices, as in the CMS editor MCP, and every Engage and CMS tool is
+available. Set `ENABLE_CONSENT_TOOL_SELECTION=true` on the Worker to let users pick tool groups.
+There the CMS tools are **opt-in**: the CMS groups have their own section, and only the ones
+ticked are added. If you tick only CMS groups, tick the Engage groups you want too, or the Engage
+tools are left out. `DISABLE_MCP_CHAINING=true` on the Worker leaves the CMS tools out, as it
+does over stdio.
 
 ## License
 
