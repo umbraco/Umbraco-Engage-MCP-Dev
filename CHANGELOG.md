@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [17.5.2] - 2026-11-30
+
+### Added
+
+- The hosted Worker (`src/worker.ts`) now passes Workers tracing (`telemetry: { tracing }` from
+  `cloudflare:workers`) to `@umbraco-cms/mcp-hosted`, matching the CMS and Automate Workers, so
+  `tools/call {tool-name}` spans are emitted once `[observability.traces]` names an OTLP
+  destination in `wrangler.toml`.
+
+### Changed
+
+- `wrangler.toml` and `tests/hosted-e2e/wrangler.e2e.toml`: bumped `compatibility_date` to
+  `2025-04-01` and `nodejs_compat` to `nodejs_compat_v2`, matching the generated deployment
+  config's catalog defaults.
+
 ## [17.5.1] - 2026-11-30
 
 ### Added
@@ -16,8 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Upgraded `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` to `1.1.1`, and bumped
-  `hono`, `@hono/node-server` and `undici` to resolve open security advisories.
+- Upgraded `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` to `1.1.2` (the npm publish
+  retried at this version after the initial `1.1.1` attempt failed Azure's SBOM stage — see
+  `v17.5.1`'s published package), and bumped `hono`, `@hono/node-server` and `undici` to resolve
+  open security advisories.
 
 ## [17.5.0] - 2026-11-16
 
