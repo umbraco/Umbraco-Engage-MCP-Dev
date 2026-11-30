@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [18.2.1] - 2026-11-30
+
+### Added
+
+- The hosted Cloudflare Worker now chains `@umbraco-cms/mcp-dev` in-process, exposing CMS tools
+  alongside Engage's own (a Worker can't spawn the stdio `npx` subprocess the stdio server uses
+  for chaining). Also fixes the Worker's identity, which was still the `mcp-template` starter
+  (example API client, `my-umbraco-mcp` names).
+
+### Changed
+
+- Upgraded `@umbraco-cms/mcp-server-sdk`/`@umbraco-cms/mcp-hosted` to `1.1.1` and
+  `@umbraco-cms/mcp-dev` to `^18.3.0` (Worker-only `devDependencies`/chaining deps).
+
+### Security
+
+- Bumped `hono`, `@hono/node-server` and `undici` (lockfile only).
+
 ## [18.2.0] - 2026-11-16
 
 ### Added
