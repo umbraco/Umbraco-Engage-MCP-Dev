@@ -209,7 +209,7 @@ const collections = [
 // Otherwise it returns and the server continues to start.
 await handleCliCommands(collections, {
   cliFlags: serverConfig.cliFlags,
-  serverName: "my-umbraco-mcp",
+  serverName: "umbraco-engage-mcp",
   serverVersion: packageJson.version,
   filterConfig,
   serverConfig: serverConfig.umbraco,
@@ -249,7 +249,7 @@ const instructions = [versionCheckMessage, engageVersionWarning(engageVersionSta
   .filter(Boolean)
   .join("\n\n");
 const server = new McpServer(
-  { name: "umbraco-engage-editor-mcp", version: packageJson.version },
+  { name: "umbraco-engage-mcp", version: packageJson.version },
   instructions ? { instructions } : undefined,
 );
 
