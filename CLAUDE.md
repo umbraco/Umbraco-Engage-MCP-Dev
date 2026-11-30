@@ -193,7 +193,7 @@ Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and lau
 
 After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string - give the Umbraco 18 site its **own** database (e.g. `umbraco-engage-mcp-v18`): Umbraco can't migrate down, so never point it at a database an Umbraco 17 site has used, or the reverse (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
 
-CI (`.github/workflows/test.yml`) does this from scratch on every push/PR: boots a SQL Server service container, bootstraps `demo-site/` from the template, creates the database and the API user, generates Engage's reporting tables (a brand-new install has never run that background job, and several tools query those tables unconditionally), then runs the integration suite collection-by-collection — each collection in its own `jest` process, to avoid a single long-lived process accumulating enough heap across ~35 collections' worth of real API calls to OOM. Before Umbraco starts, a separate "Run unit tests" step runs the unit tests outside the tool collections (`src/config/__tests__`); `src/testing/__tests__` needs a live Umbraco and is not run in CI.
+CI (`.github/workflows/test.yml`) does this from scratch on every push/PR: boots a SQL Server service container, bootstraps `demo-site/` from the template, creates the database and the API user, generates Engage's reporting tables (a brand-new install has never run that background job, and several tools query those tables unconditionally), then runs the integration suite collection-by-collection — each collection in its own `jest` process, to avoid a single long-lived process accumulating enough heap across ~35 collections' worth of real API calls to OOM. Before Umbraco starts, a separate "Run unit tests" step runs the unit tests outside the tool collections (`src/__tests__`, `src/config/__tests__`); `src/testing/__tests__` needs a live Umbraco and is not run in CI.
 
 If you ever need to rebuild `demo-site-template/` from scratch instead (e.g. bumping the Umbraco/Engage version), the original manual steps were:
 
@@ -249,12 +249,57 @@ Always pass `CAPTURE_RAW_HTTP_RESPONSE` to API methods when using toolkit helper
 
 ## Hosted Worker (`src/worker.ts`)
 
-The template includes a Cloudflare Worker entry point for hosted deployment. Key configuration:
+The Cloudflare Worker entry point for hosted deployment. Key configuration:
 
 - `McpAgent.serve("/mcp", { binding: "MCP_AGENT" })` — use `.serve()` for Streamable HTTP (NOT `.mount()` which is SSE)
 - `new_sqlite_classes` in `wrangler.toml` migrations (agents library requires SQLite-backed DOs)
 - `.dev.vars` — local secrets including `UMBRACO_SERVER_URL` for self-signed cert workaround
 - Umbraco needs the Worker registered as an authorization_code OpenIdDict client via a C# Composer (backoffice UI only supports client_credentials)
+- Local OAuth client ID: `umbraco-back-office-hosted-mcp` (via `demo-site-template/McpOAuthComposer.cs`, a copy of
+  `umbraco/McpOAuthComposer.cs`) — must match `UMBRACO_OAUTH_CLIENT_ID` in `.dev.vars`. A `demo-site/` bootstrapped
+  before it was added needs `npm run umbraco:bootstrap -- --force` (or copy the file across).
+- Umbraco Cloud OAuth client ID: `umbraco-engage-developer-mcp-hosted` (`siteRouting` in `worker.ts`; the
+  `Umbraco.Mcp.HostedAuth` package's `umbraco-{product}-{variant}-mcp-hosted` convention). Every
+  Cloud project the Worker serves must register it.
+- The Engage version guard (`MIN_ENGAGE_VERSION`) is **stdio-only**: it runs once at startup with client
+  credentials, which a multi-site Worker doesn't have, so hosted tools behave as if the version were unknown.
+
+### CMS chaining
+
+stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@18` subprocess (`config/mcp-servers.ts`); a
+Worker can't spawn one, so `worker.ts` chains `@umbraco-cms/mcp-dev` **in-process** with
+`registerChainedTools` from `@umbraco-cms/mcp-hosted`. Same `cms--` prefix, and admin
+readonly/mode/slice settings apply to them too. CMS calls use the signed-in user's token.
+
+The consent screen matches the CMS editor MCP: `worker.ts` leaves `enableConsentToolSelection`
+unset, so `ENABLE_CONSENT_TOOL_SELECTION` decides and it's **off** by default. No tool checkboxes,
+and every Engage and CMS tool is registered. Don't hardcode the option either way, or the env var
+can't turn it on. With it on, the CMS modes get their own section and are **opt-in**
+(`@umbraco-cms/mcp-hosted` behaviour): only the CMS modes ticked (`cms:<mode>`) are registered,
+and ticking only CMS modes leaves out the Engage tools.
+
+`DISABLE_MCP_CHAINING=true` works on the Worker as on stdio: `init()` skips loading `mcp-dev` and
+`registerChainedTools` (`isCmsChainingDisabled` in `worker.ts`), so only Engage tools are
+registered. With tool selection on, the consent screen still lists the CMS modes, because the
+library builds that section from `chainedServers` once at startup; ticking them adds nothing.
+
+The hosted E2E test (`tests/hosted-e2e/`, `npm run test:e2e`, not run in CI) covers both screens and the
+chaining switch. It needs the demo site running plus `@modelcontextprotocol/inspector` pinned at `1.0.1`,
+as in the CMS repos: newer 1.0.x releases drop the Inspector's proxy settings on the OAuth callback and
+never reconnect.
+
+- `@umbraco-cms/mcp-dev` is a **devDependency**: only the Worker bundle uses it, and wrangler builds
+  that from a checkout. Keep its major on this line's Umbraco major (`^18` here on `v18/dev`, `^17` on `dev`).
+- It must share **one copy** of `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` with
+  this package. The hosted library puts the signed-in user's token on its SDK client; a second,
+  nested SDK copy under `mcp-dev` would send every CMS call without it. After bumping either,
+  `npm ls @umbraco-cms/mcp-server-sdk` must show `deduped` under `mcp-dev`.
+- Its collections are imported **on first use**, not at module scope (`umbraco-api/cms-collections-loader.ts`):
+  importing them builds every CMS tool's schemas, and Cloudflare caps Worker startup at 1 s of CPU.
+  `src/__tests__/startup-imports.test.ts` (run in CI's unit-test step) fails on a static import of
+  `mcp-dev` in `worker.ts`. The Engage collections themselves still load at module scope (~150 ms locally).
+- Don't call mcp-dev's `setUmbracoVersion` — it's a module-level global, and one Worker serves many
+  sites. File-path uploads stay off (mcp-dev's default), since a Worker has no filesystem.
 
 Run locally: `npx wrangler dev --port 8787`
 Test with MCP Inspector in Direct mode: `http://localhost:8787/`
