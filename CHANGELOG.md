@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [18.2.2] - 2026-11-30
+
+### Added
+
+- The hosted Cloudflare Worker now passes Workers tracing (`cloudflare:workers`'s `tracing`) to the
+  SDK's `telemetry` option, matching the CMS and Automate Workers, so `tools/call {tool-name}` spans
+  are recorded once `[observability.traces]` in `wrangler.toml` names an OTLP destination.
+
+### Changed
+
+- `wrangler.toml` and the hosted E2E config moved from `compatibility_date` 2025-02-24 +
+  `nodejs_compat` to the catalog defaults the generated deployment config uses (2025-04-01 +
+  `nodejs_compat_v2`), so local runs match what is deployed.
+
 ## [18.2.1] - 2026-11-30
 
 ### Added
