@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [17.5.1] - 2026-11-30
+
+### Added
+
+- The hosted Worker (`src/worker.ts`) now chains the CMS developer MCP in-process (via
+  `registerChainedTools` from `@umbraco-cms/mcp-hosted`), the same `cms--`-prefixed approach used
+  over stdio. CMS calls use the signed-in backoffice user's token; `ENABLE_CONSENT_TOOL_SELECTION`
+  and `DISABLE_MCP_CHAINING` behave the same as on stdio.
+
+### Changed
+
+- Upgraded `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` to `1.1.1`, and bumped
+  `hono`, `@hono/node-server` and `undici` to resolve open security advisories.
+
 ## [17.5.0] - 2026-11-16
 
 ### Added
