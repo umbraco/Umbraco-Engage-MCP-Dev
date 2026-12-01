@@ -23,7 +23,6 @@ import packageCollection from "./umbraco-api/tools/package/index.js";
 import abTestCollection from "./umbraco-api/tools/ab-test/index.js";
 import abTestProjectCollection from "./umbraco-api/tools/ab-test-project/index.js";
 import abTestVariantCollection from "./umbraco-api/tools/ab-test-variant/index.js";
-import addOnsCollection from "./umbraco-api/tools/add-ons/index.js";
 import analyticsCollection from "./umbraco-api/tools/analytics/index.js";
 import annotationsCollection from "./umbraco-api/tools/annotations/index.js";
 import appliedPersonalizationCollection from "./umbraco-api/tools/applied-personalization/index.js";
@@ -57,7 +56,6 @@ export const collections = [
   abTestCollection,
   abTestProjectCollection,
   abTestVariantCollection,
-  addOnsCollection,
   analyticsCollection,
   annotationsCollection,
   appliedPersonalizationCollection,
