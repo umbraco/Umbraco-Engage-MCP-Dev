@@ -5,8 +5,8 @@
 An MCP (Model Context Protocol) server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/) that enables AI-powered marketing, analytics, and personalization workflows. It provides comprehensive access to the Umbraco Engage Management API, allowing your AI agent to run A/B tests, query analytics, manage personas and segments, configure campaigns and goals, inspect visitor profiles, and more — all through natural conversation.
 
 > **Renamed:** this package was previously published as `@umbraco-engage/mcp-dev`. If your MCP
-> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 18) or
-> `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
+> client config still names it, change it to `@umbraco-engage/mcp@beta` (Umbraco 19), `@umbraco-engage/mcp`
+> (Umbraco 18) or `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
 > but update any script that runs the old command directly.
 
 ## Intro
@@ -21,14 +21,15 @@ Install the line that matches your Umbraco major:
 
 | Umbraco | Package version | Source branches |
 |---|---|---|
+| 19 (with Umbraco Engage 19.0.0-rc2 or later) | `19.0.0-beta.x` (npm `beta` dist-tag) | `v19/main`, `v19/dev` |
 | 18 (with Umbraco Engage 18.2.0 or later) | `18.x` | `v18/main`, `v18/dev` |
 | 17 (with Umbraco Engage 17.x) | `17.x` | `main`, `dev` |
 
-Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
+Umbraco 19 isn't released as stable yet, so the Umbraco 19 line is published as `19.0.0-beta.x` under the `beta` dist-tag and needs Umbraco Engage 19.0.0-rc2 or later. Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
 
 The server checks the connected Umbraco's major version at startup and blocks the first tool call with a warning if it doesn't match. Set `UMBRACO_EXPECTED_MAJOR` only to override that deliberately.
 
-Note for contributors: this repo's branch layout is deliberately the reverse of the Umbraco CMS, Forms and Automate MCP repos, which keep their newest major on `main`/`dev` and Umbraco 17 on `v17/*`.
+Note for contributors: this repo's branch layout is deliberately the reverse of the Umbraco CMS, Forms and Automate MCP repos, which keep their newest major on `main`/`dev` and Umbraco 17 on `v17/*`. Here Umbraco 17 is on `main`/`dev`, Umbraco 18 on `v18/*` and Umbraco 19 on `v19/*`.
 
 ## Quick Start
 
@@ -49,7 +50,7 @@ Add the server to your MCP client configuration (Claude Desktop, Cursor, VS Code
   "mcpServers": {
     "umbraco-engage": {
       "command": "npx",
-      "args": ["@umbraco-engage/mcp"],
+      "args": ["@umbraco-engage/mcp@beta"],
       "env": {
         "NODE_TLS_REJECT_UNAUTHORIZED": "0",
         "UMBRACO_CLIENT_ID": "your-api-user-id",
@@ -108,17 +109,16 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `campaigns` | `campaigns`, `campaign-group`, `goal`, `goals`, `annotations` |
 | `scoring` | `content-scoring`, `referral-scoring`, `referral-group` |
 | `profiles` | `profile` |
-| `administration` | `configuration`, `main-switch`, `package`, `add-ons`, `cultures`, `content-types`, `document-type-permissions`, `user-group-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
+| `administration` | `configuration`, `main-switch`, `package`, `cultures`, `content-types`, `document-type-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity`, `start-page` |
 
 ### Collections
 
 | Collection | Tools | Description |
 |---|---|---|
-| `ab-test` | 12 | A/B test CRUD, start/stop, pages, runtime indication, view model |
+| `ab-test` | 15 | A/B test CRUD, start/stop/end, archive, unschedule, pages, runtime indication, view model |
 | `ab-test-project` | 6 | A/B test project CRUD and details |
 | `ab-test-variant` | 7 | Variants: create, disable, details, segment lookup |
-| `add-ons` | 1 | Engage add-on metadata |
-| `analytics` | 2 | Analytics distinct values and ad-hoc query endpoint |
+| `analytics` | 3 | Analytics distinct values, ad-hoc query endpoint and rendered segments |
 | `annotations` | 6 | Global and page annotations CRUD |
 | `applied-personalization` | 6 | Apply personalization to content and segments |
 | `campaign-group` | 6 | Campaign groups, scored / unscored, visitors |
@@ -141,11 +141,11 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `referral-scoring` | 2 | Mark referrals as scored / unscored |
 | `reporting` | 6 | Reporting generation, segment and goal performance |
 | `search-terms` | 1 | Search terms report |
-| `segments` | 6 | Segments CRUD, priority, locations |
+| `segments` | 7 | Segments CRUD, priority, locations, editable segments |
+| `start-page` | 1 | Engage start-page setup status |
 | `statistics` | 1 | Overall Engage statistics |
 | `suspicious-activity` | 1 | Suspicious activity overview |
 | `traffic-filter` | 5 | Traffic filter CRUD |
-| `user-group-permissions` | 3 | User-group-level Engage permissions |
 
 ### Slices
 

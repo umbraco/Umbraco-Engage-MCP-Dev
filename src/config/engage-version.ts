@@ -20,7 +20,9 @@ export const MIN_ENGAGE_VERSION = "19.0.0-rc2";
  * Engage 17.5.0 brought the 17.x Management API in line with 18.2.0). On an
  * older Engage these fail with schema errors or, worse, silently drop fields
  * (e.g. `post-applied-personalization`'s `segmentKey`), so they refuse to run
- * there. The same set is used on the Umbraco 17 and 18 lines.
+ * there. The same set is used on the Umbraco 17, 18 and 19 lines; on 19 the
+ * rc1 -> rc2 changes only touch tools already in it (post-analytics-query,
+ * get-configuration) plus the new rendered-segments tool, which rc1 lacks.
  */
 export const VERSION_SENSITIVE_TOOLS: ReadonlySet<string> = new Set([
   "get-ab-test",
