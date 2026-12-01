@@ -8,7 +8,11 @@
  */
 
 /** Oldest Umbraco Engage release this line's tools are generated against. */
-export const MIN_ENGAGE_VERSION = "18.2.0";
+// The Umbraco 19 line is generated from Engage 19.0.0-rc2's spec. A prerelease
+// sorts below its release, so the minimum names the RC itself: "19.0.0" would
+// refuse rc2. rc1 differs (pageviewsBot metric, useLegacySegmentNames setting,
+// no POST /analytics/rendered-segments), so it stays below the minimum.
+export const MIN_ENGAGE_VERSION = "19.0.0-rc2";
 
 /**
  * Tools whose inputSchema or outputSchema changed when the Umbraco 17 line was
