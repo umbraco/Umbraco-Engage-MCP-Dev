@@ -68,7 +68,6 @@ import segmentsCollection from "./umbraco-api/tools/segments/index.js";
 import statisticsCollection from "./umbraco-api/tools/statistics/index.js";
 import suspiciousActivityCollection from "./umbraco-api/tools/suspicious-activity/index.js";
 import trafficFilterCollection from "./umbraco-api/tools/traffic-filter/index.js";
-import userGroupPermissionsCollection from "./umbraco-api/tools/user-group-permissions/index.js";
 
 // Import MCP client manager (for chaining to other MCP servers)
 import { mcpClientManager } from "./umbraco-api/mcp-client.js";
@@ -199,7 +198,6 @@ const collections = [
   statisticsCollection,
   suspiciousActivityCollection,
   trafficFilterCollection,
-  userGroupPermissionsCollection,
 ];
 
 // handleCliCommands checks --list-tools, --describe-tool, --generate-context, --call.

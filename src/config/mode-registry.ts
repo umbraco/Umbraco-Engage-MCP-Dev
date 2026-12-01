@@ -65,7 +65,6 @@ export const toolModes: ToolModeDefinition[] = [
       'cultures',
       'content-types',
       'document-type-permissions',
-      'user-group-permissions',
       'data-cleanup',
       'traffic-filter',
       'suspicious-activity'

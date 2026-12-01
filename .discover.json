@@ -35,7 +35,6 @@
     "segments",
     "statistics",
     "suspicious-activity",
-    "traffic-filter",
-    "user-group-permissions"
+    "traffic-filter"
   ]
 }

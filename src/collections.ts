@@ -49,7 +49,6 @@ import segmentsCollection from "./umbraco-api/tools/segments/index.js";
 import statisticsCollection from "./umbraco-api/tools/statistics/index.js";
 import suspiciousActivityCollection from "./umbraco-api/tools/suspicious-activity/index.js";
 import trafficFilterCollection from "./umbraco-api/tools/traffic-filter/index.js";
-import userGroupPermissionsCollection from "./umbraco-api/tools/user-group-permissions/index.js";
 
 export const collections = [
   packageCollection,
@@ -82,7 +81,6 @@ export const collections = [
   statisticsCollection,
   suspiciousActivityCollection,
   trafficFilterCollection,
-  userGroupPermissionsCollection,
 ];
 
 export { allModes, allModeNames } from "./config/mode-registry.js";
