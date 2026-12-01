@@ -14,9 +14,6 @@ exports[`get-configuration returns Engage configuration 1`] = `
         "enabled": true,
         "firstRunTime": "",
         "interval": "1.00:00:00",
-        "intervalInSeconds": 86400,
-        "numberOfRows": 1000,
-        "startAfterSeconds": 300,
         "startupDelay": "00:05:00",
       },
       "dataCollection": {
@@ -32,11 +29,12 @@ exports[`get-configuration returns Engage configuration 1`] = `
           ],
         },
         "regexTimeoutInMilliseconds": 100,
-        "requireAnalyticsPermissionForMemberTracking": false,
+        "requireAnalyticsPermissionForMemberTracking": true,
       },
       "dataProcessing": {
         "intervalInSeconds": 30,
         "isProcessingServer": true,
+        "profileBuildCommandTimeout": 5,
         "sessionLengthInMinutes": 30,
       },
       "dataStorage": {
@@ -93,8 +91,11 @@ exports[`get-configuration returns Engage configuration 1`] = `
     },
     "reporting": {
       "dataGenerationEnabled": true,
-      "dataGenerationTime": "04:00:00",
+      "dataGenerationTime": null,
+      "isDataGenerationTimeAutomatic": true,
+      "queryCommandTimeout": 120,
       "reportingTimeZone": "NORMALIZED_TIMEZONE",
+      "resolvedDataGenerationTime": "NORMALIZED_TIME",
       "timezone": null,
     },
     "segmentation": {
@@ -106,7 +107,6 @@ exports[`get-configuration returns Engage configuration 1`] = `
       "suspiciousActivity": {
         "pageviewThreshold": 250,
       },
-      "useLegacySegmentNames": false,
     },
   },
 }
