@@ -16,6 +16,7 @@ import tool11 from "./post/post-ab-test-start.js";
 import tool12 from "./post/post-ab-test-stop.js";
 import tool13 from "./post/post-ab-test-archive.js";
 import tool14 from "./post/post-ab-test-end.js";
+import tool15 from "./post/post-ab-test-unschedule.js";
 
 const collection: ToolCollectionExport = {
   metadata: {
@@ -23,7 +24,7 @@ const collection: ToolCollectionExport = {
     displayName: "Ab Test",
     description: "Umbraco Engage Ab Test tools",
   },
-  tools: () => [tool0, tool1, tool2, tool3, tool4, tool5, tool7, tool8, tool9, tool10, tool11, tool12, tool13, tool14],
+  tools: () => [tool0, tool1, tool2, tool3, tool4, tool5, tool7, tool8, tool9, tool10, tool11, tool12, tool13, tool14, tool15],
 };
 
 export default collection;
