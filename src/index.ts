@@ -65,6 +65,7 @@ import referralScoringCollection from "./umbraco-api/tools/referral-scoring/inde
 import reportingCollection from "./umbraco-api/tools/reporting/index.js";
 import searchTermsCollection from "./umbraco-api/tools/search-terms/index.js";
 import segmentsCollection from "./umbraco-api/tools/segments/index.js";
+import startPageCollection from "./umbraco-api/tools/start-page/index.js";
 import statisticsCollection from "./umbraco-api/tools/statistics/index.js";
 import suspiciousActivityCollection from "./umbraco-api/tools/suspicious-activity/index.js";
 import trafficFilterCollection from "./umbraco-api/tools/traffic-filter/index.js";
@@ -195,6 +196,7 @@ const collections = [
   reportingCollection,
   searchTermsCollection,
   segmentsCollection,
+  startPageCollection,
   statisticsCollection,
   suspiciousActivityCollection,
   trafficFilterCollection,
