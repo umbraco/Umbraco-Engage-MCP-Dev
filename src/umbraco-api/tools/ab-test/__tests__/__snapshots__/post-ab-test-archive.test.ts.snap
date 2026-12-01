@@ -1,0 +1,12 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`post-ab-test-archive archives and unarchives a stopped test 1`] = `
+{
+  "content": [],
+  "structuredContent": {
+    "errors": [],
+    "isValid": true,
+    "warnings": [],
+  },
+}
+`;
