@@ -42,7 +42,6 @@ import packageCollection from "./umbraco-api/tools/package/index.js";
 import abTestCollection from "./umbraco-api/tools/ab-test/index.js";
 import abTestProjectCollection from "./umbraco-api/tools/ab-test-project/index.js";
 import abTestVariantCollection from "./umbraco-api/tools/ab-test-variant/index.js";
-import addOnsCollection from "./umbraco-api/tools/add-ons/index.js";
 import analyticsCollection from "./umbraco-api/tools/analytics/index.js";
 import annotationsCollection from "./umbraco-api/tools/annotations/index.js";
 import appliedPersonalizationCollection from "./umbraco-api/tools/applied-personalization/index.js";
@@ -66,10 +65,10 @@ import referralScoringCollection from "./umbraco-api/tools/referral-scoring/inde
 import reportingCollection from "./umbraco-api/tools/reporting/index.js";
 import searchTermsCollection from "./umbraco-api/tools/search-terms/index.js";
 import segmentsCollection from "./umbraco-api/tools/segments/index.js";
+import startPageCollection from "./umbraco-api/tools/start-page/index.js";
 import statisticsCollection from "./umbraco-api/tools/statistics/index.js";
 import suspiciousActivityCollection from "./umbraco-api/tools/suspicious-activity/index.js";
 import trafficFilterCollection from "./umbraco-api/tools/traffic-filter/index.js";
-import userGroupPermissionsCollection from "./umbraco-api/tools/user-group-permissions/index.js";
 
 // Import MCP client manager (for chaining to other MCP servers)
 import { mcpClientManager } from "./umbraco-api/mcp-client.js";
@@ -174,7 +173,6 @@ const collections = [
   abTestCollection,
   abTestProjectCollection,
   abTestVariantCollection,
-  addOnsCollection,
   analyticsCollection,
   annotationsCollection,
   appliedPersonalizationCollection,
@@ -198,10 +196,10 @@ const collections = [
   reportingCollection,
   searchTermsCollection,
   segmentsCollection,
+  startPageCollection,
   statisticsCollection,
   suspiciousActivityCollection,
   trafficFilterCollection,
-  userGroupPermissionsCollection,
 ];
 
 // handleCliCommands checks --list-tools, --describe-tool, --generate-context, --call.

@@ -64,6 +64,18 @@ describe("compareEngageVersions / isEngageVersionBelow", () => {
     expect(isEngageVersionBelow(undefined)).toBeNull();
   });
 
+  it("needs Engage 19.0.0-rc2 or later on the Umbraco 19 line", () => {
+    // The client is generated from 19.0.0-rc2's spec: rc1 still had the
+    // pageviewsBot metric and useLegacySegmentNames setting, and lacked
+    // POST /analytics/rendered-segments.
+    expect(MIN_ENGAGE_VERSION).toBe("19.0.0-rc2");
+    expect(isEngageVersionBelow("19.0.0-rc2+c2f6ad3")).toBe(false);
+    expect(isEngageVersionBelow("19.0.0")).toBe(false);
+    expect(isEngageVersionBelow("19.1.0")).toBe(false);
+    expect(isEngageVersionBelow("19.0.0-rc1")).toBe(true);
+    expect(isEngageVersionBelow("18.3.0")).toBe(true);
+  });
+
   it("compares against MIN_ENGAGE_VERSION by default", () => {
     expect(isEngageVersionBelow(MIN_ENGAGE_VERSION)).toBe(false);
   });

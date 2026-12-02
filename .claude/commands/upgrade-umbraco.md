@@ -6,13 +6,13 @@ Upgrade the demo-site's Umbraco CMS and/or Umbraco Engage packages to a newer re
 
 ```
 /upgrade-umbraco                   # upgrade both Umbraco.Cms and Umbraco.Engage to latest stable
-/upgrade-umbraco engage 18.3.0     # upgrade only Umbraco.Engage to a specific version
-/upgrade-umbraco cms 18.3.0        # upgrade only Umbraco.Cms (and DevelopmentMode.Backoffice) to a specific version
+/upgrade-umbraco engage 19.0.0     # upgrade only Umbraco.Engage to a specific version
+/upgrade-umbraco cms 19.0.0        # upgrade only Umbraco.Cms (and DevelopmentMode.Backoffice) to a specific version
 ```
 
 ARGUMENTS: $ARGUMENTS
 
-This is the Umbraco 18 line (`v18/main`, `v18/dev`): upgrade within Umbraco 18 / Engage 18.x only. The Umbraco 17 line lives on `main`/`dev` and has its own copy of this command.
+This is the Umbraco 19 line (`v19/main`, `v19/dev`): upgrade within Umbraco 19 / Engage 19.x only. The Umbraco 18 line lives on `v18/main`/`v18/dev` and the Umbraco 17 line on `main`/`dev`; each has its own copy of this command.
 
 ## Prerequisites
 
@@ -26,7 +26,7 @@ This is the Umbraco 18 line (`v18/main`, `v18/dev`): upgrade within Umbraco 18 /
 ### 1. Set up an isolated worktree
 
 ```bash
-git worktree add .claude/worktrees/upgrade-umbraco-<version> -b v18/chore/upgrade-umbraco-<version> origin/v18/dev
+git worktree add .claude/worktrees/upgrade-umbraco-<version> -b v19/chore/upgrade-umbraco-<version> origin/v19/dev
 cd .claude/worktrees/upgrade-umbraco-<version>
 npm install
 npm run compile   # confirm a clean baseline before changing anything
@@ -50,7 +50,7 @@ curl -s "https://api.nuget.org/v3-flatcontainer/umbraco.engage/index.json" \
       if not any(x in v for x in ['rc','beta','alpha','pre'])))"
 ```
 
-**Check compatibility before bumping either package independently**: Engage pins a supported `Umbraco.Cms.Web.Website` dependency range in its own nuspec (`Umbraco.Engage.Core`). Don't bump `Umbraco.Cms` past what the target `Umbraco.Engage` version supports, and vice versa — CLAUDE.md's Demo Site Setup section documents the last confirmed-working pair (`18.2.1` + `18.2.0`). Also confirm the matching version of `Umbraco.Cms.DevelopmentMode.Backoffice` (kept in lockstep with `Umbraco.Cms`).
+**Check compatibility before bumping either package independently**: Engage pins a supported `Umbraco.Cms.Web.Website` dependency range in its own nuspec (`Umbraco.Engage.Core`). Don't bump `Umbraco.Cms` past what the target `Umbraco.Engage` version supports, and vice versa — CLAUDE.md's Demo Site Setup section documents the last confirmed-working pair (`19.0.0-rc2` + `19.0.0-rc2`). Also confirm the matching version of `Umbraco.Cms.DevelopmentMode.Backoffice` (kept in lockstep with `Umbraco.Cms`).
 
 ### 3. Update package versions in the template
 
@@ -127,7 +127,7 @@ Failures fall into three buckets:
 
 `npm run test:rerun-failures` reruns just the suites listed in `test-failures.log`.
 
-**Known pitfall:** `package/__tests__/get-package.test.ts` snapshots the exact Engage version string (`version: "18.2.0+1aa412a"` as of writing — see CLAUDE.md's Demo Site Setup section). A version bump *always* fails this snapshot on the version field alone; that's expected, not a regression — accept it along with the rest.
+**Known pitfall:** `package/__tests__/get-package.test.ts` snapshots the exact Engage version string (`version: "19.0.0-rc2+c2f6ad3"` as of writing — see CLAUDE.md's Demo Site Setup section). A version bump *always* fails this snapshot on the version field alone; that's expected, not a regression — accept it along with the rest.
 
 ### 9. Plan and add tools for new endpoints
 
@@ -154,7 +154,7 @@ When tests are green (or only have snapshot diffs), summarize:
 - Modified response schemas worth flagging (deprecated fields, additive fields)
 - List of tests with snapshot drift the user should review
 
-Then follow this repo's PR / CI Workflow (CLAUDE.md): push the branch, open a PR against `v18/dev`, and watch `.github/workflows/test.yml` to green before reporting done.
+Then follow this repo's PR / CI Workflow (CLAUDE.md): push the branch, open a PR against `v19/dev`, and watch `.github/workflows/test.yml` to green before reporting done.
 
 ### 11. Refresh your local running instance (after merge)
 
