@@ -17,11 +17,13 @@ type FullBody = z.infer<typeof postAnalyticsQueryBody>;
 // defaults; only startDate/endDate/metrics/dimensions carry real decision
 // content for most callers.
 //
-// Engage 18 added `paging` (a nested duplicate of page/pageSize) and
-// `comparison` (a second date range); both are left out here - the spec
-// still declares the plain AnalyticsQueryResultModel response for this
-// route, while a comparison query is modelled as
-// AnalyticsCompareQueryResultModel, so its output couldn't be validated.
+// Engage 19 dropped the body's plain page/pageSize (Engage 18 had both them
+// and a nested `paging` duplicate); paging now only goes in `paging`. The
+// tool keeps its flat page/pageSize inputs and sends them as `paging`.
+// `comparison` (a second date range) stays out: the spec still declares the
+// plain AnalyticsQueryResultModel response for this route, while a
+// comparison query is modelled as AnalyticsCompareQueryResultModel, so its
+// output couldn't be validated.
 const inputSchema = postAnalyticsQueryBody.omit({ paging: true, comparison: true }).extend({
   startDate: postAnalyticsQueryBody.shape.startDate.describe(
     "ISO 8601 datetime, e.g. 2026-01-01T00:00:00Z",
@@ -34,8 +36,8 @@ const inputSchema = postAnalyticsQueryBody.omit({ paging: true, comparison: true
     .optional()
     .describe("Defaults to the first dimension, or the first metric if there are no dimensions."),
   ascending: postAnalyticsQueryBody.shape.ascending.default(true),
-  page: postAnalyticsQueryBody.shape.page.int().min(1).default(1),
-  pageSize: postAnalyticsQueryBody.shape.pageSize.int().min(1).max(500).default(25),
+  page: z.int().min(1).default(1).describe("1-based page of rows to return."),
+  pageSize: z.int().min(1).max(500).default(25).describe("Rows per page."),
   includeSubpages: postAnalyticsQueryBody.shape.includeSubpages.default(false),
   filter: postAnalyticsQueryBody.shape.filter.describe(
     "Free-text filter expression - syntax is not documented by the underlying API; omit unless the exact syntax is already known.",
@@ -52,9 +54,11 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
   slices: ["search"],
   annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
   handler: async (params) => {
+    const { page, pageSize, ...query } = params;
     const body: FullBody = {
-      ...params,
+      ...query,
       sort: params.sort ?? params.dimensions[0] ?? params.metrics[0],
+      paging: { page, pageSize, includeTotals: false },
     };
     return executeGetApiCall<ReturnType<ApiClient["postAnalyticsQuery"]>, ApiClient>(
       (client) => client.postAnalyticsQuery(body, CAPTURE_RAW_HTTP_RESPONSE),

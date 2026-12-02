@@ -6,7 +6,6 @@
     "a/b-test",
     "a/b-test-project",
     "a/b-test-variant",
-    "add-ons",
     "analytics",
     "annotations",
     "applied-personalization",
@@ -34,9 +33,9 @@
     "reporting",
     "search-terms",
     "segments",
+    "start-page",
     "statistics",
     "suspicious-activity",
-    "traffic-filter",
-    "user-group-permissions"
+    "traffic-filter"
   ]
 }

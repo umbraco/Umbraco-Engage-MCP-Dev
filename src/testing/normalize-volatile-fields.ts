@@ -37,6 +37,10 @@ const INSTALL_IDENTITY_FIELDS = ["createdByUmbracoUserName"];
 // name) — varies per environment's API user, same category as
 // INSTALL_IDENTITY_FIELDS but a GUID rather than a string.
 const USER_KEY_FIELDS = ["createdByUmbracoUserKey", "updatedByUmbracoUserKey"];
+// Engage 19 picks the reporting data-generation time itself when none is
+// configured (isDataGenerationTimeAutomatic) - a per-install value, so a fresh
+// demo site or CI container resolves a different time.
+const PER_INSTALL_TIME_FIELDS = ["resolvedDataGenerationTime"];
 
 export function normalizeVolatileFields(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -65,6 +69,8 @@ export function normalizeVolatileFields(value: unknown): unknown {
         out[key] = "NORMALIZED_MEDIA_URL";
       } else if (INSTALL_IDENTITY_FIELDS.includes(key)) {
         out[key] = "NORMALIZED_USER";
+      } else if (PER_INSTALL_TIME_FIELDS.includes(key)) {
+        out[key] = "NORMALIZED_TIME";
       } else {
         out[key] = normalizeVolatileFields(val);
       }

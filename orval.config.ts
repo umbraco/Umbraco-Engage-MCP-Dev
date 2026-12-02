@@ -26,10 +26,10 @@ const stampTargetMajor = createUmbracoTargetMajorTransformer({
 /**
  * Orval Configuration
  *
- * This is the Umbraco 18 line (branches v18/main, v18/dev), generated against
- * Umbraco 18 + Umbraco Engage 18.x. Umbraco 18 serves its specs at
- * /umbraco/openapi/<document>.json (OpenAPI 3.1); Umbraco 17 (the main/dev
- * branches) serves them through Swashbuckle at
+ * This is the Umbraco 19 line (branches v19/main, v19/dev), generated against
+ * Umbraco 19 + Umbraco Engage 19.x. Umbraco 19 (like 18, on v18/main and
+ * v18/dev) serves its specs at /umbraco/openapi/<document>.json (OpenAPI 3.1);
+ * Umbraco 17 (the main/dev branches) serves them through Swashbuckle at
  * /umbraco/swagger/<document>/swagger.json (OpenAPI 3.0).
  *
  * The spec is read from the same instance as the target major

@@ -5,6 +5,43 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [19.0.0-beta.1] - 2026-12-02
+
+First release on the Umbraco 19 line (`v19/*` branches, npm `beta` dist-tag). Requires Umbraco 19
+and Umbraco Engage 19.0.0-rc2 or later; the 18 line stays on `latest`.
+
+### Added
+
+- `post-ab-test-archive`, `post-ab-test-end` and `post-ab-test-unschedule` for Engage 19's new A/B
+  test endpoints.
+- `post-analytics-rendered-segments`, which builds the backoffice's table and chart queries (the
+  only ones Engage accepts) and only takes a locale-shaped `culture`.
+- `get-segments-editable-segments`, which pages itself (at most 50 pages, stopping if a page repeats).
+- `get-start-page-setup-status`, in a new `start-page` collection.
+
+### Changed
+
+- Targets Umbraco 19 and Umbraco Engage 19 on .NET 11; the generated client is regenerated from
+  Engage 19.0.0-rc2. The version check requires Engage `19.0.0-rc2` or later.
+- CMS tool chaining moves to `@umbraco-cms/mcp-dev@^19.0.0-beta.3` (stdio and the hosted Worker).
+- `post-analytics-query` sends `page`/`pageSize` in Engage 19's `paging` object, which the server
+  now honours.
+- The A/B test tools send the `isArchived` field Engage 19 requires.
+- The bundled plugin skills install `@umbraco-engage/mcp@beta`.
+
+### Removed
+
+- `get-add-ons` and the `add-ons` collection, and `get-permissions-user-group-all`,
+  `get-permissions-user-group` and `post-permissions-user-group` with the `user-group-permissions`
+  collection: Engage 19 removed these endpoints.
+
+### Known issues
+
+- Engage 19.0.0-rc2's customer-journey content-scoring export
+  (`get-content-scoring-export-customer-journey`) returns a 500 on a fresh site.
+- There are no tools for Engage 19's `/cockpit/*` and heatmap start/end endpoints; they need the
+  backoffice's cookie-based auth.
+
 ## [18.2.2] - 2026-11-30
 
 ### Added
