@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `get-profile-export` now returns a `total` (a lower bound, since the endpoint reports none) so cursor
+  pagination offers a `nextCursor`; before, it could never advertise a next page (the build warned
+  about it).
+
 ## [19.0.0-beta.1] - 2026-12-02
 
 First release on the Umbraco 19 line (`v19/*` branches, npm `beta` dist-tag). Requires Umbraco 19
