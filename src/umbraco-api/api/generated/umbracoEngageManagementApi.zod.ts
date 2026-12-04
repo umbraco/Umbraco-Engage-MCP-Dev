@@ -7,6 +7,12 @@
  */
 import * as zod from 'zod';
 
+export const postPreviewEndResponse = zod.unknown()
+
+
+export const postPreviewStartResponse = zod.unknown()
+
+
 export const getPackageResponse = zod.object({
   "tierName": zod.string().nullable(),
   "domains": zod.array(zod.string()).nullable(),
@@ -26,14 +32,47 @@ export const getPackageResponse = zod.object({
 })
 
 
-export const getPermissionsUserGroupAllResponse = zod.void()
+export const getPermissionsUserGroupAllResponseItem = zod.object({
+  "id": zod.int(),
+  "unique": zod.guid(),
+  "userGroupKey": zod.guid(),
+  "userGroupName": zod.string().nullish(),
+  "userGroupAlias": zod.string().nullish(),
+  "userGroupIconUrl": zod.string().nullish(),
+  "accessToAnalytics": zod.boolean(),
+  "accessToAbTesting": zod.boolean(),
+  "accessToPersonalization": zod.boolean(),
+  "accessToSettings": zod.boolean(),
+  "accessToProfiles": zod.boolean(),
+  "accessToReporting": zod.boolean(),
+  "updated": zod.iso.datetime({"offset":true}),
+  "updatedByUmbracoUserKey": zod.guid(),
+  "updatedByUmbracoUser": zod.string().nullish()
+})
+export const getPermissionsUserGroupAllResponse = zod.array(getPermissionsUserGroupAllResponseItem)
 
 
 export const getPermissionsUserGroupQueryParams = zod.object({
   "userGroupKey": zod.guid().optional()
 })
 
-export const getPermissionsUserGroupResponse = zod.void()
+export const getPermissionsUserGroupResponse = zod.object({
+  "id": zod.int(),
+  "unique": zod.guid(),
+  "userGroupKey": zod.guid(),
+  "userGroupName": zod.string().nullish(),
+  "userGroupAlias": zod.string().nullish(),
+  "userGroupIconUrl": zod.string().nullish(),
+  "accessToAnalytics": zod.boolean(),
+  "accessToAbTesting": zod.boolean(),
+  "accessToPersonalization": zod.boolean(),
+  "accessToSettings": zod.boolean(),
+  "accessToProfiles": zod.boolean(),
+  "accessToReporting": zod.boolean(),
+  "updated": zod.iso.datetime({"offset":true}),
+  "updatedByUmbracoUserKey": zod.guid(),
+  "updatedByUmbracoUser": zod.string().nullish()
+})
 
 
 export const postPermissionsUserGroupBody = zod.object({
@@ -54,7 +93,7 @@ export const postPermissionsUserGroupBody = zod.object({
   "updatedByUmbracoUser": zod.string().nullish()
 })
 
-export const postPermissionsUserGroupResponse = zod.void()
+export const postPermissionsUserGroupResponse = zod.unknown()
 
 
 export const getTrafficFilterQueryParams = zod.object({
@@ -1192,9 +1231,6 @@ export const postMainSwitchTurnOffResponse = zod.unknown()
 export const postMainSwitchTurnOnResponse = zod.unknown()
 
 
-export const postHeatmapsEndResponse = zod.unknown()
-
-
 export const postHeatmapsGenerateScrollHeatmapBody = zod.object({
   "from": zod.iso.datetime({"offset":true}).nullish(),
   "to": zod.iso.datetime({"offset":true}).nullish(),
@@ -1227,9 +1263,6 @@ export const getHeatmapsVariantsResponseItem = zod.object({
   "segment": zod.string().nullish()
 })
 export const getHeatmapsVariantsResponse = zod.array(getHeatmapsVariantsResponseItem)
-
-
-export const postHeatmapsStartResponse = zod.unknown()
 
 
 export const getGoalsAllResponseItem = zod.object({
@@ -1927,8 +1960,7 @@ export const getConfigurationResponse = zod.object({
   "dataProcessing": zod.object({
   "intervalInSeconds": zod.int(),
   "sessionLengthInMinutes": zod.int(),
-  "isProcessingServer": zod.boolean(),
-  "profileBuildCommandTimeout": zod.int()
+  "isProcessingServer": zod.boolean()
 }),
   "dataCleanup": zod.object({
   "enabled": zod.boolean(),
@@ -1968,10 +2000,7 @@ export const getConfigurationResponse = zod.object({
   "daylightName": zod.string().nullable(),
   "baseUtcOffset": zod.string().regex(getConfigurationResponseReportingReportingTimeZoneBaseUtcOffsetRegExp),
   "supportsDaylightSavingTime": zod.boolean()
-}),
-  "queryCommandTimeout": zod.int(),
-  "resolvedDataGenerationTime": zod.string().nullish(),
-  "isDataGenerationTimeAutomatic": zod.boolean()
+})
 }),
   "deliveryApi": zod.object({
   "disableVisitorCookie": zod.boolean(),
@@ -2605,10 +2634,16 @@ export const postAnalyticsQueryResponse = zod.object({
   "rowsPerPage": zod.int(),
   "totalRows": zod.int(),
   "totalPages": zod.int(),
-  "metricTotals": zod.array(zod.number().nullable()).nullish(),
+  "metricTotals": zod.array(zod.number()).nullish(),
   "fromRow": zod.int(),
   "toRow": zod.int(),
   "reportsExist": zod.boolean()
+})
+
+
+export const getAddOnsResponse = zod.object({
+  "umbracoForms": zod.boolean(),
+  "umbracoCommerce": zod.boolean()
 })
 
 
@@ -2870,7 +2905,6 @@ export const postAbTestProjectBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -2964,7 +2998,6 @@ export const postAbTestProjectResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3070,7 +3103,6 @@ export const getAbTestProjectResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3165,7 +3197,6 @@ export const putAbTestProjectBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3259,7 +3290,6 @@ export const putAbTestProjectResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3354,7 +3384,6 @@ export const getAbTestProjectAllResponseItem = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3374,8 +3403,7 @@ export const getAbTestProjectAllResponse = zod.array(getAbTestProjectAllResponse
 
 
 export const getAbTestProjectDetailsQueryParams = zod.object({
-  "id": zod.guid().optional(),
-  "includeArchived": zod.boolean().optional()
+  "id": zod.guid().optional()
 })
 
 export const getAbTestProjectDetailsResponse = zod.object({
@@ -3406,8 +3434,7 @@ export const getAbTestProjectDetailsResponse = zod.object({
   "totalVariants": zod.int(),
   "totalVisitors": zod.int(),
   "winner": zod.string().nullish(),
-  "winnerDescription": zod.string().nullish(),
-  "isArchived": zod.boolean()
+  "winnerDescription": zod.string().nullish()
 })),
   "amountOfActiveTests": zod.int(),
   "amountOfTests": zod.int(),
@@ -3433,18 +3460,6 @@ export const getAbTestProjectItemResponseItem = zod.object({
   "description": zod.string().nullish()
 })
 export const getAbTestProjectItemResponse = zod.array(getAbTestProjectItemResponseItem)
-
-
-export const postAbTestArchiveQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "archived": zod.boolean().optional()
-})
-
-export const postAbTestArchiveResponse = zod.object({
-  "isValid": zod.boolean(),
-  "warnings": zod.array(zod.string()).nullable(),
-  "errors": zod.array(zod.string()).nullable()
-})
 
 
 export const getAbTestEmptyQueryParams = zod.object({
@@ -3521,7 +3536,6 @@ export const getAbTestEmptyResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3913,7 +3927,6 @@ export const getAbTestResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3997,7 +4010,6 @@ export const postAbTestBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -4363,7 +4375,6 @@ export const postAbTestResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -4658,386 +4669,6 @@ export const postAbTestResponse = zod.object({
   "isInvertedGoal": zod.boolean(),
   "cultureSharedSegmentedProperties": zod.array(zod.string()).nullish()
 }),
-  "validationResults": zod.object({
-  "isValid": zod.boolean(),
-  "warnings": zod.array(zod.string()).nullable(),
-  "errors": zod.array(zod.string()).nullable()
-})
-})
-
-
-export const postAbTestEndQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "status": zod.union([zod.literal('Unknown'),zod.literal('Scheduled'),zod.literal('Running'),zod.literal('Stopped'),zod.literal('Completed'),zod.literal('Draft'),zod.literal(null)]).optional(),
-  "winnerKey": zod.guid().optional(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft']).optional()
-})
-
-export const postAbTestEndResponse = zod.object({
-  "test": zod.union([zod.null(),zod.object({
-  "test": zod.object({
-  "unique": zod.guid(),
-  "projectKey": zod.guid().nullish(),
-  "goalKey": zod.guid().nullish(),
-  "status": zod.union([zod.null(),zod.union([zod.literal('Unknown'),zod.literal('Scheduled'),zod.literal('Running'),zod.literal('Stopped'),zod.literal('Completed'),zod.literal('Draft'),zod.literal(null)])]).optional(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "createdByUmbracoUserName": zod.string().nullish(),
-  "testType": zod.union([zod.null(),zod.union([zod.literal('SinglePage'),zod.literal('MultiPage'),zod.literal('ContentType'),zod.literal('SplitUrl'),zod.literal(null)])]).optional(),
-  "startTime": zod.iso.datetime({"offset":true}).nullish(),
-  "endTime": zod.iso.datetime({"offset":true}).nullish(),
-  "participationPercentage": zod.number().nullish(),
-  "minimumDetectableEffect": zod.number().nullish(),
-  "variants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})),
-  "umbracoPageVariants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "nodeKey": zod.guid(),
-  "nodeName": zod.string().nullish(),
-  "culture": zod.string().nullish(),
-  "abTestId": zod.int().nullish(),
-  "variesBySegment": zod.boolean(),
-  "contentTypeKey": zod.guid()
-})),
-  "contentTypes": zod.array(zod.object({
-  "contentTypeId": zod.int(),
-  "contentTypeName": zod.string().nullish(),
-  "culture": zod.string().nullish()
-})),
-  "winner": zod.union([zod.null(),zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})]).optional(),
-  "isArchived": zod.boolean(),
-  "isCompleted": zod.boolean(),
-  "completedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "completedByUmbracoUserKey": zod.guid().nullish(),
-  "stoppedByUmbracoUserKey": zod.guid().nullish(),
-  "estimatedDailyVisitors": zod.int().nullish(),
-  "baselineConversionRate": zod.number().nullish(),
-  "viableVisitorThreshold": zod.int().nullish(),
-  "previewNodeKey": zod.guid().nullish(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft']),
-  "id": zod.int(),
-  "created": zod.iso.datetime({"offset":true})
-}),
-  "indication": zod.union([zod.null(),zod.object({
-  "estimatedRuntimeInDays": zod.int().nullish(),
-  "estimatedRequiredRuntimeRemainingInDays": zod.int().nullish(),
-  "currentRuntimeInDays": zod.int(),
-  "mde": zod.number(),
-  "benchmarkConversionRate": zod.number(),
-  "targetConversionRate": zod.number(),
-  "variantCount": zod.int(),
-  "requiredVisitorsTotal": zod.int().nullish(),
-  "requiredVisitorsPerVariant": zod.int().nullish(),
-  "expectedDailyVisitors": zod.int(),
-  "status": zod.union([zod.literal('Unknown'),zod.literal('Scheduled'),zod.literal('Running'),zod.literal('Stopped'),zod.literal('Completed'),zod.literal('Draft'),zod.literal(null)]),
-  "hurtingVariants": zod.array(zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string().nullable(),
-  "previewSegment": zod.string().nullable()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})).nullable()
-})),
-  "currentVisitorsPerVariant": zod.int(),
-  "currentVisitors": zod.int(),
-  "reliableVariants": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "originalVariantIsWinning": zod.boolean(),
-  "winningVariant": zod.union([zod.null(),zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string().nullable(),
-  "previewSegment": zod.string().nullable()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})).nullable()
-})]).optional(),
-  "bestNonBenchmarkVariant": zod.union([zod.null(),zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string().nullable(),
-  "previewSegment": zod.string().nullable()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})).nullable()
-})]).optional(),
-  "earliestReliableVariant": zod.union([zod.null(),zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string().nullable(),
-  "previewSegment": zod.string().nullable()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})).nullable()
-})]).optional(),
-  "bestPrognosis": zod.object({
-  "variantId": zod.int(),
-  "conversionIncrease": zod.number(),
-  "currentVisitors": zod.int(),
-  "requiredVisitorsTotal": zod.int().nullish(),
-  "expectedDailyVisitors": zod.number(),
-  "estimatedRuntimeInDays": zod.int().nullish(),
-  "isHurtingMainConversion": zod.boolean(),
-  "remainingVisitors": zod.int().nullish(),
-  "isReliable": zod.boolean()
-}),
-  "winner": zod.union([zod.null(),zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string().nullable(),
-  "previewSegment": zod.string().nullable()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})).nullable()
-})]).optional(),
-  "winningVariantConversionChange": zod.number(),
-  "bestNonWinningVariantConversionChange": zod.number(),
-  "winnerConversionChange": zod.number(),
-  "stoppedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "startTime": zod.iso.datetime({"offset":true}).nullish(),
-  "completedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "hasSelectedWinner": zod.boolean(),
-  "completedByUsername": zod.string().nullish(),
-  "stoppedByUsername": zod.string().nullish(),
-  "hasSurpassedViableVisitorThreshold": zod.boolean(),
-  "variantStatus": zod.record(zod.string(), zod.enum(['Running', 'Warning', 'Disabled', 'Reliable', 'Stopped', 'Scheduled', 'Completed', 'Draft']))
-})]).optional(),
-  "variants": zod.array(zod.object({
-  "label": zod.string().nullish(),
-  "currentTotalParticipantCount": zod.int(),
-  "currentTotalPageviewCount": zod.int(),
-  "requiredTotalVisitorCount": zod.int().nullish(),
-  "goalCompletions": zod.int(),
-  "goalValue": zod.number(),
-  "difference": zod.number(),
-  "participantPortion": zod.number(),
-  "visitorsPortion": zod.number(),
-  "conversionRate": zod.number(),
-  "conversionRateImprovement": zod.number(),
-  "conversionRateImprovementRelative": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})),
-  "mainGoalWarning": zod.boolean(),
-  "goalWarning": zod.boolean(),
-  "status": zod.enum(['Running', 'Warning', 'Disabled', 'Reliable', 'Stopped', 'Scheduled', 'Completed', 'Draft']),
-  "isWinner": zod.boolean(),
-  "isLeading": zod.boolean(),
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})).nullish(),
-  "isInvertedGoal": zod.boolean(),
-  "cultureSharedSegmentedProperties": zod.array(zod.string()).nullish()
-})]).optional(),
   "validationResults": zod.object({
   "isValid": zod.boolean(),
   "warnings": zod.array(zod.string()).nullable(),
@@ -5114,7 +4745,6 @@ export const getAbTestAllResponseItem = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -5130,11 +4760,8 @@ export const getAbTestAllResponseItem = zod.object({
 export const getAbTestAllResponse = zod.array(getAbTestAllResponseItem)
 
 
-export const getAbTestPageQueryIncludeArchivedDefault = false;
-
 export const getAbTestPageQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "includeArchived": zod.boolean().optional()
+  "unique": zod.guid().optional()
 })
 
 export const getAbTestPageResponseItem = zod.object({
@@ -5153,8 +4780,7 @@ export const getAbTestPageResponseItem = zod.object({
   "totalVariants": zod.int(),
   "totalVisitors": zod.int(),
   "winner": zod.string().nullish(),
-  "winnerDescription": zod.string().nullish(),
-  "isArchived": zod.boolean()
+  "winnerDescription": zod.string().nullish()
 })
 export const getAbTestPageResponse = zod.array(getAbTestPageResponseItem)
 
@@ -5227,7 +4853,6 @@ export const postAbTestVariantDetailsBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -5366,7 +4991,6 @@ export const getAbTestViewModelResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -5731,7 +5355,6 @@ export const postAbTestRuntimeIndicationBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 })]).optional(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -5974,98 +5597,4 @@ export const postAbTestRuntimeIndicationResponse = zod.object({
   "stoppedByUsername": zod.string().nullish(),
   "hasSurpassedViableVisitorThreshold": zod.boolean(),
   "variantStatus": zod.record(zod.string(), zod.enum(['Running', 'Warning', 'Disabled', 'Reliable', 'Stopped', 'Scheduled', 'Completed', 'Draft']))
-})
-
-
-export const postAbTestUnscheduleQueryParams = zod.object({
-  "unique": zod.guid().optional()
-})
-
-export const postAbTestUnscheduleResponse = zod.object({
-  "test": zod.union([zod.null(),zod.object({
-  "unique": zod.guid(),
-  "projectKey": zod.guid().nullish(),
-  "goalKey": zod.guid().nullish(),
-  "status": zod.union([zod.null(),zod.union([zod.literal('Unknown'),zod.literal('Scheduled'),zod.literal('Running'),zod.literal('Stopped'),zod.literal('Completed'),zod.literal('Draft'),zod.literal(null)])]).optional(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "createdByUmbracoUserName": zod.string().nullish(),
-  "testType": zod.union([zod.null(),zod.union([zod.literal('SinglePage'),zod.literal('MultiPage'),zod.literal('ContentType'),zod.literal('SplitUrl'),zod.literal(null)])]).optional(),
-  "startTime": zod.iso.datetime({"offset":true}).nullish(),
-  "endTime": zod.iso.datetime({"offset":true}).nullish(),
-  "participationPercentage": zod.number().nullish(),
-  "minimumDetectableEffect": zod.number().nullish(),
-  "variants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})),
-  "umbracoPageVariants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "nodeKey": zod.guid(),
-  "nodeName": zod.string().nullish(),
-  "culture": zod.string().nullish(),
-  "abTestId": zod.int().nullish(),
-  "variesBySegment": zod.boolean(),
-  "contentTypeKey": zod.guid()
-})),
-  "contentTypes": zod.array(zod.object({
-  "contentTypeId": zod.int(),
-  "contentTypeName": zod.string().nullish(),
-  "culture": zod.string().nullish()
-})),
-  "winner": zod.union([zod.null(),zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})]).optional(),
-  "isArchived": zod.boolean(),
-  "isCompleted": zod.boolean(),
-  "completedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "completedByUmbracoUserKey": zod.guid().nullish(),
-  "stoppedByUmbracoUserKey": zod.guid().nullish(),
-  "estimatedDailyVisitors": zod.int().nullish(),
-  "baselineConversionRate": zod.number().nullish(),
-  "viableVisitorThreshold": zod.int().nullish(),
-  "previewNodeKey": zod.guid().nullish(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft']),
-  "id": zod.int(),
-  "created": zod.iso.datetime({"offset":true})
-})]).optional(),
-  "validationResults": zod.object({
-  "isValid": zod.boolean(),
-  "warnings": zod.array(zod.string()).nullable(),
-  "errors": zod.array(zod.string()).nullable()
-})
 })
