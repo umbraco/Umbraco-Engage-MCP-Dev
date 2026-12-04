@@ -6,6 +6,7 @@ import {
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
 import { getProfileExportQueryParams, getProfileExportResponse } from "../../../api/generated/umbracoEngageManagementApi.zod.js";
+import { toExportPage } from "./to-export-page.js";
 import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbracoEngageManagementApi.js";
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
@@ -34,7 +35,14 @@ const inputSchema = z.object({
   activeTo: z.iso.datetime().nullish(),
   identifiedName: getProfileExportQueryParams.shape.IdentifiedName,
 });
-const outputSchema = z.object({ items: getProfileExportResponse });
+const outputSchema = z.object({
+  items: getProfileExportResponse,
+  total: z
+    .number()
+    .describe(
+      "Lower bound on the number of matching profiles, not an exact count (the endpoint reports none): skip + the rows returned, plus 1 when more rows exist beyond this page. It only drives `nextCursor` - use `nextCursor` to page, not this number.",
+    ),
+});
 
 const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
   name: "get-profile-export",
@@ -47,7 +55,9 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
   handler: async (params) => {
     const apiParams: FullParams = {
       Skip: params.skip,
-      Take: params.take,
+      // One extra row tells us whether another page exists: the endpoint returns a
+      // bare array with no total, and the SDK's cursor pagination needs a total.
+      Take: params.take + 1,
       Order: params.order,
       Ascending: params.ascending,
       SegmentId: params.segmentId,
@@ -63,9 +73,11 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
     const result = await executeGetApiCall<ReturnType<ApiClient["getProfileExport"]>, ApiClient>(
       (client) => client.getProfileExport(apiParams, CAPTURE_RAW_HTTP_RESPONSE),
     );
-    // MCP structuredContent must be a JSON object — wrap array responses.
+    // MCP structuredContent must be a JSON object — wrap array responses, trim the
+    // probe row and derive the lower-bound total (see outputSchema.total).
     if (!result.isError && Array.isArray(result.structuredContent)) {
-      return { ...result, structuredContent: { items: result.structuredContent } };
+      const structuredContent = toExportPage(result.structuredContent as unknown[], params.skip, params.take);
+      return { ...result, structuredContent, content: [{ type: "text", text: JSON.stringify(structuredContent) }] };
     }
     return result;
   },

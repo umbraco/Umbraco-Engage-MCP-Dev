@@ -57,16 +57,14 @@ export const toolModes: ToolModeDefinition[] = [
   {
     name: 'administration',
     displayName: 'Administration',
-    description: 'Configuration, permissions, data cleanup, main switch, package and add-ons',
+    description: 'Configuration, permissions, data cleanup, main switch and package',
     collections: [
       'configuration',
       'main-switch',
       'package',
-      'add-ons',
       'cultures',
       'content-types',
       'document-type-permissions',
-      'user-group-permissions',
       'data-cleanup',
       'traffic-filter',
       'suspicious-activity'
