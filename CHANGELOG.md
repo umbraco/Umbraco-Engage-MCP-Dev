@@ -5,23 +5,37 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [18.3.0] - Unreleased
+
+Aligned with Umbraco Engage 18.3.0. The package's major.minor follows the Engage release it targets.
+
+### Added
+
+- `post-ab-test-archive`, `post-ab-test-end` and `post-ab-test-unschedule`, for Engage 18.3.0's new
+  `/ab-test/archive`, `/ab-test/end` and `/ab-test/unschedule` endpoints. Refusals (wrong status, unknown
+  test) come back in `validationResults`, as Engage reports them.
 
 ### Changed
 
-- Regenerated the API client against Umbraco Engage 18.3.0 and moved the demo site and integration
-  tests to it. A/B test payloads now carry the new required `isArchived` flag; `get-configuration`
-  reports the new `isDataGenerationTimeAutomatic`, `resolvedDataGenerationTime`, `queryCommandTimeout`
-  and `profileBuildCommandTimeout` fields, and `dataGenerationTime` is `null` when automatic.
+- **Minimum Umbraco Engage is now 18.3.0** (was 18.2.0). `VERSION_SENSITIVE_TOOLS` is re-derived from the
+  18.3.0 tools/list diff, so those tools refuse to run with a clear message on an older Engage.
+- Regenerated the API client against Engage 18.3.0. A/B test payloads carry the new required
+  `isArchived` flag; `get-configuration` reports `isDataGenerationTimeAutomatic`,
+  `resolvedDataGenerationTime`, `queryCommandTimeout` and `profileBuildCommandTimeout`, and
+  `dataGenerationTime` is `null` when automatic.
+- The demo site and integration tests run on Engage 18.3.0.
+
+### Fixed
+
+- `get-profile-export` now returns a `total` (a lower bound, since the endpoint reports none) so cursor
+  pagination offers a `nextCursor`; before, it could never advertise a next page.
 
 ### Removed
 
-- `get-add-ons`: Engage 18.3.0 removed the `/add-ons` endpoint, so the tool (and the `add-ons`
-  collection) is gone. It still worked on Engage 18.2.x.
-- `get-permissions-user-group`, `get-permissions-user-group-all` and `post-permissions-user-group`
-  (the `user-group-permissions` collection): Engage 18.3.0 moved user-group permissions into
-  Umbraco's own user-group verbs; the old endpoints are still in the OpenAPI spec but return 404.
-  They still worked on Engage 18.2.x.
+- `get-add-ons` (and the `add-ons` collection): Engage 18.3.0 removed the `/add-ons` endpoint.
+- `get-permissions-user-group`, `get-permissions-user-group-all` and `post-permissions-user-group` (the
+  `user-group-permissions` collection): Engage 18.3.0 moved user-group permissions into Umbraco's own
+  user-group verbs; the old endpoints return 404.
 
 ## [18.2.2] - 2026-11-30
 

@@ -70,9 +70,11 @@ describe("compareEngageVersions / isEngageVersionBelow", () => {
 });
 
 describe("VERSION_SENSITIVE_TOOLS", () => {
-  it("is the 31 tools whose schemas changed in the Engage 17.5.0 alignment", () => {
-    expect(VERSION_SENSITIVE_TOOLS.size).toBe(31);
-    expect(VERSION_SENSITIVE_TOOLS.has("post-applied-personalization")).toBe(true);
+  it("is the 15 tools whose schemas changed in the Engage 18.3.0 alignment plus its 3 new tools", () => {
+    expect(VERSION_SENSITIVE_TOOLS.size).toBe(18);
+    expect(VERSION_SENSITIVE_TOOLS.has("post-ab-test-end")).toBe(true);
+    expect(VERSION_SENSITIVE_TOOLS.has("get-configuration")).toBe(true);
+    expect(VERSION_SENSITIVE_TOOLS.has("post-applied-personalization")).toBe(false);
     expect(VERSION_SENSITIVE_TOOLS.has("get-ab-test-empty")).toBe(true);
     expect(VERSION_SENSITIVE_TOOLS.has("get-package")).toBe(false);
     expect(VERSION_SENSITIVE_TOOLS.has("get-persona-all")).toBe(false);

@@ -20,14 +20,21 @@ stamped by `npm run generate`) is `"18"`. Feature branches come off `v18/dev`; U
 merges into `main`/`dev`, and Umbraco 17 work never merges into `v18/*`. The SDK packages aren't
 versioned per Umbraco major, so both lines stay on the same `1.0.0-beta.x`.
 
-**Minimum Umbraco Engage: 18.2.0.** Engage changed its Management API partway through 18.x, so this
-line only works fully on 18.2.0 and later. Checked by diffing the 18.0.0, 18.1.0 and 18.2.0 specs:
+**Minimum Umbraco Engage: 18.3.0.** Engage changed its Management API partway through 18.x, so this
+line only works fully on 18.3.0 and later. Checked by diffing the 18.0.0, 18.1.0, 18.2.0 and 18.3.0 specs:
 - 18.1.0 removed `GET /ab-test/preview-url`, made `GET /content-types/segmented-property` return an
   object, and made `previewSegment` (A/B variants), `contentTypeKey` (A/B page variants),
   `visitorType` (suspicious visitors) and new data-cleanup fields required.
 - 18.2.0 switched A/B tests from `goalId`/`goal`/`projectId` to `goalKey`/`projectKey` (plus a required
   `onCompleteAction`), applied personalization from `segmentId` to `segmentKey`, removed
   `DELETE /segments/delete-segment-content`, and added analytics query fields.
+- 18.3.0 removed `GET /add-ons` and the `/preview/start` and `/preview/end` endpoints (heatmap preview
+  moved to `/heatmaps/start` and `/heatmaps/end`, deliberately not exposed as tools: they only toggle a
+  backoffice preview mode), moved user-group permissions into Umbraco's own user-group verbs (the
+  `/permissions/user-group` endpoints stay in the spec but return 404), made `isArchived` required on A/B
+  tests, added `POST /ab-test/archive`, `/end` and `/unschedule`, and added configuration fields
+  (`isDataGenerationTimeAutomatic`, `resolvedDataGenerationTime`, `queryCommandTimeout`,
+  `profileBuildCommandTimeout`; `dataGenerationTime` is null when automatic).
 
 Against 18.1.0, `post-ab-test`/`post-applied-personalization` can't reference goals, projects or
 segments, and `get-ab-test-empty`, `get-configuration` and `get-data-cleanup-last-run` fail. Supporting

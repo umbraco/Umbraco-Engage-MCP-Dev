@@ -21,10 +21,10 @@ Install the line that matches your Umbraco major:
 
 | Umbraco | Package version | Source branches |
 |---|---|---|
-| 18 (with Umbraco Engage 18.2.0 or later) | `18.x` | `v18/main`, `v18/dev` |
+| 18 (with Umbraco Engage 18.3.0 or later) | `18.x` | `v18/main`, `v18/dev` |
 | 17 (with Umbraco Engage 17.x) | `17.x` | `main`, `dev` |
 
-Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
+Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.3.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
 
 The server checks the connected Umbraco's major version at startup and blocks the first tool call with a warning if it doesn't match. Set `UMBRACO_EXPECTED_MAJOR` only to override that deliberately.
 
@@ -114,7 +114,7 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 
 | Collection | Tools | Description |
 |---|---|---|
-| `ab-test` | 12 | A/B test CRUD, start/stop, pages, runtime indication, view model |
+| `ab-test` | 15 | A/B test CRUD, start/stop/end, archive, unschedule, pages, runtime indication, view model |
 | `ab-test-project` | 6 | A/B test project CRUD and details |
 | `ab-test-variant` | 7 | Variants: create, disable, details, segment lookup |
 | `analytics` | 2 | Analytics distinct values and ad-hoc query endpoint |
