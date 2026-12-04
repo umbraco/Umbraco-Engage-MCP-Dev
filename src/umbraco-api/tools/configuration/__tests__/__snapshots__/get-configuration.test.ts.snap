@@ -37,7 +37,6 @@ exports[`get-configuration returns Engage configuration 1`] = `
       "dataProcessing": {
         "intervalInSeconds": 30,
         "isProcessingServer": true,
-        "profileBuildCommandTimeout": 5,
         "sessionLengthInMinutes": 30,
       },
       "dataStorage": {
@@ -94,11 +93,8 @@ exports[`get-configuration returns Engage configuration 1`] = `
     },
     "reporting": {
       "dataGenerationEnabled": true,
-      "dataGenerationTime": null,
-      "isDataGenerationTimeAutomatic": true,
-      "queryCommandTimeout": 120,
+      "dataGenerationTime": "04:00:00",
       "reportingTimeZone": "NORMALIZED_TIMEZONE",
-      "resolvedDataGenerationTime": "NORMALIZED_TIME",
       "timezone": null,
     },
     "segmentation": {

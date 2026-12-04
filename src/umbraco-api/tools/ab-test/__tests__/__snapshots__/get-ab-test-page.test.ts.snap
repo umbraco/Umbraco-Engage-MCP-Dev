@@ -12,7 +12,6 @@ exports[`get-ab-test-page returns the real, persisted A/B tests for a real page 
         "createdByUmbracoUserName": "NORMALIZED_USER",
         "description": "",
         "endTime": null,
-        "isArchived": false,
         "name": "_Test AB Test",
         "runtimeInDays": null,
         "startTime": null,

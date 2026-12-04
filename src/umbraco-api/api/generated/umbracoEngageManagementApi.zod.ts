@@ -88,7 +88,6 @@ export const postAbTestProjectBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -182,7 +181,6 @@ export const postAbTestProjectResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -288,7 +286,6 @@ export const getAbTestProjectResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -383,7 +380,6 @@ export const putAbTestProjectBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -477,7 +473,6 @@ export const putAbTestProjectResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -572,7 +567,6 @@ export const getAbTestProjectAllResponseItem = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -588,8 +582,7 @@ export const getAbTestProjectAllResponse = zod.array(getAbTestProjectAllResponse
 
 
 export const getAbTestProjectDetailsQueryParams = zod.object({
-  "id": zod.guid().optional(),
-  "includeArchived": zod.boolean().optional()
+  "id": zod.guid().optional()
 })
 
 export const getAbTestProjectDetailsResponse = zod.object({
@@ -620,8 +613,7 @@ export const getAbTestProjectDetailsResponse = zod.object({
   "totalVariants": zod.int(),
   "totalVisitors": zod.int(),
   "winner": zod.string().nullish(),
-  "winnerDescription": zod.string().nullish(),
-  "isArchived": zod.boolean()
+  "winnerDescription": zod.string().nullish()
 })),
   "amountOfActiveTests": zod.int(),
   "amountOfTests": zod.int(),
@@ -915,7 +907,6 @@ export const getAbTestResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -999,7 +990,6 @@ export const postAbTestBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -1365,7 +1355,6 @@ export const postAbTestResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -1736,7 +1725,6 @@ export const getAbTestAllResponseItem = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -1748,18 +1736,6 @@ export const getAbTestAllResponseItem = zod.object({
   "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft'])
 })
 export const getAbTestAllResponse = zod.array(getAbTestAllResponseItem)
-
-
-export const postAbTestArchiveQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "archived": zod.boolean().optional()
-})
-
-export const postAbTestArchiveResponse = zod.object({
-  "isValid": zod.boolean(),
-  "warnings": zod.array(zod.string()),
-  "errors": zod.array(zod.string())
-})
 
 
 export const getAbTestEmptyQueryParams = zod.object({
@@ -1838,7 +1814,6 @@ export const getAbTestEmptyResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -2132,392 +2107,9 @@ export const getAbTestEmptyResponse = zod.object({
   "cultureSharedSegmentedProperties": zod.array(zod.string()).nullish()
 })
 
-
-export const postAbTestEndQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "status": zod.enum(['Unknown', 'Scheduled', 'Running', 'Stopped', 'Completed', 'Draft']).optional(),
-  "winnerKey": zod.guid().optional(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft']).optional()
-})
-
-export const postAbTestEndResponse = zod.object({
-  "test": zod.object({
-  "test": zod.object({
-  "id": zod.int(),
-  "created": zod.iso.datetime({"offset":true}),
-  "unique": zod.guid(),
-  "projectKey": zod.guid().nullish(),
-  "goalKey": zod.guid().nullish(),
-  "status": zod.enum(['Unknown', 'Scheduled', 'Running', 'Stopped', 'Completed', 'Draft']),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "createdByUmbracoUserName": zod.string().nullish(),
-  "testType": zod.enum(['SinglePage', 'MultiPage', 'ContentType', 'SplitUrl']),
-  "startTime": zod.iso.datetime({"offset":true}).nullish(),
-  "endTime": zod.iso.datetime({"offset":true}).nullish(),
-  "participationPercentage": zod.number().nullish(),
-  "minimumDetectableEffect": zod.number().nullish(),
-  "variants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})),
-  "umbracoPageVariants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "nodeKey": zod.guid(),
-  "nodeName": zod.string().nullish(),
-  "culture": zod.string().nullish(),
-  "abTestId": zod.int().nullish(),
-  "variesBySegment": zod.boolean(),
-  "contentTypeKey": zod.guid()
-})),
-  "contentTypes": zod.array(zod.object({
-  "contentTypeId": zod.int(),
-  "contentTypeName": zod.string().nullish(),
-  "culture": zod.string().nullish()
-})),
-  "winner": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-}).nullish(),
-  "isArchived": zod.boolean(),
-  "isCompleted": zod.boolean(),
-  "completedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "completedByUmbracoUserKey": zod.guid().nullish(),
-  "stoppedByUmbracoUserKey": zod.guid().nullish(),
-  "estimatedDailyVisitors": zod.int().nullish(),
-  "baselineConversionRate": zod.number().nullish(),
-  "viableVisitorThreshold": zod.int().nullish(),
-  "previewNodeKey": zod.guid().nullish(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft'])
-}),
-  "indication": zod.object({
-  "estimatedRuntimeInDays": zod.int().nullish(),
-  "estimatedRequiredRuntimeRemainingInDays": zod.int().nullish(),
-  "currentRuntimeInDays": zod.int(),
-  "mde": zod.number(),
-  "benchmarkConversionRate": zod.number(),
-  "targetConversionRate": zod.number(),
-  "variantCount": zod.int(),
-  "requiredVisitorsTotal": zod.int().nullish(),
-  "requiredVisitorsPerVariant": zod.int().nullish(),
-  "expectedDailyVisitors": zod.int(),
-  "status": zod.enum(['Unknown', 'Scheduled', 'Running', 'Stopped', 'Completed', 'Draft']),
-  "hurtingVariants": zod.array(zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string(),
-  "previewSegment": zod.string()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-}))
-})),
-  "currentVisitorsPerVariant": zod.int(),
-  "currentVisitors": zod.int(),
-  "reliableVariants": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "originalVariantIsWinning": zod.boolean(),
-  "winningVariant": zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string(),
-  "previewSegment": zod.string()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-}))
-}).nullish(),
-  "bestNonBenchmarkVariant": zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string(),
-  "previewSegment": zod.string()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-}))
-}).nullish(),
-  "earliestReliableVariant": zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string(),
-  "previewSegment": zod.string()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-}))
-}).nullish(),
-  "bestPrognosis": zod.object({
-  "variantId": zod.int(),
-  "conversionIncrease": zod.number(),
-  "currentVisitors": zod.int(),
-  "requiredVisitorsTotal": zod.int().nullish(),
-  "expectedDailyVisitors": zod.number(),
-  "estimatedRuntimeInDays": zod.int().nullish(),
-  "isHurtingMainConversion": zod.boolean(),
-  "remainingVisitors": zod.int().nullish(),
-  "isReliable": zod.boolean()
-}),
-  "winner": zod.object({
-  "abTestVariant": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "isBenchmark": zod.boolean(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "segment": zod.string(),
-  "previewSegment": zod.string()
-}),
-  "visitors": zod.int(),
-  "goalCompletions": zod.int(),
-  "benchmarkVisitors": zod.int(),
-  "benchmarkGoalCompletions": zod.int(),
-  "conversionRate": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-}))
-}).nullish(),
-  "winningVariantConversionChange": zod.number(),
-  "bestNonWinningVariantConversionChange": zod.number(),
-  "winnerConversionChange": zod.number(),
-  "stoppedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "startTime": zod.iso.datetime({"offset":true}).nullish(),
-  "completedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "hasSelectedWinner": zod.boolean(),
-  "completedByUsername": zod.string().nullish(),
-  "stoppedByUsername": zod.string().nullish(),
-  "hasSurpassedViableVisitorThreshold": zod.boolean(),
-  "variantStatus": zod.record(zod.string(), zod.enum(['Running', 'Warning', 'Disabled', 'Reliable', 'Stopped', 'Scheduled', 'Completed', 'Draft']))
-}).nullish(),
-  "variants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int(),
-  "label": zod.string().nullish(),
-  "currentTotalParticipantCount": zod.int(),
-  "currentTotalPageviewCount": zod.int(),
-  "requiredTotalVisitorCount": zod.int().nullish(),
-  "goalCompletions": zod.int(),
-  "goalValue": zod.number(),
-  "difference": zod.number(),
-  "participantPortion": zod.number(),
-  "visitorsPortion": zod.number(),
-  "conversionRate": zod.number(),
-  "conversionRateImprovement": zod.number(),
-  "conversionRateImprovementRelative": zod.number(),
-  "mainGoalComparisons": zod.array(zod.object({
-  "mainGoalId": zod.int(),
-  "mainGoalCompletions": zod.int(),
-  "mainGoalCompletionsTotalValue": zod.int(),
-  "benchmarkMainGoalCompletions": zod.int(),
-  "isInvertedGoal": zod.boolean(),
-  "hurtingThreshold": zod.number(),
-  "mainGoalDifference": zod.int(),
-  "warning": zod.boolean(),
-  "mainGoalRatio": zod.number().nullish(),
-  "isHurting": zod.boolean()
-})),
-  "mainGoalWarning": zod.boolean(),
-  "goalWarning": zod.boolean(),
-  "status": zod.enum(['Running', 'Warning', 'Disabled', 'Reliable', 'Stopped', 'Scheduled', 'Completed', 'Draft']),
-  "isWinner": zod.boolean(),
-  "isLeading": zod.boolean()
-})).nullish(),
-  "isInvertedGoal": zod.boolean(),
-  "cultureSharedSegmentedProperties": zod.array(zod.string()).nullish()
-}).nullish(),
-  "validationResults": zod.object({
-  "isValid": zod.boolean(),
-  "warnings": zod.array(zod.string()),
-  "errors": zod.array(zod.string())
-})
-})
-
-
-export const getAbTestPageQueryIncludeArchivedDefault = false;
 
 export const getAbTestPageQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "includeArchived": zod.boolean().optional()
+  "unique": zod.guid().optional()
 })
 
 export const getAbTestPageResponseItem = zod.object({
@@ -2536,8 +2128,7 @@ export const getAbTestPageResponseItem = zod.object({
   "totalVariants": zod.int(),
   "totalVisitors": zod.int(),
   "winner": zod.string().nullish(),
-  "winnerDescription": zod.string().nullish(),
-  "isArchived": zod.boolean()
+  "winnerDescription": zod.string().nullish()
 })
 export const getAbTestPageResponse = zod.array(getAbTestPageResponseItem)
 
@@ -2612,7 +2203,6 @@ export const postAbTestRuntimeIndicationBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -2868,100 +2458,6 @@ export const postAbTestSegmentResponse = zod.object({
 })
 
 
-export const postAbTestUnscheduleQueryParams = zod.object({
-  "unique": zod.guid().optional()
-})
-
-export const postAbTestUnscheduleResponse = zod.object({
-  "test": zod.object({
-  "id": zod.int(),
-  "created": zod.iso.datetime({"offset":true}),
-  "unique": zod.guid(),
-  "projectKey": zod.guid().nullish(),
-  "goalKey": zod.guid().nullish(),
-  "status": zod.enum(['Unknown', 'Scheduled', 'Running', 'Stopped', 'Completed', 'Draft']),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "createdByUmbracoUserName": zod.string().nullish(),
-  "testType": zod.enum(['SinglePage', 'MultiPage', 'ContentType', 'SplitUrl']),
-  "startTime": zod.iso.datetime({"offset":true}).nullish(),
-  "endTime": zod.iso.datetime({"offset":true}).nullish(),
-  "participationPercentage": zod.number().nullish(),
-  "minimumDetectableEffect": zod.number().nullish(),
-  "variants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-})),
-  "umbracoPageVariants": zod.array(zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "nodeKey": zod.guid(),
-  "nodeName": zod.string().nullish(),
-  "culture": zod.string().nullish(),
-  "abTestId": zod.int().nullish(),
-  "variesBySegment": zod.boolean(),
-  "contentTypeKey": zod.guid()
-})),
-  "contentTypes": zod.array(zod.object({
-  "contentTypeId": zod.int(),
-  "contentTypeName": zod.string().nullish(),
-  "culture": zod.string().nullish()
-})),
-  "winner": zod.object({
-  "id": zod.int(),
-  "unique": zod.guid(),
-  "abTestId": zod.int(),
-  "name": zod.string().nullish(),
-  "description": zod.string().nullish(),
-  "redirectNodeKey": zod.guid().nullish(),
-  "css": zod.string().nullish(),
-  "javascript": zod.string().nullish(),
-  "created": zod.iso.datetime({"offset":true}),
-  "createdByUmbracoUserKey": zod.guid(),
-  "isBenchmark": zod.boolean(),
-  "disabled": zod.iso.datetime({"offset":true}).nullish(),
-  "disabledByUmbracoUserKey": zod.guid().nullish(),
-  "isDisabled": zod.boolean(),
-  "segment": zod.string().nullish(),
-  "previewSegment": zod.string().nullish(),
-  "totalPageviewsForVariant": zod.int(),
-  "totalVisitorsForVariant": zod.int()
-}).nullish(),
-  "isArchived": zod.boolean(),
-  "isCompleted": zod.boolean(),
-  "completedOn": zod.iso.datetime({"offset":true}).nullish(),
-  "completedByUmbracoUserKey": zod.guid().nullish(),
-  "stoppedByUmbracoUserKey": zod.guid().nullish(),
-  "estimatedDailyVisitors": zod.int().nullish(),
-  "baselineConversionRate": zod.number().nullish(),
-  "viableVisitorThreshold": zod.int().nullish(),
-  "previewNodeKey": zod.guid().nullish(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft'])
-}).nullish(),
-  "validationResults": zod.object({
-  "isValid": zod.boolean(),
-  "warnings": zod.array(zod.string()),
-  "errors": zod.array(zod.string())
-})
-})
-
-
 export const postAbTestVariantDetailsBody = zod.object({
   "id": zod.int(),
   "created": zod.iso.datetime({"offset":true}),
@@ -3032,7 +2528,6 @@ export const postAbTestVariantDetailsBody = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3171,7 +2666,6 @@ export const getAbTestViewModelResponse = zod.object({
   "totalPageviewsForVariant": zod.int(),
   "totalVisitorsForVariant": zod.int()
 }).nullish(),
-  "isArchived": zod.boolean(),
   "isCompleted": zod.boolean(),
   "completedOn": zod.iso.datetime({"offset":true}).nullish(),
   "completedByUmbracoUserKey": zod.guid().nullish(),
@@ -3466,6 +2960,12 @@ export const getAbTestViewModelResponse = zod.object({
 })
 
 
+export const getAddOnsResponse = zod.object({
+  "umbracoForms": zod.boolean(),
+  "umbracoCommerce": zod.boolean()
+})
+
+
 export const getAnalyticsDistinctQueryParams = zod.object({
   "dimension": zod.enum(['UNDEFINED', 'usertype', 'referralPath', 'fullReferrer', 'campaign', 'source', 'medium', 'sourceMedium', 'browser', 'browserVersion', 'operatingSystem', 'operatingSystemVersion', 'deviceCategory', 'country', 'city', 'hostname', 'pageUrl', 'pageId', 'NodeId', 'NodeCulture', 'NodeSegment', 'NodeContentType', 'pagePath', 'eventCategory', 'eventAction', 'eventLabel', 'date', 'year', 'month', 'week', 'day', 'hour', 'minute', 'nthMonth', 'nthWeek', 'nthDay', 'nthMinute', 'nthHour', 'abTest', 'abTestVariant', 'goal', 'goalId', 'goalType', 'isMainGoal', 'visitorType', 'bot', 'botId', 'botVersion', 'botVersionId', 'referralHostname', 'referralIsInternalPage', 'referralPathAndQuery', 'browserId', 'datetime', 'pageviewSegmentId', 'pageviewSegmentName', 'pageviewAppliedSegmentId', 'pageviewAppliedSegmentName', 'pageviewAppliedPersonalizationId', 'pageviewAppliedPersonalizationName', 'videoName', 'videoUrl', 'videoEventType', 'videoEventTypeName', 'umbracoFormsName', 'umbracoFormsId', 'umbracoFormsFieldName', 'umbracoFormsFieldId', 'umbracoFormsFieldError', 'cityId', 'countryId', 'province', 'provinceId', 'county', 'countyId', 'sourcePlatform', 'creativeFormat', 'marketingTactic', 'segmentId', 'segmentName', 'searchTerm']).optional()
 })
@@ -3507,7 +3007,7 @@ export const postAnalyticsQueryResponse = zod.object({
   "rowsPerPage": zod.int(),
   "totalRows": zod.int(),
   "totalPages": zod.int(),
-  "metricTotals": zod.array(zod.number().nullable()).nullish(),
+  "metricTotals": zod.array(zod.number()).nullish(),
   "fromRow": zod.int(),
   "toRow": zod.int(),
   "reportsExist": zod.boolean()
@@ -4071,101 +3571,14 @@ export const postCockpitAuthGenerateTokenResponse = zod.object({
 })
 
 
-export const getConfigurationResponseOneSettingsOneDatabaseConnectionStringNameDefault = `umbracoDbDSN`;
-export const getConfigurationResponseOneSettingsOneEnabledDefault = true;
-export const getConfigurationResponseOneSettingsOneUseLegacySegmentNamesDefault = false;
-export const getConfigurationResponseOneSettingsOneSuspiciousActivityOnePageviewThresholdDefault = 250;
-export const getConfigurationResponseOneAnalyticsOneVisitorCookieOneExpirationInDaysDefault = 365;
-export const getConfigurationResponseOneAnalyticsOneVisitorCookieOneCookieNameDefault = `umbracoEngageAnalyticsVisitorId`;
-export const getConfigurationResponseOneAnalyticsOneVisitorCookieOneLegacyCookieNameDefault = `uMarketingSuiteAnalyticsVisitorId`;
-export const getConfigurationResponseOneAnalyticsOneVisitorCookieOneIncludeSubdomainsDefault = false;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneAnonymizeIPAddressDefault = true;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneRequireAnalyticsPermissionForMemberTrackingDefault = false;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneFlushRateInRecordsDefault = 100;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneFlushIntervalInSecondsDefault = 30;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneRegexTimeoutInMillisecondsDefault = 100;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneInternalSiteSearchOneAutomaticSearchTrackingDefault = true;
-export const getConfigurationResponseOneAnalyticsOneDataCollectionOneInternalSiteSearchOneSearchTermParametersDefault = `q`;
-export const getConfigurationResponseOneAnalyticsOneDataStorageOneAnonymizeAnalyticsDataAfterDaysDefault = 730;
-export const getConfigurationResponseOneAnalyticsOneDataStorageOneDeleteAnalyticsDataAfterDaysDefault = 1095;
-export const getConfigurationResponseOneAnalyticsOneDataStorageOneDeleteControlGroupDataAfterDaysDefault = 180;
-export const getConfigurationResponseOneAnalyticsOneDataStorageOneDeleteRawDataAfterDaysDefault = 2;
-export const getConfigurationResponseOneAnalyticsOneDataProcessingOneIntervalInSecondsDefault = 30;
-export const getConfigurationResponseOneAnalyticsOneDataProcessingOneSessionLengthInMinutesDefault = 30;
-export const getConfigurationResponseOneAnalyticsOneDataProcessingOneIsProcessingServerDefault = true;
-export const getConfigurationResponseOneAnalyticsOneDataProcessingOneProfileBuildCommandTimeoutDefault = 5;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneEnabledDefault = true;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneStartupDelayDefault = `00:05:00`;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneIntervalDefault = `1.00:00:00`;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneCommandTimeoutDefault = 1200;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneStartAfterSecondsDefault = 300;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneIntervalInSecondsDefault = 86400;
-export const getConfigurationResponseOneAnalyticsOneDataCleanupOneNumberOfRowsDefault = 1000;
-export const getConfigurationResponseOneAnalyticsTwoVisitorCookieOneExpirationInDaysDefault = 365;
-export const getConfigurationResponseOneAnalyticsTwoVisitorCookieOneCookieNameDefault = `umbracoEngageAnalyticsVisitorId`;
-export const getConfigurationResponseOneAnalyticsTwoVisitorCookieOneLegacyCookieNameDefault = `uMarketingSuiteAnalyticsVisitorId`;
-export const getConfigurationResponseOneAnalyticsTwoVisitorCookieOneIncludeSubdomainsDefault = false;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneAnonymizeIPAddressDefault = true;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneRequireAnalyticsPermissionForMemberTrackingDefault = false;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneFlushRateInRecordsDefault = 100;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneFlushIntervalInSecondsDefault = 30;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneRegexTimeoutInMillisecondsDefault = 100;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneInternalSiteSearchOneAutomaticSearchTrackingDefault = true;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionOneInternalSiteSearchOneSearchTermParametersDefault = `q`;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionTwoInternalSiteSearchOneAutomaticSearchTrackingDefault = true;
-export const getConfigurationResponseOneAnalyticsTwoDataCollectionTwoInternalSiteSearchOneSearchTermParametersDefault = `q`;
-export const getConfigurationResponseOneAnalyticsTwoDataStorageOneAnonymizeAnalyticsDataAfterDaysDefault = 730;
-export const getConfigurationResponseOneAnalyticsTwoDataStorageOneDeleteAnalyticsDataAfterDaysDefault = 1095;
-export const getConfigurationResponseOneAnalyticsTwoDataStorageOneDeleteControlGroupDataAfterDaysDefault = 180;
-export const getConfigurationResponseOneAnalyticsTwoDataStorageOneDeleteRawDataAfterDaysDefault = 2;
-export const getConfigurationResponseOneAnalyticsTwoDataProcessingOneIntervalInSecondsDefault = 30;
-export const getConfigurationResponseOneAnalyticsTwoDataProcessingOneSessionLengthInMinutesDefault = 30;
-export const getConfigurationResponseOneAnalyticsTwoDataProcessingOneIsProcessingServerDefault = true;
-export const getConfigurationResponseOneAnalyticsTwoDataProcessingOneProfileBuildCommandTimeoutDefault = 5;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneEnabledDefault = true;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneStartupDelayDefault = `00:05:00`;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneIntervalDefault = `1.00:00:00`;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneCommandTimeoutDefault = 1200;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneStartAfterSecondsDefault = 300;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneIntervalInSecondsDefault = 86400;
-export const getConfigurationResponseOneAnalyticsTwoDataCleanupOneNumberOfRowsDefault = 1000;
-export const getConfigurationResponseOneAbTestingOneRequiredVisitorPercentageBeforeShowingAdviceDefault = 10;
-export const getConfigurationResponseOneAbTestingOneMinimumPercentageMacroGoalWarningDefault = 10;
-export const getConfigurationResponseOneProfilesOnePotentialOneActiveThresholdInDaysDefault = 30;
-export const getConfigurationResponseOneProfilesOnePotentialOneEngagedThresholdInSecondsDefault = 300;
-export const getConfigurationResponseOneProfilesOnePotentialOneEngagedThresholdNumberOfSessionsDefault = 3;
-export const getConfigurationResponseOneProfilesOneIdentificationOneNameDefault = `{{name}}`;
-export const getConfigurationResponseOneProfilesOneIdentificationOneAbbreviationDefault = `{{name[0]}}`;
-export const getConfigurationResponseOneProfilesTwoPotentialOneActiveThresholdInDaysDefault = 30;
-export const getConfigurationResponseOneProfilesTwoPotentialOneEngagedThresholdInSecondsDefault = 300;
-export const getConfigurationResponseOneProfilesTwoPotentialOneEngagedThresholdNumberOfSessionsDefault = 3;
-export const getConfigurationResponseOneProfilesTwoIdentificationOneNameDefault = `{{name}}`;
-export const getConfigurationResponseOneProfilesTwoIdentificationOneAbbreviationDefault = `{{name[0]}}`;
-export const getConfigurationResponseOneReportingOneDataGenerationEnabledDefault = true;
-export const getConfigurationResponseOneReportingOneDataGenerationTimeDefault = ``;
-export const getConfigurationResponseOneReportingOneQueryCommandTimeoutDefault = 120;
-export const getConfigurationResponseOneDeliveryApiOneDisableVisitorCookieDefault = false;
-export const getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByQueryDefault = true;
-export const getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByIdDefault = true;
-export const getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByIdsDefault = true;
-export const getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByPathDefault = true;
-export const getConfigurationResponseOneCockpitOneEnableInjectionDefault = true;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneTokenLifetimeSecondsDefault = 60;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneSessionLifetimeMinutesDefault = 30;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneRequireHttpsDefault = true;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneCleanupIntervalMinutesDefault = 60;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneTokenRetentionBufferMinutesDefault = 5;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneSessionRetentionBufferMinutesDefault = 1440;
-export const getConfigurationResponseOneCockpitOneAuthenticationOneSessionCookieSameSiteDefault = `Lax`;
-
 export const getConfigurationResponse = zod.object({
   "settings": zod.union([zod.object({
-  "DatabaseConnectionStringName": zod.string().default(getConfigurationResponseOneSettingsOneDatabaseConnectionStringNameDefault).describe('The name of the connection string in the application configuration file used for database connection.'),
-  "Enabled": zod.boolean().default(getConfigurationResponseOneSettingsOneEnabledDefault).describe('Indicates whether Umbraco Engage is enabled or not.'),
-  "UseLegacySegmentNames": zod.boolean().optional().describe('Enforces the use of prefixing segments with \'umarketingsuite\' instead of \'engage\' for backwards compatibility.'),
+  "DatabaseConnectionStringName": zod.string(),
+  "Enabled": zod.boolean(),
+  "UseLegacySegmentNames": zod.boolean(),
   "SuspiciousActivity": zod.object({
-  "PageviewThreshold": zod.int().default(getConfigurationResponseOneSettingsOneSuspiciousActivityOnePageviewThresholdDefault).describe('The number of pageviews from a single visitor above which the activity is treated as suspicious.')
-}).describe('Settings for detecting suspicious visitor activity.')
+  "PageviewThreshold": zod.int()
+})
 }),zod.object({
   "databaseConnectionStringName": zod.string(),
   "enabled": zod.boolean(),
@@ -4176,52 +3589,51 @@ export const getConfigurationResponse = zod.object({
 })]),
   "analytics": zod.union([zod.object({
   "VisitorCookie": zod.object({
-  "ExpirationInDays": zod.int().default(getConfigurationResponseOneAnalyticsOneVisitorCookieOneExpirationInDaysDefault).describe('The number of days before the visitor tracking cookie expires.'),
-  "CookieName": zod.string().default(getConfigurationResponseOneAnalyticsOneVisitorCookieOneCookieNameDefault).describe('The name of the visitor tracking cookie.'),
-  "LegacyCookieName": zod.string().default(getConfigurationResponseOneAnalyticsOneVisitorCookieOneLegacyCookieNameDefault).describe('The name of the legacy uMarketingSuite visitor tracking cookie.'),
-  "IncludeSubdomains": zod.boolean().optional().describe('Indicates whether the visitor cookie should include subdomains.')
-}).describe('Configuration for the visitor tracking cookie.'),
+  "ExpirationInDays": zod.int(),
+  "CookieName": zod.string(),
+  "LegacyCookieName": zod.string(),
+  "IncludeSubdomains": zod.boolean()
+}),
   "DataCollection": zod.object({
-  "AnonymizeIPAddress": zod.boolean().default(getConfigurationResponseOneAnalyticsOneDataCollectionOneAnonymizeIPAddressDefault).describe('Indicates whether IP addresses should be anonymized in collected data.'),
-  "RequireAnalyticsPermissionForMemberTracking": zod.boolean().optional().describe('When enabled, an Umbraco member key is attached to a pageview only for requests where IModulePermissions.AnalyticsIsAllowed returns true.'),
-  "FlushRateInRecords": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCollectionOneFlushRateInRecordsDefault).describe('The number of records triggering a data flush to the storage.'),
-  "FlushIntervalInSeconds": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCollectionOneFlushIntervalInSecondsDefault).describe('The time interval (in seconds) for periodic data flushing.'),
-  "RegexTimeoutInMilliseconds": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCollectionOneRegexTimeoutInMillisecondsDefault).describe('The timeout (in milliseconds) for regular expressions evaluated during data collection.'),
+  "AnonymizeIPAddress": zod.boolean(),
+  "RequireAnalyticsPermissionForMemberTracking": zod.boolean(),
+  "FlushRateInRecords": zod.int(),
+  "FlushIntervalInSeconds": zod.int(),
+  "RegexTimeoutInMilliseconds": zod.int(),
   "InternalSiteSearch": zod.object({
-  "AutomaticSearchTracking": zod.boolean().default(getConfigurationResponseOneAnalyticsOneDataCollectionOneInternalSiteSearchOneAutomaticSearchTrackingDefault).describe('Enables or disables automatic tracking of internal site searches.'),
-  "SearchTermParameters": zod.string().default(getConfigurationResponseOneAnalyticsOneDataCollectionOneInternalSiteSearchOneSearchTermParametersDefault).describe('The parameter name for search terms in URL queries.'),
-  "SearchBoxParameters": zod.string().nullish().describe('Comma-separated list of parameters representing search boxes.'),
-  "CategoryParameters": zod.string().nullish().describe('Comma-separated list of parameters representing search categories.')
-}).describe('Configuration for internal site search tracking.')
-}).describe('Settings for data collection and tracking.'),
+  "AutomaticSearchTracking": zod.boolean(),
+  "SearchTermParameters": zod.string(),
+  "SearchBoxParameters": zod.string().nullish(),
+  "CategoryParameters": zod.string().nullish()
+})
+}),
   "DataStorage": zod.object({
-  "AnonymizeAnalyticsDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsOneDataStorageOneAnonymizeAnalyticsDataAfterDaysDefault).describe('The number of days before data is anonymized in the processing.'),
-  "DeleteAnalyticsDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsOneDataStorageOneDeleteAnalyticsDataAfterDaysDefault).describe('The number of days before processed data is deleted.'),
-  "deleteControlGroupDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsOneDataStorageOneDeleteControlGroupDataAfterDaysDefault).describe('The number of days before control group data is deleted.'),
-  "DeleteRawDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsOneDataStorageOneDeleteRawDataAfterDaysDefault).describe('The number of days to retain raw data before deletion.')
-}).describe('Settings for data storage and retention.'),
+  "AnonymizeAnalyticsDataAfterDays": zod.int(),
+  "DeleteAnalyticsDataAfterDays": zod.int(),
+  "deleteControlGroupDataAfterDays": zod.int(),
+  "DeleteRawDataAfterDays": zod.int()
+}),
   "DataProcessing": zod.object({
-  "IntervalInSeconds": zod.int().default(getConfigurationResponseOneAnalyticsOneDataProcessingOneIntervalInSecondsDefault).describe('The time interval (in seconds) for periodic data processing.'),
-  "SessionLengthInMinutes": zod.int().default(getConfigurationResponseOneAnalyticsOneDataProcessingOneSessionLengthInMinutesDefault).describe('The session length threshold (in minutes) for data processing.'),
-  "IsProcessingServer": zod.boolean().default(getConfigurationResponseOneAnalyticsOneDataProcessingOneIsProcessingServerDefault).describe('Indicates whether data processing is handled on the server.'),
-  "ProfileBuildCommandTimeout": zod.int().default(getConfigurationResponseOneAnalyticsOneDataProcessingOneProfileBuildCommandTimeoutDefault).describe('The timeout (in seconds) for profile build commands. Values below 5 are raised to 5.')
-}).describe('Settings for data processing intervals and cleanup.'),
+  "IntervalInSeconds": zod.int(),
+  "SessionLengthInMinutes": zod.int(),
+  "IsProcessingServer": zod.boolean()
+}),
   "DataCleanup": zod.object({
-  "Enabled": zod.boolean().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneEnabledDefault).describe('Whether the periodic data cleanup process is enabled.'),
-  "FirstRunTime": zod.string().describe('A crontab expression that specifies when the first data cleanup should run. When configured, this takes precedence over the StartupDelay setting.'),
-  "StartupDelay": zod.string().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneStartupDelayDefault).describe('The delay before starting the first cleanup run after application startup.'),
-  "Interval": zod.string().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneIntervalDefault).describe('The time interval between periodic cleanup runs.'),
-  "CommandTimeout": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneCommandTimeoutDefault).describe('The timeout (in seconds) used for database commands in cleanup processes.'),
-  "StartAfterSeconds": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneStartAfterSecondsDefault).describe('The number of seconds to wait before starting the cleanup process.'),
-  "IntervalInSeconds": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneIntervalInSecondsDefault).describe('The time interval (in seconds) between cleanup processes.'),
-  "NumberOfRows": zod.int().default(getConfigurationResponseOneAnalyticsOneDataCleanupOneNumberOfRowsDefault).describe('The number of rows processed in each cleanup iteration.')
-}).describe('Settings for data cleanup process.')
+  "Enabled": zod.boolean(),
+  "FirstRunTime": zod.string(),
+  "StartupDelay": zod.string(),
+  "Interval": zod.string(),
+  "CommandTimeout": zod.int(),
+  "StartAfterSeconds": zod.int(),
+  "IntervalInSeconds": zod.int(),
+  "NumberOfRows": zod.int()
+})
 }),zod.object({
   "visitorCookie": zod.union([zod.object({
-  "ExpirationInDays": zod.int().default(getConfigurationResponseOneAnalyticsTwoVisitorCookieOneExpirationInDaysDefault).describe('The number of days before the visitor tracking cookie expires.'),
-  "CookieName": zod.string().default(getConfigurationResponseOneAnalyticsTwoVisitorCookieOneCookieNameDefault).describe('The name of the visitor tracking cookie.'),
-  "LegacyCookieName": zod.string().default(getConfigurationResponseOneAnalyticsTwoVisitorCookieOneLegacyCookieNameDefault).describe('The name of the legacy uMarketingSuite visitor tracking cookie.'),
-  "IncludeSubdomains": zod.boolean().optional().describe('Indicates whether the visitor cookie should include subdomains.')
+  "ExpirationInDays": zod.int(),
+  "CookieName": zod.string(),
+  "LegacyCookieName": zod.string(),
+  "IncludeSubdomains": zod.boolean()
 }),zod.object({
   "expirationInDays": zod.int(),
   "cookieName": zod.string(),
@@ -4229,17 +3641,17 @@ export const getConfigurationResponse = zod.object({
   "includeSubdomains": zod.boolean()
 })]),
   "dataCollection": zod.union([zod.object({
-  "AnonymizeIPAddress": zod.boolean().default(getConfigurationResponseOneAnalyticsTwoDataCollectionOneAnonymizeIPAddressDefault).describe('Indicates whether IP addresses should be anonymized in collected data.'),
-  "RequireAnalyticsPermissionForMemberTracking": zod.boolean().optional().describe('When enabled, an Umbraco member key is attached to a pageview only for requests where IModulePermissions.AnalyticsIsAllowed returns true.'),
-  "FlushRateInRecords": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCollectionOneFlushRateInRecordsDefault).describe('The number of records triggering a data flush to the storage.'),
-  "FlushIntervalInSeconds": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCollectionOneFlushIntervalInSecondsDefault).describe('The time interval (in seconds) for periodic data flushing.'),
-  "RegexTimeoutInMilliseconds": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCollectionOneRegexTimeoutInMillisecondsDefault).describe('The timeout (in milliseconds) for regular expressions evaluated during data collection.'),
+  "AnonymizeIPAddress": zod.boolean(),
+  "RequireAnalyticsPermissionForMemberTracking": zod.boolean(),
+  "FlushRateInRecords": zod.int(),
+  "FlushIntervalInSeconds": zod.int(),
+  "RegexTimeoutInMilliseconds": zod.int(),
   "InternalSiteSearch": zod.object({
-  "AutomaticSearchTracking": zod.boolean().default(getConfigurationResponseOneAnalyticsTwoDataCollectionOneInternalSiteSearchOneAutomaticSearchTrackingDefault).describe('Enables or disables automatic tracking of internal site searches.'),
-  "SearchTermParameters": zod.string().default(getConfigurationResponseOneAnalyticsTwoDataCollectionOneInternalSiteSearchOneSearchTermParametersDefault).describe('The parameter name for search terms in URL queries.'),
-  "SearchBoxParameters": zod.string().nullish().describe('Comma-separated list of parameters representing search boxes.'),
-  "CategoryParameters": zod.string().nullish().describe('Comma-separated list of parameters representing search categories.')
-}).describe('Configuration for internal site search tracking.')
+  "AutomaticSearchTracking": zod.boolean(),
+  "SearchTermParameters": zod.string(),
+  "SearchBoxParameters": zod.string().nullish(),
+  "CategoryParameters": zod.string().nullish()
+})
 }),zod.object({
   "anonymizeIPAddress": zod.boolean(),
   "requireAnalyticsPermissionForMemberTracking": zod.boolean(),
@@ -4247,10 +3659,10 @@ export const getConfigurationResponse = zod.object({
   "flushIntervalInSeconds": zod.int(),
   "regexTimeoutInMilliseconds": zod.int(),
   "internalSiteSearch": zod.union([zod.object({
-  "AutomaticSearchTracking": zod.boolean().default(getConfigurationResponseOneAnalyticsTwoDataCollectionTwoInternalSiteSearchOneAutomaticSearchTrackingDefault).describe('Enables or disables automatic tracking of internal site searches.'),
-  "SearchTermParameters": zod.string().default(getConfigurationResponseOneAnalyticsTwoDataCollectionTwoInternalSiteSearchOneSearchTermParametersDefault).describe('The parameter name for search terms in URL queries.'),
-  "SearchBoxParameters": zod.string().nullish().describe('Comma-separated list of parameters representing search boxes.'),
-  "CategoryParameters": zod.string().nullish().describe('Comma-separated list of parameters representing search categories.')
+  "AutomaticSearchTracking": zod.boolean(),
+  "SearchTermParameters": zod.string(),
+  "SearchBoxParameters": zod.string().nullish(),
+  "CategoryParameters": zod.string().nullish()
 }),zod.object({
   "automaticSearchTracking": zod.boolean(),
   "searchTermParameters": zod.array(zod.string()),
@@ -4259,10 +3671,10 @@ export const getConfigurationResponse = zod.object({
 })])
 })]),
   "dataStorage": zod.union([zod.object({
-  "AnonymizeAnalyticsDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataStorageOneAnonymizeAnalyticsDataAfterDaysDefault).describe('The number of days before data is anonymized in the processing.'),
-  "DeleteAnalyticsDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataStorageOneDeleteAnalyticsDataAfterDaysDefault).describe('The number of days before processed data is deleted.'),
-  "deleteControlGroupDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataStorageOneDeleteControlGroupDataAfterDaysDefault).describe('The number of days before control group data is deleted.'),
-  "DeleteRawDataAfterDays": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataStorageOneDeleteRawDataAfterDaysDefault).describe('The number of days to retain raw data before deletion.')
+  "AnonymizeAnalyticsDataAfterDays": zod.int(),
+  "DeleteAnalyticsDataAfterDays": zod.int(),
+  "deleteControlGroupDataAfterDays": zod.int(),
+  "DeleteRawDataAfterDays": zod.int()
 }),zod.object({
   "anonymizeAnalyticsDataAfterDays": zod.int(),
   "deleteAnalyticsDataAfterDays": zod.int(),
@@ -4270,25 +3682,23 @@ export const getConfigurationResponse = zod.object({
   "deleteRawDataAfterDays": zod.int()
 })]),
   "dataProcessing": zod.union([zod.object({
-  "IntervalInSeconds": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataProcessingOneIntervalInSecondsDefault).describe('The time interval (in seconds) for periodic data processing.'),
-  "SessionLengthInMinutes": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataProcessingOneSessionLengthInMinutesDefault).describe('The session length threshold (in minutes) for data processing.'),
-  "IsProcessingServer": zod.boolean().default(getConfigurationResponseOneAnalyticsTwoDataProcessingOneIsProcessingServerDefault).describe('Indicates whether data processing is handled on the server.'),
-  "ProfileBuildCommandTimeout": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataProcessingOneProfileBuildCommandTimeoutDefault).describe('The timeout (in seconds) for profile build commands. Values below 5 are raised to 5.')
+  "IntervalInSeconds": zod.int(),
+  "SessionLengthInMinutes": zod.int(),
+  "IsProcessingServer": zod.boolean()
 }),zod.object({
   "intervalInSeconds": zod.int(),
   "sessionLengthInMinutes": zod.int(),
-  "isProcessingServer": zod.boolean(),
-  "profileBuildCommandTimeout": zod.int()
+  "isProcessingServer": zod.boolean()
 })]),
   "dataCleanup": zod.union([zod.object({
-  "Enabled": zod.boolean().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneEnabledDefault).describe('Whether the periodic data cleanup process is enabled.'),
-  "FirstRunTime": zod.string().describe('A crontab expression that specifies when the first data cleanup should run. When configured, this takes precedence over the StartupDelay setting.'),
-  "StartupDelay": zod.string().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneStartupDelayDefault).describe('The delay before starting the first cleanup run after application startup.'),
-  "Interval": zod.string().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneIntervalDefault).describe('The time interval between periodic cleanup runs.'),
-  "CommandTimeout": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneCommandTimeoutDefault).describe('The timeout (in seconds) used for database commands in cleanup processes.'),
-  "StartAfterSeconds": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneStartAfterSecondsDefault).describe('The number of seconds to wait before starting the cleanup process.'),
-  "IntervalInSeconds": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneIntervalInSecondsDefault).describe('The time interval (in seconds) between cleanup processes.'),
-  "NumberOfRows": zod.int().default(getConfigurationResponseOneAnalyticsTwoDataCleanupOneNumberOfRowsDefault).describe('The number of rows processed in each cleanup iteration.')
+  "Enabled": zod.boolean(),
+  "FirstRunTime": zod.string(),
+  "StartupDelay": zod.string(),
+  "Interval": zod.string(),
+  "CommandTimeout": zod.int(),
+  "StartAfterSeconds": zod.int(),
+  "IntervalInSeconds": zod.int(),
+  "NumberOfRows": zod.int()
 }),zod.object({
   "enabled": zod.boolean(),
   "firstRunTime": zod.string(),
@@ -4301,45 +3711,44 @@ export const getConfigurationResponse = zod.object({
 })])
 })]),
   "abTesting": zod.union([zod.object({
-  "RequiredVisitorPercentageBeforeShowingAdvice": zod.int().default(getConfigurationResponseOneAbTestingOneRequiredVisitorPercentageBeforeShowingAdviceDefault).describe('The minimum percentage for advice with predicted runtime in A\/B testing.'),
-  "MinimumPercentageMacroGoalWarning": zod.int().default(getConfigurationResponseOneAbTestingOneMinimumPercentageMacroGoalWarningDefault).describe('The minimum percentage for macro goal warning in A\/B testing.')
+  "RequiredVisitorPercentageBeforeShowingAdvice": zod.int(),
+  "MinimumPercentageMacroGoalWarning": zod.int()
 }),zod.object({
   "requiredVisitorPercentageBeforeShowingAdvice": zod.int(),
   "minimumPercentageMacroGoalWarning": zod.int()
 })]),
   "profiles": zod.union([zod.object({
   "Potential": zod.object({
-  "ActiveThresholdInDays": zod.int().default(getConfigurationResponseOneProfilesOnePotentialOneActiveThresholdInDaysDefault).describe('The threshold (in days) for considering a user as potentially active.'),
-  "EngagedThresholdInSeconds": zod.int().default(getConfigurationResponseOneProfilesOnePotentialOneEngagedThresholdInSecondsDefault).describe('The threshold (in seconds) for considering a user as engaged.'),
-  "EngagedThresholdNumberOfSessions": zod.int().default(getConfigurationResponseOneProfilesOnePotentialOneEngagedThresholdNumberOfSessionsDefault).describe('The threshold for the number of sessions to consider a user as engaged.')
-}).describe('Configuration for potential user profiles.'),
+  "ActiveThresholdInDays": zod.int(),
+  "EngagedThresholdInSeconds": zod.int(),
+  "EngagedThresholdNumberOfSessions": zod.int()
+}),
   "Identification": zod.object({
-  "Name": zod.string().default(getConfigurationResponseOneProfilesOneIdentificationOneNameDefault).describe('The template for the user\'s name in identification.'),
-  "Abbreviation": zod.string().default(getConfigurationResponseOneProfilesOneIdentificationOneAbbreviationDefault).describe('The template for the user\'s abbreviation in identification.')
-}).describe('Configuration for user identification.')
+  "Name": zod.string(),
+  "Abbreviation": zod.string()
+})
 }),zod.object({
   "potential": zod.union([zod.object({
-  "ActiveThresholdInDays": zod.int().default(getConfigurationResponseOneProfilesTwoPotentialOneActiveThresholdInDaysDefault).describe('The threshold (in days) for considering a user as potentially active.'),
-  "EngagedThresholdInSeconds": zod.int().default(getConfigurationResponseOneProfilesTwoPotentialOneEngagedThresholdInSecondsDefault).describe('The threshold (in seconds) for considering a user as engaged.'),
-  "EngagedThresholdNumberOfSessions": zod.int().default(getConfigurationResponseOneProfilesTwoPotentialOneEngagedThresholdNumberOfSessionsDefault).describe('The threshold for the number of sessions to consider a user as engaged.')
+  "ActiveThresholdInDays": zod.int(),
+  "EngagedThresholdInSeconds": zod.int(),
+  "EngagedThresholdNumberOfSessions": zod.int()
 }),zod.object({
   "activeThresholdInDays": zod.int(),
   "engagedThresholdInSeconds": zod.int(),
   "engagedThresholdNumberOfSessions": zod.int()
 })]),
   "identification": zod.union([zod.object({
-  "Name": zod.string().default(getConfigurationResponseOneProfilesTwoIdentificationOneNameDefault).describe('The template for the user\'s name in identification.'),
-  "Abbreviation": zod.string().default(getConfigurationResponseOneProfilesTwoIdentificationOneAbbreviationDefault).describe('The template for the user\'s abbreviation in identification.')
+  "Name": zod.string(),
+  "Abbreviation": zod.string()
 }),zod.object({
   "name": zod.string(),
   "abbreviation": zod.string()
 })])
 })]),
   "reporting": zod.union([zod.object({
-  "dataGenerationEnabled": zod.boolean().default(getConfigurationResponseOneReportingOneDataGenerationEnabledDefault).describe('Indicates whether data generation for reporting is enabled or not.'),
-  "dataGenerationTime": zod.string().optional().describe('The time of day, in the reporting time zone, when data generation for reporting should occur. When empty, a time between 01:00 and 05:00 is chosen once and kept.'),
-  "timezone": zod.string().nullish().describe('The time zone used for reporting. If not specified or not found, the local system time zone is used.'),
-  "queryCommandTimeout": zod.int().default(getConfigurationResponseOneReportingOneQueryCommandTimeoutDefault).describe('The timeout, in seconds, of each SQL command an analytics report query runs (per command, not per request). Values below 30 are raised to 30.'),
+  "dataGenerationEnabled": zod.boolean(),
+  "dataGenerationTime": zod.string(),
+  "timezone": zod.string().nullish(),
   "reportingTimeZone": zod.object({
   "id": zod.string(),
   "hasIanaId": zod.boolean(),
@@ -4361,20 +3770,17 @@ export const getConfigurationResponse = zod.object({
   "daylightName": zod.string(),
   "baseUtcOffset": zod.string(),
   "supportsDaylightSavingTime": zod.boolean()
-}),
-  "queryCommandTimeout": zod.int(),
-  "resolvedDataGenerationTime": zod.string().nullish(),
-  "isDataGenerationTimeAutomatic": zod.boolean()
+})
 })]),
   "deliveryApi": zod.union([zod.object({
-  "DisableVisitorCookie": zod.boolean().optional().describe('When set to true, the umbracoEngageAnalyticsVisitorId cookie will not be set or read on headless (Content Delivery API and Engage API) requests. Clients must use the External-Visitor-Id header instead.'),
+  "DisableVisitorCookie": zod.boolean(),
   "Segmentation": zod.object({
-  "ContentByQuery": zod.boolean().default(getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByQueryDefault).describe('Enables or disables content segmentation by query in the Delivery API.'),
-  "ContentById": zod.boolean().default(getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByIdDefault).describe('Enables or disables content segmentation by ID in the Delivery API.'),
-  "ContentByIds": zod.boolean().default(getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByIdsDefault).describe('Enables or disables content segmentation by multiple IDs in the Delivery API.'),
-  "ContentByPath": zod.boolean().default(getConfigurationResponseOneDeliveryApiOneSegmentationOneContentByPathDefault).describe('Enables or disables content segmentation by path in the Delivery API.'),
+  "ContentByQuery": zod.boolean(),
+  "ContentById": zod.boolean(),
+  "ContentByIds": zod.boolean(),
+  "ContentByPath": zod.boolean(),
   "anySegmentationEnabled": zod.boolean()
-}).describe('Configuration for content segmentation in the Delivery API.')
+})
 }),zod.object({
   "disableVisitorCookie": zod.boolean(),
   "segmentation": zod.object({
@@ -4392,16 +3798,16 @@ export const getConfigurationResponse = zod.object({
   "customerJourneyIconPicker": zod.guid()
 }),
   "cockpit": zod.union([zod.object({
-  "enableInjection": zod.boolean().default(getConfigurationResponseOneCockpitOneEnableInjectionDefault).describe('Indicates whether automatic Cockpit injection is enabled or not.'),
+  "enableInjection": zod.boolean(),
   "authentication": zod.object({
-  "tokenLifetimeSeconds": zod.int().default(getConfigurationResponseOneCockpitOneAuthenticationOneTokenLifetimeSecondsDefault).describe('How long authentication tokens are valid in seconds. Tokens are single-use and should be consumed quickly.'),
-  "sessionLifetimeMinutes": zod.int().default(getConfigurationResponseOneCockpitOneAuthenticationOneSessionLifetimeMinutesDefault).describe('How long cockpit sessions remain valid in minutes before requiring re-authentication.'),
-  "requireHttps": zod.boolean().default(getConfigurationResponseOneCockpitOneAuthenticationOneRequireHttpsDefault).describe('Whether HTTPS is required for cockpit authentication. Should be enabled in production environments.'),
-  "cleanupIntervalMinutes": zod.int().default(getConfigurationResponseOneCockpitOneAuthenticationOneCleanupIntervalMinutesDefault).describe('How often expired tokens and sessions are cleaned up from the database.'),
-  "tokenRetentionBufferMinutes": zod.int().default(getConfigurationResponseOneCockpitOneAuthenticationOneTokenRetentionBufferMinutesDefault).describe('Retention period in minutes after token expiry before deletion. Provides safety margin.'),
-  "sessionRetentionBufferMinutes": zod.int().default(getConfigurationResponseOneCockpitOneAuthenticationOneSessionRetentionBufferMinutesDefault).describe('Retention period in minutes after session expiry\/revocation before deletion. Preserves audit trail.'),
-  "sessionCookieSameSite": zod.string().default(getConfigurationResponseOneCockpitOneAuthenticationOneSessionCookieSameSiteDefault).describe('SameSite mode for the session cookie. Valid values: None, Lax, Strict. Invalid values fall back to Lax.')
-}).describe('Configuration for cockpit authentication in CM\/CD environments.')
+  "tokenLifetimeSeconds": zod.int(),
+  "sessionLifetimeMinutes": zod.int(),
+  "requireHttps": zod.boolean(),
+  "cleanupIntervalMinutes": zod.int(),
+  "tokenRetentionBufferMinutes": zod.int(),
+  "sessionRetentionBufferMinutes": zod.int(),
+  "sessionCookieSameSite": zod.string()
+})
 }),zod.object({
   "enableInjection": zod.boolean(),
   "authentication": zod.object({
@@ -4415,7 +3821,7 @@ export const getConfigurationResponse = zod.object({
 })
 })]),
   "segmentation": zod.union([zod.object({
-  "excludedPropertyAliases": zod.array(zod.string()).describe('A list of property aliases to exclude from segmentation. umbracoNaviHide, umbracoRedirectUrl and umbracoUrlAlias are excluded by default so no need to add them here.')
+  "excludedPropertyAliases": zod.array(zod.string())
 }),zod.object({
   "excludedPropertyAliases": zod.array(zod.string())
 })])
@@ -5049,9 +4455,6 @@ export const getGoalsTreeRootResponseItem = zod.object({
 export const getGoalsTreeRootResponse = zod.array(getGoalsTreeRootResponseItem)
 
 
-export const postHeatmapsEndResponse = zod.unknown()
-
-
 export const postHeatmapsGenerateScrollHeatmapBody = zod.object({
   "from": zod.iso.datetime({"offset":true}).nullish(),
   "to": zod.iso.datetime({"offset":true}).nullish(),
@@ -5072,9 +4475,6 @@ export const postHeatmapsGenerateScrollHeatmapResponse = zod.object({
   "seenByVisitorPercentage": zod.number()
 }))
 })
-
-
-export const postHeatmapsStartResponse = zod.unknown()
 
 
 export const getHeatmapsVariantsQueryParams = zod.object({
@@ -5356,6 +4756,12 @@ export const postPersonaUnlockBody = zod.object({
 })
 
 export const postPersonaUnlockResponse = zod.unknown()
+
+
+export const postPreviewEndResponse = zod.unknown()
+
+
+export const postPreviewStartResponse = zod.unknown()
 
 
 export const getProfileBotVisitorsResponse = zod.record(zod.string(), zod.string())
@@ -6223,19 +5629,29 @@ export const getTrafficFilterEmptyResponse = zod.object({
 })
 
 
-/**
- * @deprecated
- */
 export const getPermissionsUserGroupQueryParams = zod.object({
   "userGroupKey": zod.guid().optional()
 })
 
-export const getPermissionsUserGroupResponse = zod.void()
+export const getPermissionsUserGroupResponse = zod.object({
+  "id": zod.int(),
+  "unique": zod.guid(),
+  "userGroupKey": zod.guid(),
+  "userGroupName": zod.string().nullish(),
+  "userGroupAlias": zod.string().nullish(),
+  "userGroupIconUrl": zod.string().nullish(),
+  "accessToAnalytics": zod.boolean(),
+  "accessToAbTesting": zod.boolean(),
+  "accessToPersonalization": zod.boolean(),
+  "accessToSettings": zod.boolean(),
+  "accessToProfiles": zod.boolean(),
+  "accessToReporting": zod.boolean(),
+  "updated": zod.iso.datetime({"offset":true}),
+  "updatedByUmbracoUserKey": zod.guid(),
+  "updatedByUmbracoUser": zod.string().nullish()
+})
 
 
-/**
- * @deprecated
- */
 export const postPermissionsUserGroupBody = zod.object({
   "id": zod.int(),
   "unique": zod.guid(),
@@ -6254,10 +5670,24 @@ export const postPermissionsUserGroupBody = zod.object({
   "updatedByUmbracoUser": zod.string().nullish()
 })
 
-export const postPermissionsUserGroupResponse = zod.void()
+export const postPermissionsUserGroupResponse = zod.unknown()
 
 
-/**
- * @deprecated
- */
-export const getPermissionsUserGroupAllResponse = zod.void()
+export const getPermissionsUserGroupAllResponseItem = zod.object({
+  "id": zod.int(),
+  "unique": zod.guid(),
+  "userGroupKey": zod.guid(),
+  "userGroupName": zod.string().nullish(),
+  "userGroupAlias": zod.string().nullish(),
+  "userGroupIconUrl": zod.string().nullish(),
+  "accessToAnalytics": zod.boolean(),
+  "accessToAbTesting": zod.boolean(),
+  "accessToPersonalization": zod.boolean(),
+  "accessToSettings": zod.boolean(),
+  "accessToProfiles": zod.boolean(),
+  "accessToReporting": zod.boolean(),
+  "updated": zod.iso.datetime({"offset":true}),
+  "updatedByUmbracoUserKey": zod.guid(),
+  "updatedByUmbracoUser": zod.string().nullish()
+})
+export const getPermissionsUserGroupAllResponse = zod.array(getPermissionsUserGroupAllResponseItem)

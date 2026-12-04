@@ -5,23 +5,6 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Changed
-
-- Regenerated the API client against Umbraco Engage 17.6.0 and moved the demo site and integration
-  tests to it. A/B test payloads now carry the new required `isArchived` flag; `get-configuration`
-  reports the new `isDataGenerationTimeAutomatic`, `resolvedDataGenerationTime`, `queryCommandTimeout`
-  and `profileBuildCommandTimeout` fields, and `dataGenerationTime` is `null` when automatic.
-
-### Removed
-
-- `get-add-ons`: Engage 17.6.0 removed the `/add-ons` endpoint, so the tool (and the `add-ons`
-  collection) is gone. It still worked on Engage 17.5.x.
-- `get-permissions-user-group`, `get-permissions-user-group-all` and `post-permissions-user-group`
-  (the `user-group-permissions` collection): Engage 17.6.0 moved user-group permissions into
-  Umbraco's own user-group verbs; the old endpoints return 404. They still worked on Engage 17.5.x.
-
 ## [17.5.2] - 2026-11-30
 
 ### Added
