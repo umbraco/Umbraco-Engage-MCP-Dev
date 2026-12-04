@@ -67,6 +67,7 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
       name: null,
       description: null,
       createdByUmbracoUserName: null,
+      isArchived: false,
       testType: params.testType,
       startTime: null,
       endTime: null,
