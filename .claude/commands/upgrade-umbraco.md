@@ -122,7 +122,7 @@ Failures fall into three buckets:
 
 `npm run test:rerun-failures` reruns just the suites listed in `test-failures.log`.
 
-**Known pitfall:** `package/__tests__/get-package.test.ts` snapshots the exact Engage version string (`version: "17.5.0+49e5bc0"` as of writing — see CLAUDE.md's Demo Site Setup section). A version bump *always* fails this snapshot on the version field alone; that's expected, not a regression — accept it along with the rest.
+**Known pitfall:** `package/__tests__/get-package.test.ts` snapshots the exact Engage version string (`version: "17.6.0+048f859"` as of writing — see CLAUDE.md's Demo Site Setup section). A version bump *always* fails this snapshot on the version field alone; that's expected, not a regression — accept it along with the rest.
 
 ### 9. Plan and add tools for new endpoints
 
