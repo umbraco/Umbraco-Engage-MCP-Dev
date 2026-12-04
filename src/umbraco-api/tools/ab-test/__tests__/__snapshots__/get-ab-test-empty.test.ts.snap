@@ -19,6 +19,7 @@ exports[`get-ab-test-empty returns the blank draft template for a single-page te
       "estimatedDailyVisitors": 0,
       "goalKey": null,
       "id": 0,
+      "isArchived": false,
       "isCompleted": false,
       "minimumDetectableEffect": 0.1,
       "name": null,
