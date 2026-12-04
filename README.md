@@ -21,10 +21,10 @@ Install the line that matches your Umbraco major:
 
 | Umbraco | Package version | Source branches |
 |---|---|---|
-| 18 (with Umbraco Engage 18.2.0 or later) | `18.x` | `v18/main`, `v18/dev` |
+| 18 (with Umbraco Engage 18.3.0 or later) | `18.x` | `v18/main`, `v18/dev` |
 | 17 (with Umbraco Engage 17.x) | `17.x` | `main`, `dev` |
 
-Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
+Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.3.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
 
 The server checks the connected Umbraco's major version at startup and blocks the first tool call with a warning if it doesn't match. Set `UMBRACO_EXPECTED_MAJOR` only to override that deliberately.
 
@@ -108,16 +108,15 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `campaigns` | `campaigns`, `campaign-group`, `goal`, `goals`, `annotations` |
 | `scoring` | `content-scoring`, `referral-scoring`, `referral-group` |
 | `profiles` | `profile` |
-| `administration` | `configuration`, `main-switch`, `package`, `add-ons`, `cultures`, `content-types`, `document-type-permissions`, `user-group-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
+| `administration` | `configuration`, `main-switch`, `package`, `cultures`, `content-types`, `document-type-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
 
 ### Collections
 
 | Collection | Tools | Description |
 |---|---|---|
-| `ab-test` | 12 | A/B test CRUD, start/stop, pages, runtime indication, view model |
+| `ab-test` | 15 | A/B test CRUD, start/stop/end, archive, unschedule, pages, runtime indication, view model |
 | `ab-test-project` | 6 | A/B test project CRUD and details |
 | `ab-test-variant` | 7 | Variants: create, disable, details, segment lookup |
-| `add-ons` | 1 | Engage add-on metadata |
 | `analytics` | 2 | Analytics distinct values and ad-hoc query endpoint |
 | `annotations` | 6 | Global and page annotations CRUD |
 | `applied-personalization` | 6 | Apply personalization to content and segments |
@@ -145,7 +144,6 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `statistics` | 1 | Overall Engage statistics |
 | `suspicious-activity` | 1 | Suspicious activity overview |
 | `traffic-filter` | 5 | Traffic filter CRUD |
-| `user-group-permissions` | 3 | User-group-level Engage permissions |
 
 ### Slices
 
