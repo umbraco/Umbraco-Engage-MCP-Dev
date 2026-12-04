@@ -6,14 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working on the 
 
 An MCP server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/), built from the `@umbraco-cms/mcp-template` starter kit.
 
-**Minimum Umbraco Engage: 17.5.0.** Compared with 17.2.1 (the version this line was generated
+**Minimum Umbraco Engage: 17.6.0.** Compared with 17.2.1 (the version this line was generated
 against before), Engage 17.5.0 brought 17.x's Management API in line with Engage 18.2.0: A/B tests
 reference goals and projects by `goalKey`/`projectKey` (plus a required `onCompleteAction`), A/B
 page variants need `nodeKey`/`contentTypeKey`, applied personalization references `segmentKey`, `GET
 /content-types/segmented-property` returns an object, and `GET /ab-test/preview-url` and `DELETE
 /segments/delete-segment-content` were removed. The tools on this line follow that API, so
 `post-ab-test`, `post-applied-personalization` and friends fail against Engage 17.2.x. 17.3.x/17.4.x
-weren't checked, so treat 17.5.0 as the minimum.
+weren't checked, so treat 17.5.0 as the floor for the A/B and personalization tools.
+
+Engage 17.6.0 then removed `GET /add-ons` and the `/preview/start` and `/preview/end` endpoints (heatmap
+preview moved to `/heatmaps/start` and `/heatmaps/end`, deliberately not exposed as tools: they only
+toggle a backoffice preview mode), moved user-group permissions into Umbraco's own user-group verbs (the
+`/permissions/user-group` endpoints stay in the spec but return 404), made `isArchived` required on A/B
+tests, added `POST /ab-test/archive`, `/end` and `/unschedule`, and added configuration fields
+(`isDataGenerationTimeAutomatic`, `resolvedDataGenerationTime`, `queryCommandTimeout`,
+`profileBuildCommandTimeout`; `dataGenerationTime` is null when automatic). Those tools and fields need
+17.6.0, so that is the minimum now.
 
 `MIN_ENGAGE_VERSION` in `src/config/engage-version.ts` enforces this minimum at runtime. At startup
 (`src/index.ts`, after the CLI commands, only with client credentials) the server reads the installed

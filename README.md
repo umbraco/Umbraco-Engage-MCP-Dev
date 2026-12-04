@@ -20,13 +20,13 @@ It chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco
 | Umbraco | Umbraco Engage | Package |
 |---------|----------------|---------|
 | 18 | 18.2.0 or later | `@umbraco-engage/mcp` (18.x, built from `v18/main`) |
-| **17** | **17.5.0 or later** | **`@umbraco-engage/mcp@lts-17`** (built from `main`) |
+| **17** | **17.6.0 or later** | **`@umbraco-engage/mcp@lts-17`** (built from `main`) |
 
 Install the version that matches your site's Umbraco major — the API client differs between them.
 
 Umbraco Engage 17.5.0 changed its Management API (A/B tests and applied personalization reference
 goals, projects and segments by key, and two endpoints were removed), so the Umbraco 17 line needs
-Umbraco Engage 17.5.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization,
+Umbraco Engage 17.6.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization,
 analytics queries and a few others) refuse to run, with a message naming the required version; the
 other tools keep working.
 
@@ -116,7 +116,7 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 
 | Collection | Tools | Description |
 |---|---|---|
-| `ab-test` | 11 | A/B test CRUD, pages, preview URL, runtime indication, view model |
+| `ab-test` | 15 | A/B test CRUD, start/stop/end, archive, unschedule, pages, runtime indication, view model |
 | `ab-test-project` | 6 | A/B test project CRUD and details |
 | `ab-test-variant` | 7 | Variants: create, disable, details, segment lookup |
 | `analytics` | 2 | Analytics distinct values and ad-hoc query endpoint |

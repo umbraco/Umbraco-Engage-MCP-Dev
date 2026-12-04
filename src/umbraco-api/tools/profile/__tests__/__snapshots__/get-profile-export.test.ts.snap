@@ -2,9 +2,16 @@
 
 exports[`get-profile-export returns an empty export list on a fresh instance 1`] = `
 {
-  "content": [],
+  "content": [
+    {
+      "text": "{"items":[],"total":0}",
+      "type": "text",
+    },
+  ],
   "structuredContent": {
     "items": [],
+    "nextCursor": undefined,
+    "total": 0,
   },
 }
 `;
