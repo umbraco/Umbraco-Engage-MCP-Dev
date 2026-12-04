@@ -110,7 +110,7 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `campaigns` | `campaigns`, `campaign-group`, `goal`, `goals`, `annotations` |
 | `scoring` | `content-scoring`, `referral-scoring`, `referral-group` |
 | `profiles` | `profile` |
-| `administration` | `configuration`, `main-switch`, `package`, `add-ons`, `cultures`, `content-types`, `document-type-permissions`, `user-group-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
+| `administration` | `configuration`, `main-switch`, `package`, `cultures`, `content-types`, `document-type-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
 
 ### Collections
 
@@ -119,7 +119,6 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `ab-test` | 11 | A/B test CRUD, pages, preview URL, runtime indication, view model |
 | `ab-test-project` | 6 | A/B test project CRUD and details |
 | `ab-test-variant` | 7 | Variants: create, disable, details, segment lookup |
-| `add-ons` | 1 | Engage add-on metadata |
 | `analytics` | 2 | Analytics distinct values and ad-hoc query endpoint |
 | `annotations` | 6 | Global and page annotations CRUD |
 | `applied-personalization` | 6 | Apply personalization to content and segments |
@@ -147,7 +146,6 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `statistics` | 1 | Overall Engage statistics |
 | `suspicious-activity` | 1 | Suspicious activity overview |
 | `traffic-filter` | 5 | Traffic filter CRUD |
-| `user-group-permissions` | 3 | User-group-level Engage permissions |
 
 ### Slices
 
