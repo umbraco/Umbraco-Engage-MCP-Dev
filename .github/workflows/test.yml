@@ -155,7 +155,7 @@ jobs:
           curl -sf -X POST http://localhost:44449/umbraco/engage/management/api/v1/reporting/generation/start \
             -H "Authorization: Bearer $TOKEN"
 
-          for i in $(seq 1 24); do
+          for i in $(seq 1 120); do
             STATUS_JSON=$(curl -sf http://localhost:44449/umbraco/engage/management/api/v1/reporting/generation/status \
               -H "Authorization: Bearer $TOKEN")
             EXISTS=$(echo "$STATUS_JSON" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['reportingTablesExist'] and not d['isGenerating'])")
@@ -163,10 +163,10 @@ jobs:
               echo "Reporting tables generated: $STATUS_JSON"
               exit 0
             fi
-            echo "Attempt $i/24 - status='$STATUS_JSON' - waiting 5s..."
+            echo "Attempt $i/120 - status='$STATUS_JSON' - waiting 5s..."
             sleep 5
           done
-          echo "Reporting generation did not finish within 2 minutes."
+          echo "Reporting generation did not finish within 10 minutes."
           exit 1
 
       - name: Run tests per collection
