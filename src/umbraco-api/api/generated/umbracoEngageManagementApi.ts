@@ -115,6 +115,7 @@ export interface AbTestDtoModel {
   umbracoPageVariants: AbTestUmbracoPageVariantDtoModel[];
   contentTypes: AbTestContentTypeDtoModel[];
   winner?: null | AbTestVariantDtoModel;
+  isArchived: boolean;
   isCompleted: boolean;
   /** @nullable */
   completedOn?: string | null;
@@ -572,9 +573,9 @@ export interface AnalyticsCompareQueryResultModel {
   metrics: AnalyticsCompareQueryResultModelMetricsItem[];
   rows: AnalyticsCompareQueryResultModelRowsItem[];
   /** @nullable */
-  primaryMetricTotals?: number[] | null;
+  primaryMetricTotals?: (number | null)[] | null;
   /** @nullable */
-  secondaryMetricTotals?: number[] | null;
+  secondaryMetricTotals?: (number | null)[] | null;
   /** @nullable */
   totalRows?: number | null;
   currentPage: number;
@@ -621,6 +622,7 @@ export interface AnalyticsDataProcessingConfigurationModel {
   intervalInSeconds: number;
   sessionLengthInMinutes: number;
   isProcessingServer: boolean;
+  profileBuildCommandTimeout: number;
 }
 
 export interface AnalyticsDataCleanupConfigurationModel {
@@ -992,7 +994,7 @@ export interface AnalyticsQueryResultModel {
   totalRows: number;
   totalPages: number;
   /** @nullable */
-  metricTotals?: number[] | null;
+  metricTotals?: (number | null)[] | null;
   fromRow: number;
   toRow: number;
   reportsExist: boolean;
@@ -1630,6 +1632,10 @@ export interface ReportingConfigurationModel {
   /** @nullable */
   timezone?: string | null;
   reportingTimeZone: TimeZoneInfo;
+  queryCommandTimeout: number;
+  /** @nullable */
+  resolvedDataGenerationTime?: string | null;
+  isDataGenerationTimeAutomatic: boolean;
 }
 
 export interface DeliveryApiSegmentationConfigurationModel {
@@ -1945,9 +1951,17 @@ export interface EditorInfoDtoModel {
   editedDate?: string | null;
 }
 
-export interface EnabledAddonsModel {
-  umbracoForms: boolean;
-  umbracoCommerce: boolean;
+export interface ValidationResultsModel {
+  isValid: boolean;
+  /** @nullable */
+  warnings: string[] | null;
+  /** @nullable */
+  errors: string[] | null;
+}
+
+export interface EndAbTestResponseModel {
+  test?: null | AbTestDetailModel;
+  validationResults: ValidationResultsModel;
 }
 
 export interface EntityItemResponseModel {
@@ -2765,6 +2779,7 @@ export interface ProjectAbTestModel {
   winner?: string | null;
   /** @nullable */
   winnerDescription?: string | null;
+  isArchived: boolean;
 }
 
 export interface ProjectModel {
@@ -2871,14 +2886,6 @@ export interface ReportingStatusModel {
   databaseIsRunningStatus: boolean;
   /** @nullable */
   lastGenerated?: string | null;
-}
-
-export interface ValidationResultsModel {
-  isValid: boolean;
-  /** @nullable */
-  warnings: string[] | null;
-  /** @nullable */
-  errors: string[] | null;
 }
 
 export interface SaveAbTestResponseModel {
@@ -3098,6 +3105,11 @@ export interface UmsStatisticsModel {
   numberOfBotVisitors: number;
   numberOfEvents: number;
   numberOfSegmentSettings: number;
+}
+
+export interface UnscheduleAbTestResponseModel {
+  test?: null | AbTestDtoModel;
+  validationResults: ValidationResultsModel;
 }
 
 export interface UnscoredCampaignDtoModel {
@@ -3477,10 +3489,16 @@ id?: string;
 
 export type GetAbTestProjectDetailsParams = {
 id?: string;
+includeArchived?: boolean;
 };
 
 export type GetAbTestProjectItemParams = {
 id?: string[];
+};
+
+export type PostAbTestArchiveParams = {
+unique?: string;
+archived?: boolean;
 };
 
 export type GetAbTestEmptyParams = {
@@ -3502,11 +3520,23 @@ export type GetAbTestParams = {
 id?: number;
 };
 
+export type PostAbTestEndParams = {
+unique?: string;
+status?: AbTestStatusModel;
+winnerKey?: string;
+onCompleteAction?: AbTestCompletionActionModel;
+};
+
 export type GetAbTestPageParams = {
 unique?: string;
+includeArchived?: boolean;
 };
 
 export type GetAbTestViewModelParams = {
+unique?: string;
+};
+
+export type PostAbTestUnscheduleParams = {
 unique?: string;
 };
 
@@ -3514,24 +3544,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
   export const getUmbracoEngageManagementAPI = () => {
-const postPreviewEnd = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/preview/end`, method: 'POST'
-    },
-      options);
-    }
-
-const postPreviewStart = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/preview/start`, method: 'POST'
-    },
-      options);
-    }
-
 const getPackage = (
 
  options?: SecondParameter<typeof customInstance<PackageStatusResultModel>>,) => {
@@ -3543,8 +3555,8 @@ const getPackage = (
 
 const getPermissionsUserGroupAll = (
 
- options?: SecondParameter<typeof customInstance<UserGroupPermissionDtoModel[]>>,) => {
-      return customInstance<UserGroupPermissionDtoModel[]>(
+ options?: SecondParameter<typeof customInstance<unknown>>,) => {
+      return customInstance<unknown>(
       {url: `/umbraco/engage/management/api/v1/permissions/user-group/all`, method: 'GET'
     },
       options);
@@ -3552,8 +3564,8 @@ const getPermissionsUserGroupAll = (
 
 const getPermissionsUserGroup = (
     params?: GetPermissionsUserGroupParams,
- options?: SecondParameter<typeof customInstance<UserGroupPermissionDtoModel>>,) => {
-      return customInstance<UserGroupPermissionDtoModel>(
+ options?: SecondParameter<typeof customInstance<unknown>>,) => {
+      return customInstance<unknown>(
       {url: `/umbraco/engage/management/api/v1/permissions/user-group`, method: 'GET',
         params
     },
@@ -3562,8 +3574,8 @@ const getPermissionsUserGroup = (
 
 const postPermissionsUserGroup = (
     userGroupPermissionDtoModel: UserGroupPermissionDtoModel,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
+ options?: SecondParameter<typeof customInstance<unknown>>,) => {
+      return customInstance<unknown>(
       {url: `/umbraco/engage/management/api/v1/permissions/user-group`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: userGroupPermissionDtoModel
@@ -4185,6 +4197,15 @@ const postMainSwitchTurnOn = (
       options);
     }
 
+const postHeatmapsEnd = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/heatmaps/end`, method: 'POST'
+    },
+      options);
+    }
+
 const postHeatmapsGenerateScrollHeatmap = (
     heatmapSettingsRequestModel: HeatmapSettingsRequestModel,
  options?: SecondParameter<typeof customInstance<HeatmapModel>>,) => {
@@ -4202,6 +4223,15 @@ const getHeatmapsVariants = (
       return customInstance<HeatmapPageVariantModel[]>(
       {url: `/umbraco/engage/management/api/v1/heatmaps/variants`, method: 'GET',
         params
+    },
+      options);
+    }
+
+const postHeatmapsStart = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/heatmaps/start`, method: 'POST'
     },
       options);
     }
@@ -4768,15 +4798,6 @@ const postAnalyticsQuery = (
       options);
     }
 
-const getAddOns = (
-
- options?: SecondParameter<typeof customInstance<EnabledAddonsModel>>,) => {
-      return customInstance<EnabledAddonsModel>(
-      {url: `/umbraco/engage/management/api/v1/add-ons`, method: 'GET'
-    },
-      options);
-    }
-
 const postAbTestVariantCreate = (
     params?: PostAbTestVariantCreateParams,
  options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
@@ -4928,6 +4949,16 @@ const getAbTestProjectItem = (
       options);
     }
 
+const postAbTestArchive = (
+    params?: PostAbTestArchiveParams,
+ options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
+      return customInstance<ValidationResultsModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/archive`, method: 'POST',
+        params
+    },
+      options);
+    }
+
 const getAbTestEmpty = (
     params?: GetAbTestEmptyParams,
  options?: SecondParameter<typeof customInstance<AbTestDetailModel>>,) => {
@@ -4975,6 +5006,16 @@ const postAbTest = (
       {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: abTestDetailModel
+    },
+      options);
+    }
+
+const postAbTestEnd = (
+    params?: PostAbTestEndParams,
+ options?: SecondParameter<typeof customInstance<EndAbTestResponseModel>>,) => {
+      return customInstance<EndAbTestResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/end`, method: 'POST',
+        params
     },
       options);
     }
@@ -5030,9 +5071,17 @@ const postAbTestRuntimeIndication = (
       options);
     }
 
-return {postPreviewEnd,postPreviewStart,getPackage,getPermissionsUserGroupAll,getPermissionsUserGroup,postPermissionsUserGroup,getTrafficFilter,deleteTrafficFilter,postTrafficFilter,getTrafficFilterEmpty,getTrafficFilterAll,getSuspiciousActivityOverview,putSuspiciousActivityVisitorsByVisitorIdVisitorType,getStatistics,deleteSegments,getSegments,postSegments,getSegmentsAll,getSegmentsLocationsData,getSegmentsPreviewableSegments,postSegmentsUpdatePriority,getSegmentsTreeRoot,getSegmentsItem,getSearchTerms,getReportingGenerationStatus,getReportingGoalPersonalizationPerformanceBySegmentId,getReportingSegmentSessionsPersonalizationBySegmentId,getReportingSegmentSessionsPotentialBySegmentId,getReporting,postReportingGenerationStart,postReferralScoringScored,postReferralScoringUnscored,deleteReferralGroup,getReferralGroup,postReferralGroup,getReferralGroupAll,getReferralGroupVisitors,getProfileBotVisitors,postProfileExportCsv,getProfileCustomerJourneyStepScores,getProfileDetails,getProfilePageEvents,getProfileExport,getProfileGoalCompletions,getProfileStatisticsGrowth,getProfileStatisticsIdentification,getProfileLastActiveSegment,postProfileOverview,getProfilePageviews,getProfilePersonaScores,getProfilePotential,getProfileRelated,getProfileSessions,getProfileStatisticsTotal,postPersonaLock,getPersonaEmpty,deletePersona,postPersona,getPersonaAll,getPersonaDetails,postPersonaUnlock,postUmbracoEngagePagedataCollectEvent,postUmbracoEngagePagedataCollect,getUmbracoEngagePagedataPing,postUmbracoEngagePagedataPing,getMainSwitch,postMainSwitchTurnOff,postMainSwitchTurnOn,postHeatmapsGenerateScrollHeatmap,getHeatmapsVariants,getGoalsAll,getGoalsMain,getGoalsTreeRoot,getGoalsItem,postGoalAll,getGoalAllTypes,getGoalDetails,postGoal,getPermissionsDocumentTypeAll,getPermissionsDocumentType,postPermissionsDocumentType,getDataGenerationLogs,getDataCleanupLastRun,getDataCleanupLogs,getDataCleanupRuns,postCustomerJourneyLock,getCustomerJourneyEmpty,deleteCustomerJourney,postCustomerJourney,getCustomerJourneyAll,getCustomerJourneyDetails,postCustomerJourneyUnlock,getCultures,getContentTypesAll,getContentTypesSegmentedProperty,deleteContentScoringJourney,deleteContentScoringPersona,getContentScoringExportCustomerJourney,getContentScoringExportPersona,getContentScoringAll,postContentScoringSave,getConfiguration,postCockpitAuthGenerateToken,getCockpitAuthDomains,postCockpitDeleteCookie,getCockpitGetUmbracoPageInfo,getCampaigns,deleteCampaignGroup,getCampaignGroup,postCampaignGroup,getCampaignGroupAll,getCampaignGroupUnscored,getCampaignGroupVisitors,postAppliedPersonalizationSegment,getAppliedPersonalizationSegment,deleteAppliedPersonalization,postAppliedPersonalization,getAppliedPersonalizationAll,getAppliedPersonalizationId,deleteAnnotations,postAnnotations,getAnnotationsAll,getAnnotationsEmpty,getAnnotationsGlobal,getAnnotationsPage,getAnalyticsDistinct,postAnalyticsQuery,getAddOns,postAbTestVariantCreate,deleteAbTestVariant,getAbTestVariant,postAbTestVariant,postAbTestVariantDisable,getAbTestVariantAll,getAbTestVariantSegment,postAbTestProject,deleteAbTestProject,getAbTestProject,putAbTestProject,getAbTestProjectAll,getAbTestProjectDetails,getAbTestProjectTreeRoot,getAbTestProjectItem,getAbTestEmpty,postAbTestSegment,deleteAbTest,getAbTest,postAbTest,getAbTestAll,getAbTestPage,postAbTestVariantDetails,getAbTestViewModel,postAbTestRuntimeIndication}};
-export type PostPreviewEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPreviewEnd']>>>
-export type PostPreviewStartResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPreviewStart']>>>
+const postAbTestUnschedule = (
+    params?: PostAbTestUnscheduleParams,
+ options?: SecondParameter<typeof customInstance<UnscheduleAbTestResponseModel>>,) => {
+      return customInstance<UnscheduleAbTestResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/unschedule`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+return {getPackage,getPermissionsUserGroupAll,getPermissionsUserGroup,postPermissionsUserGroup,getTrafficFilter,deleteTrafficFilter,postTrafficFilter,getTrafficFilterEmpty,getTrafficFilterAll,getSuspiciousActivityOverview,putSuspiciousActivityVisitorsByVisitorIdVisitorType,getStatistics,deleteSegments,getSegments,postSegments,getSegmentsAll,getSegmentsLocationsData,getSegmentsPreviewableSegments,postSegmentsUpdatePriority,getSegmentsTreeRoot,getSegmentsItem,getSearchTerms,getReportingGenerationStatus,getReportingGoalPersonalizationPerformanceBySegmentId,getReportingSegmentSessionsPersonalizationBySegmentId,getReportingSegmentSessionsPotentialBySegmentId,getReporting,postReportingGenerationStart,postReferralScoringScored,postReferralScoringUnscored,deleteReferralGroup,getReferralGroup,postReferralGroup,getReferralGroupAll,getReferralGroupVisitors,getProfileBotVisitors,postProfileExportCsv,getProfileCustomerJourneyStepScores,getProfileDetails,getProfilePageEvents,getProfileExport,getProfileGoalCompletions,getProfileStatisticsGrowth,getProfileStatisticsIdentification,getProfileLastActiveSegment,postProfileOverview,getProfilePageviews,getProfilePersonaScores,getProfilePotential,getProfileRelated,getProfileSessions,getProfileStatisticsTotal,postPersonaLock,getPersonaEmpty,deletePersona,postPersona,getPersonaAll,getPersonaDetails,postPersonaUnlock,postUmbracoEngagePagedataCollectEvent,postUmbracoEngagePagedataCollect,getUmbracoEngagePagedataPing,postUmbracoEngagePagedataPing,getMainSwitch,postMainSwitchTurnOff,postMainSwitchTurnOn,postHeatmapsEnd,postHeatmapsGenerateScrollHeatmap,getHeatmapsVariants,postHeatmapsStart,getGoalsAll,getGoalsMain,getGoalsTreeRoot,getGoalsItem,postGoalAll,getGoalAllTypes,getGoalDetails,postGoal,getPermissionsDocumentTypeAll,getPermissionsDocumentType,postPermissionsDocumentType,getDataGenerationLogs,getDataCleanupLastRun,getDataCleanupLogs,getDataCleanupRuns,postCustomerJourneyLock,getCustomerJourneyEmpty,deleteCustomerJourney,postCustomerJourney,getCustomerJourneyAll,getCustomerJourneyDetails,postCustomerJourneyUnlock,getCultures,getContentTypesAll,getContentTypesSegmentedProperty,deleteContentScoringJourney,deleteContentScoringPersona,getContentScoringExportCustomerJourney,getContentScoringExportPersona,getContentScoringAll,postContentScoringSave,getConfiguration,postCockpitAuthGenerateToken,getCockpitAuthDomains,postCockpitDeleteCookie,getCockpitGetUmbracoPageInfo,getCampaigns,deleteCampaignGroup,getCampaignGroup,postCampaignGroup,getCampaignGroupAll,getCampaignGroupUnscored,getCampaignGroupVisitors,postAppliedPersonalizationSegment,getAppliedPersonalizationSegment,deleteAppliedPersonalization,postAppliedPersonalization,getAppliedPersonalizationAll,getAppliedPersonalizationId,deleteAnnotations,postAnnotations,getAnnotationsAll,getAnnotationsEmpty,getAnnotationsGlobal,getAnnotationsPage,getAnalyticsDistinct,postAnalyticsQuery,postAbTestVariantCreate,deleteAbTestVariant,getAbTestVariant,postAbTestVariant,postAbTestVariantDisable,getAbTestVariantAll,getAbTestVariantSegment,postAbTestProject,deleteAbTestProject,getAbTestProject,putAbTestProject,getAbTestProjectAll,getAbTestProjectDetails,getAbTestProjectTreeRoot,getAbTestProjectItem,postAbTestArchive,getAbTestEmpty,postAbTestSegment,deleteAbTest,getAbTest,postAbTest,postAbTestEnd,getAbTestAll,getAbTestPage,postAbTestVariantDetails,getAbTestViewModel,postAbTestRuntimeIndication,postAbTestUnschedule}};
 export type GetPackageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPackage']>>>
 export type GetPermissionsUserGroupAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsUserGroupAll']>>>
 export type GetPermissionsUserGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsUserGroup']>>>
@@ -5099,8 +5148,10 @@ export type PostUmbracoEngagePagedataPingResult = NonNullable<Awaited<ReturnType
 export type GetMainSwitchResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getMainSwitch']>>>
 export type PostMainSwitchTurnOffResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postMainSwitchTurnOff']>>>
 export type PostMainSwitchTurnOnResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postMainSwitchTurnOn']>>>
+export type PostHeatmapsEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsEnd']>>>
 export type PostHeatmapsGenerateScrollHeatmapResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsGenerateScrollHeatmap']>>>
 export type GetHeatmapsVariantsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getHeatmapsVariants']>>>
+export type PostHeatmapsStartResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsStart']>>>
 export type GetGoalsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsAll']>>>
 export type GetGoalsMainResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsMain']>>>
 export type GetGoalsTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsTreeRoot']>>>
@@ -5158,7 +5209,6 @@ export type GetAnnotationsGlobalResult = NonNullable<Awaited<ReturnType<ReturnTy
 export type GetAnnotationsPageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsPage']>>>
 export type GetAnalyticsDistinctResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnalyticsDistinct']>>>
 export type PostAnalyticsQueryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsQuery']>>>
-export type GetAddOnsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAddOns']>>>
 export type PostAbTestVariantCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantCreate']>>>
 export type DeleteAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTestVariant']>>>
 export type GetAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariant']>>>
@@ -5174,13 +5224,16 @@ export type GetAbTestProjectAllResult = NonNullable<Awaited<ReturnType<ReturnTyp
 export type GetAbTestProjectDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectDetails']>>>
 export type GetAbTestProjectTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectTreeRoot']>>>
 export type GetAbTestProjectItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectItem']>>>
+export type PostAbTestArchiveResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestArchive']>>>
 export type GetAbTestEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestEmpty']>>>
 export type PostAbTestSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestSegment']>>>
 export type DeleteAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTest']>>>
 export type GetAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTest']>>>
 export type PostAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTest']>>>
+export type PostAbTestEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestEnd']>>>
 export type GetAbTestAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestAll']>>>
 export type GetAbTestPageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestPage']>>>
 export type PostAbTestVariantDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantDetails']>>>
 export type GetAbTestViewModelResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestViewModel']>>>
 export type PostAbTestRuntimeIndicationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestRuntimeIndication']>>>
+export type PostAbTestUnscheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestUnschedule']>>>
