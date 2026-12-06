@@ -5,7 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [17.6.0] - Unreleased
+## [17.6.1] - 2026-12-06
+
+### Changed
+
+- Bumped the chained CMS MCP (`@umbraco-cms/mcp-dev`) to `17.8.2`. `@umbraco-cms/mcp-server-sdk` and
+  `@umbraco-cms/mcp-hosted` move from `1.1.3` to `1.2.0` to match, since mcp-dev 17.8.2 depends on
+  `^1.2.0` of both and the Worker needs a single deduped copy shared with mcp-dev.
+
+## [17.6.0] - 2026-12-04
 
 Aligned with Umbraco Engage 17.6.0. The package's major.minor follows the Engage release it targets.
 
