@@ -5,7 +5,13 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [19.0.0-beta.3] - 2026-12-06
+
+### Changed
+
+- CMS tool chaining moves to `@umbraco-cms/mcp-dev@^19.0.0-rc.2` (stdio and the hosted Worker);
+  `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` bump 1.1.3 → 1.2.0 to match, which
+  mcp-dev 19.0.0-rc.2 requires.
 
 ### Fixed
 
