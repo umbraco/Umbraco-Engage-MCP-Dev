@@ -5,6 +5,11 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [19.0.0] - 2026-12-10
+
+First stable release on the Umbraco 19 line. No functional changes since 19.0.0-beta.3; it requires
+Umbraco 19 and Umbraco Engage 19.
+
 ## [19.0.0-beta.3] - 2026-12-06
 
 ### Changed
