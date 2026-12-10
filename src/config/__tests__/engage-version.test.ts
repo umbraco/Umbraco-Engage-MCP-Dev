@@ -64,17 +64,27 @@ describe("compareEngageVersions / isEngageVersionBelow", () => {
     expect(isEngageVersionBelow(undefined)).toBeNull();
   });
 
+  it("needs Engage 19.0.0-rc2 or later on the Umbraco 19 line", () => {
+    // The client is generated from 19.0.0-rc2's spec: rc1 still had the
+    // pageviewsBot metric and useLegacySegmentNames setting, and lacked
+    // POST /analytics/rendered-segments.
+    expect(MIN_ENGAGE_VERSION).toBe("19.0.0-rc2");
+    expect(isEngageVersionBelow("19.0.0-rc2+c2f6ad3")).toBe(false);
+    expect(isEngageVersionBelow("19.0.0")).toBe(false);
+    expect(isEngageVersionBelow("19.1.0")).toBe(false);
+    expect(isEngageVersionBelow("19.0.0-rc1")).toBe(true);
+    expect(isEngageVersionBelow("18.3.0")).toBe(true);
+  });
+
   it("compares against MIN_ENGAGE_VERSION by default", () => {
     expect(isEngageVersionBelow(MIN_ENGAGE_VERSION)).toBe(false);
   });
 });
 
 describe("VERSION_SENSITIVE_TOOLS", () => {
-  it("is the 15 tools whose schemas changed in the Engage 18.3.0 alignment plus its 3 new tools", () => {
-    expect(VERSION_SENSITIVE_TOOLS.size).toBe(18);
-    expect(VERSION_SENSITIVE_TOOLS.has("post-ab-test-end")).toBe(true);
-    expect(VERSION_SENSITIVE_TOOLS.has("get-configuration")).toBe(true);
-    expect(VERSION_SENSITIVE_TOOLS.has("post-applied-personalization")).toBe(false);
+  it("is the 31 tools whose schemas changed in the Engage 17.5.0 alignment", () => {
+    expect(VERSION_SENSITIVE_TOOLS.size).toBe(31);
+    expect(VERSION_SENSITIVE_TOOLS.has("post-applied-personalization")).toBe(true);
     expect(VERSION_SENSITIVE_TOOLS.has("get-ab-test-empty")).toBe(true);
     expect(VERSION_SENSITIVE_TOOLS.has("get-package")).toBe(false);
     expect(VERSION_SENSITIVE_TOOLS.has("get-persona-all")).toBe(false);

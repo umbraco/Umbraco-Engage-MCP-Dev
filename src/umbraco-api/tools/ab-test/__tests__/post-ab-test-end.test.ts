@@ -1,73 +1,105 @@
 import { jest } from "@jest/globals";
-import { randomUUID } from "node:crypto";
-import { setupTestEnvironment, createMockRequestHandlerExtra } from "./setup.js";
-import postAbTestStartTool from "../post/post-ab-test-start.js";
+import {
+  setupTestEnvironment,
+  createMockRequestHandlerExtra,
+  createSnapshotResult,
+} from "./setup.js";
 import postAbTestEndTool from "../post/post-ab-test-end.js";
-import getAbTestTool from "../get/get-ab-test.js";
+import postAbTestStartTool from "../post/post-ab-test-start.js";
+import getAbTestViewModelTool from "../get/get-ab-test-view-model.js";
 import { AbTestBuilder } from "./helpers/ab-test-builder.js";
+import { normalizeVolatileFields } from "../../../../testing/normalize-volatile-fields.js";
+import { normalizeAbTestIdentifiers } from "./helpers/normalize-ab-test.js";
 import { disconnectChainedCms } from "../../../../testing/content-page-fixture.js";
 
 jest.setTimeout(60000);
 
-type Result = {
-  test: { test: { status: string; endTime: string | null } } | null;
-  validationResults: { isValid: boolean; errors: string[] | null };
+const TEST_NON_EXISTENT_UNIQUE = "00000000-0000-0000-0000-000000000000";
+
+// An ended test carries the real start/stop timestamps of this run and the
+// name of the user who ended it, which neither normalizeVolatileFields nor
+// normalizeAbTestIdentifiers covers. Its `mainGoalComparisons` lists every
+// main goal on the site (Engage even keeps a deleted one cached until it
+// restarts), not something this test controls, so it's replaced as a whole.
+const RUN_TIME_FIELDS = ["startTime", "endTime", "completedOn", "stoppedOn"];
+const USER_NAME_FIELDS = ["stoppedByUsername", "completedByUsername"];
+function normalizeRunTimes(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalizeRunTimes);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, val]) => [
+        key,
+        key === "mainGoalComparisons" && Array.isArray(val)
+          ? "SITE_DEPENDENT"
+          : typeof val === "string" && RUN_TIME_FIELDS.includes(key)
+          ? "NORMALIZED_DATE"
+          : typeof val === "string" && USER_NAME_FIELDS.includes(key)
+            ? "NORMALIZED_USER"
+            : normalizeRunTimes(val),
+      ]),
+    );
+  }
+  return value;
+}
+
+type EndResult = {
+  test: { test: { status: string; winner: unknown } } | null;
+  validationResults: { isValid: boolean; errors: string[] };
 };
 
 describe("post-ab-test-end", () => {
   setupTestEnvironment();
 
+  let builder: AbTestBuilder | undefined;
+
+  afterEach(async () => {
+    if (builder) await builder.delete();
+    builder = undefined;
+  });
+
   afterAll(async () => {
     await disconnectChainedCms();
   }, 30000);
 
-  async function startedTest() {
-    const builder = await new AbTestBuilder().create();
+  it("stops a running test, then completes it with a winner", async () => {
+    // Engage only deletes Draft/Scheduled tests, so the ended test this
+    // builds is left behind (builder.delete() still removes its content
+    // page) - the same accepted leftover as post-ab-test-stop's own tests.
+    builder = await new AbTestBuilder().create();
     const context = createMockRequestHandlerExtra();
+    const unique = builder.getUnique();
     await postAbTestStartTool.handler(
-      { unique: builder.getUnique(), startTime: undefined, pageUnique: builder.getPageKey(), secondVariantPageUnique: undefined },
-      context,
-    );
-    return { builder, context };
-  }
-
-  it("ends a running test as Stopped", async () => {
-    const { builder, context } = await startedTest();
-
-    const result = await postAbTestEndTool.handler(
-      { unique: builder.getUnique(), status: "Stopped", winnerKey: undefined, onCompleteAction: undefined },
+      { unique, startTime: undefined, pageUnique: builder.getPageKey(), secondVariantPageUnique: undefined },
       context,
     );
 
-    expect(result.isError).toBeFalsy();
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(true);
-    expect(body.test?.test.status).toBe("Stopped");
-    expect(body.test?.test.endTime).toBeTruthy();
+    const stopped = await postAbTestEndTool.handler(
+      { unique, status: "Stopped", winnerKey: undefined, onCompleteAction: undefined },
+      context,
+    );
+    expect(stopped.isError).toBeFalsy();
+    expect(
+      normalizeRunTimes(
+        normalizeAbTestIdentifiers(normalizeVolatileFields(createSnapshotResult(stopped))),
+      ),
+    ).toMatchSnapshot();
 
-    await builder.delete();
+    const viewModel = await getAbTestViewModelTool.handler({ unique }, context);
+    const variants = (viewModel.structuredContent as { variants: { unique: string; isBenchmark: boolean }[] })
+      .variants;
+    const winnerKey = variants.find((v) => !v.isBenchmark)!.unique;
+
+    const completed = await postAbTestEndTool.handler(
+      { unique, status: "Completed", winnerKey, onCompleteAction: "Nothing" },
+      context,
+    );
+    const content = completed.structuredContent as EndResult;
+    expect(content.validationResults.isValid).toBe(true);
+    expect(content.test?.test.status).toBe("Completed");
   });
 
-  it("completes a running test with a winning variant", async () => {
-    const { builder, context } = await startedTest();
-    const current = await getAbTestTool.handler({ id: builder.getId() }, context);
-    const winnerKey = (current.structuredContent as { variants: { unique: string }[] }).variants[0].unique;
-
-    const result = await postAbTestEndTool.handler(
-      { unique: builder.getUnique(), status: "Completed", winnerKey, onCompleteAction: "Nothing" },
-      context,
-    );
-
-    expect(result.isError).toBeFalsy();
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(true);
-    expect(body.test?.test.status).toBe("Completed");
-
-    await builder.delete();
-  });
-
-  it("refuses to end a Draft test", async () => {
-    const builder = await new AbTestBuilder().create();
+  it("rejects ending a Draft test", async () => {
+    builder = await new AbTestBuilder().create();
     const context = createMockRequestHandlerExtra();
 
     const result = await postAbTestEndTool.handler(
@@ -76,24 +108,27 @@ describe("post-ab-test-end", () => {
     );
 
     expect(result.isError).toBeFalsy();
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(false);
-    expect(body.validationResults.errors?.join(" ")).toContain("'Draft' cannot be set to 'Stopped'");
-    expect(body.test).toBeNull();
-
-    await builder.delete();
+    expect(result.structuredContent).toEqual({
+      test: null,
+      validationResults: {
+        isValid: false,
+        warnings: [],
+        errors: ["An AbTest with status 'Draft' cannot be set to 'Stopped'."],
+      },
+    });
   });
 
-  it("reports a non-existent unique in the validation result", async () => {
+  it("returns an invalid result for a non-existent unique", async () => {
     const context = createMockRequestHandlerExtra();
 
     const result = await postAbTestEndTool.handler(
-      { unique: randomUUID(), status: "Stopped", winnerKey: undefined, onCompleteAction: undefined },
+      { unique: TEST_NON_EXISTENT_UNIQUE, status: "Stopped", winnerKey: undefined, onCompleteAction: undefined },
       context,
     );
 
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(false);
-    expect(body.validationResults.errors?.join(" ")).toContain("No AbTest exists");
+    expect(result.isError).toBeFalsy();
+    expect((result.structuredContent as EndResult).validationResults.errors).toEqual([
+      `No AbTest exists with key ${TEST_NON_EXISTENT_UNIQUE}.`,
+    ]);
   });
 });

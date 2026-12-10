@@ -1,67 +1,86 @@
 import { jest } from "@jest/globals";
-import { randomUUID } from "node:crypto";
-import { setupTestEnvironment, createMockRequestHandlerExtra } from "./setup.js";
-import postAbTestStartTool from "../post/post-ab-test-start.js";
+import {
+  setupTestEnvironment,
+  createMockRequestHandlerExtra,
+  createSnapshotResult,
+} from "./setup.js";
 import postAbTestUnscheduleTool from "../post/post-ab-test-unschedule.js";
+import postAbTestStartTool from "../post/post-ab-test-start.js";
 import { AbTestBuilder } from "./helpers/ab-test-builder.js";
+import { normalizeVolatileFields } from "../../../../testing/normalize-volatile-fields.js";
+import { normalizeAbTestIdentifiers } from "./helpers/normalize-ab-test.js";
 import { disconnectChainedCms } from "../../../../testing/content-page-fixture.js";
 
 jest.setTimeout(60000);
 
-type Result = {
+const TEST_NON_EXISTENT_UNIQUE = "00000000-0000-0000-0000-000000000000";
+
+type UnscheduleResult = {
   test: { status: string; startTime: string | null } | null;
-  validationResults: { isValid: boolean; errors: string[] | null };
+  validationResults: { isValid: boolean; warnings: string[]; errors: string[] };
 };
 
 describe("post-ab-test-unschedule", () => {
   setupTestEnvironment();
 
+  let builder: AbTestBuilder | undefined;
+
+  afterEach(async () => {
+    // Unscheduling returns the test to Draft, so it can be deleted again.
+    if (builder) await builder.delete();
+    builder = undefined;
+  });
+
   afterAll(async () => {
     await disconnectChainedCms();
   }, 30000);
 
-  it("turns a Scheduled test back into a Draft with no start time", async () => {
-    const builder = await new AbTestBuilder().create();
+  it("returns a Scheduled test to Draft", async () => {
+    builder = await new AbTestBuilder().create();
     const context = createMockRequestHandlerExtra();
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const unique = builder.getUnique();
+    const nextWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
     await postAbTestStartTool.handler(
-      { unique: builder.getUnique(), startTime: tomorrow, pageUnique: builder.getPageKey(), secondVariantPageUnique: undefined },
+      { unique, startTime: nextWeek, pageUnique: builder.getPageKey(), secondVariantPageUnique: undefined },
       context,
     );
 
-    const result = await postAbTestUnscheduleTool.handler({ unique: builder.getUnique() }, context);
+    const result = await postAbTestUnscheduleTool.handler({ unique }, context);
 
     expect(result.isError).toBeFalsy();
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(true);
-    expect(body.test?.status).toBe("Draft");
-    expect(body.test?.startTime).toBeNull();
-
-    await builder.delete();
+    const content = result.structuredContent as UnscheduleResult;
+    expect(content.test?.status).toBe("Draft");
+    expect(content.test?.startTime).toBeNull();
+    expect(
+      normalizeAbTestIdentifiers(normalizeVolatileFields(createSnapshotResult(result))),
+    ).toMatchSnapshot();
   });
 
-  it("refuses to unschedule a Draft test", async () => {
-    const builder = await new AbTestBuilder().create();
+  it("rejects a test that isn't Scheduled", async () => {
+    builder = await new AbTestBuilder().create();
     const context = createMockRequestHandlerExtra();
 
     const result = await postAbTestUnscheduleTool.handler({ unique: builder.getUnique() }, context);
 
     expect(result.isError).toBeFalsy();
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(false);
-    expect(body.validationResults.errors?.join(" ")).toContain("cannot be unscheduled");
-    expect(body.test).toBeNull();
-
-    await builder.delete();
+    expect(result.structuredContent).toEqual({
+      test: null,
+      validationResults: {
+        isValid: false,
+        warnings: [],
+        errors: ["An AbTest with status 'Draft' cannot be unscheduled."],
+      },
+    });
   });
 
-  it("reports a non-existent unique in the validation result", async () => {
+  it("returns an invalid result for a non-existent unique", async () => {
     const context = createMockRequestHandlerExtra();
 
-    const result = await postAbTestUnscheduleTool.handler({ unique: randomUUID() }, context);
+    const result = await postAbTestUnscheduleTool.handler({ unique: TEST_NON_EXISTENT_UNIQUE }, context);
 
-    const body = result.structuredContent as Result;
-    expect(body.validationResults.isValid).toBe(false);
-    expect(body.validationResults.errors?.join(" ")).toContain("No AbTest exists");
+    expect(result.isError).toBeFalsy();
+    expect((result.structuredContent as UnscheduleResult).validationResults.errors).toEqual([
+      `No AbTest exists with key ${TEST_NON_EXISTENT_UNIQUE}.`,
+    ]);
   });
 });

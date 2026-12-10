@@ -33,7 +33,7 @@ export const TEST_AB_TEST_VARIANT_FIXTURE_GOAL_NAME = "_Test AB Test Variant Fix
  *      but fails `post-ab-test`'s validation ("The selected goal should be
  *      active and valid").
  *   2. `post-ab-test`'s `goalKey` must be the real goal's `unique` guid
- *      (on Engage 17.5 the test references its goal by key, not numeric id).
+ *      (on Engage 18 the test references its goal by key, not numeric id).
  */
 export class AbTestFixture {
   private name: string = TEST_AB_TEST_VARIANT_FIXTURE_NAME;

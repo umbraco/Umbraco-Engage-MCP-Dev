@@ -6,8 +6,8 @@ const TEST_CONTENT_TYPE_NAME = "_Test Content Type";
 describe("post-permissions-document-type", () => {
   setupTestEnvironment();
 
-  // IMPORTANT — verified empirically the hard way on the sibling
-  // user-group-permissions collection (same underlying pattern applies
+  // IMPORTANT — verified empirically the hard way on the
+  // user-group-permissions collection (removed with Engage 19) (same underlying pattern applies
   // here): this endpoint is insert-only (never an upsert) and writes
   // asynchronously (the response can return success before the row is
   // actually persisted, so a follow-up get-permissions-document-type-all
@@ -16,7 +16,7 @@ describe("post-permissions-document-type", () => {
   //
   // Calling this against a contentTypeId that ALREADY has a stored
   // permission row creates a SECOND row for that same id. The real Engage
-  // server's GetAll() for the sibling user-group-permissions collection
+  // server's GetAll() for the user-group-permissions collection
   // does `rows.ToDictionary(x => x.userGroupKey)` with no duplicate
   // handling, and this document-type-permissions table follows the same
   // shape — a second row for an existing id would permanently crash

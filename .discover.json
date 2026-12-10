@@ -1,12 +1,11 @@
 {
   "apiName": "Umbraco Engage Management API",
-  "swaggerUrl": "https://localhost:{port}/umbraco/swagger/engage-management/swagger.json",
+  "swaggerUrl": "https://localhost:44448/umbraco/openapi/engage-management.json",
   "baseUrl": "https://localhost:{port}",
   "collections": [
     "a/b-test",
     "a/b-test-project",
     "a/b-test-variant",
-    "add-ons",
     "analytics",
     "annotations",
     "applied-personalization",
@@ -34,9 +33,9 @@
     "reporting",
     "search-terms",
     "segments",
+    "start-page",
     "statistics",
     "suspicious-activity",
-    "traffic-filter",
-    "user-group-permissions"
+    "traffic-filter"
   ]
 }

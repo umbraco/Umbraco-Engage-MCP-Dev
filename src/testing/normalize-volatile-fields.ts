@@ -25,10 +25,6 @@ const DATE_LIKE_FIELDS = [
 const DURATION_FIELDS = ["durationMs", "totalDurationMs"];
 const GUID_LIKE_FIELDS = ["runId", "icon"];
 const MACHINE_LOCAL_FIELDS = ["reportingTimeZone"];
-// Engage 18.3+/17.6+ picks a random time of day for the nightly data
-// generation when `dataGenerationTime` is null ("automatic"), once per install -
-// different on every fresh database, so never reproducible across runs.
-const RANDOM_TIME_FIELDS = ["resolvedDataGenerationTime"];
 // Umbraco generates a random short folder hash per media item
 // (e.g. /media/eoliknpp/journey-speaker.png) - differs on every fresh
 // install of the package-seeded default media, never reproducible.
@@ -41,6 +37,10 @@ const INSTALL_IDENTITY_FIELDS = ["createdByUmbracoUserName"];
 // name) — varies per environment's API user, same category as
 // INSTALL_IDENTITY_FIELDS but a GUID rather than a string.
 const USER_KEY_FIELDS = ["createdByUmbracoUserKey", "updatedByUmbracoUserKey"];
+// Engage 19 picks the reporting data-generation time itself when none is
+// configured (isDataGenerationTimeAutomatic) - a per-install value, so a fresh
+// demo site or CI container resolves a different time.
+const PER_INSTALL_TIME_FIELDS = ["resolvedDataGenerationTime"];
 
 export function normalizeVolatileFields(value: unknown): unknown {
   if (Array.isArray(value)) {
@@ -65,12 +65,12 @@ export function normalizeVolatileFields(value: unknown): unknown {
         out[key] = "00000000-0000-0000-0000-000000000000";
       } else if (MACHINE_LOCAL_FIELDS.includes(key)) {
         out[key] = "NORMALIZED_TIMEZONE";
-      } else if (RANDOM_TIME_FIELDS.includes(key)) {
-        out[key] = "NORMALIZED_TIME";
       } else if (MEDIA_URL_FIELDS.includes(key)) {
         out[key] = "NORMALIZED_MEDIA_URL";
       } else if (INSTALL_IDENTITY_FIELDS.includes(key)) {
         out[key] = "NORMALIZED_USER";
+      } else if (PER_INSTALL_TIME_FIELDS.includes(key)) {
+        out[key] = "NORMALIZED_TIME";
       } else {
         out[key] = normalizeVolatileFields(val);
       }

@@ -1,8 +1,7 @@
 import { ToolCollectionExport } from "@umbraco-cms/mcp-server-sdk";
-// get-ab-test-preview-url (GET /ab-test/preview-url) is no longer offered:
-// Engage 17.5 removed the endpoint in favour of POST /preview/start and
-// /preview/end with a variant's previewSegment; Engage 17.6.0 then removed
-// those too (heatmap preview moved to /heatmaps/start and /heatmaps/end).
+// get-ab-test-preview-url (GET /ab-test/preview-url) is not on this line:
+// Engage 18 removed the endpoint (in favour of POST /preview/start and
+// /preview/end, which Engage 19 removed in turn).
 import tool0 from "./delete/delete-ab-test.js";
 import tool1 from "./get/get-ab-test.js";
 import tool2 from "./post/post-ab-test.js";

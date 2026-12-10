@@ -21,7 +21,7 @@ import {
   compareEngageVersions,
 } from "./engage-version.js";
 
-/** Endpoint `get-package` reads; its `version` is e.g. `17.5.0+49e5bc0`. */
+/** Endpoint `get-package` reads; its `version` is e.g. `18.2.0+1aa412a`. */
 export const ENGAGE_PACKAGE_PATH = "/umbraco/engage/management/api/v1/package";
 
 /** Deadline for the startup version lookup, token request included. */

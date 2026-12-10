@@ -58,8 +58,8 @@ function refExists(ref) {
  * Resolve the diff base to compare HEAD against. Prefers the PR's actual
  * base branch (GITHUB_BASE_REF, set by GitHub Actions on pull_request
  * events) so the "changed files" set matches what the PR will merge. Falls
- * back to this repo's gitflow integration branch, dev, then main (main is
- * reserved for release PRs).
+ * back to this repo's gitflow integration branch, dev, then main
+ * (main is reserved for release PRs).
  */
 function resolveDiffBase() {
   const candidates = [];

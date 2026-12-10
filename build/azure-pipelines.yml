@@ -75,12 +75,14 @@ stages:
         artifact: 'npm-package'
 
 # Runs in parallel with the build and gates both release stages: a failed SBOM (e.g. a license policy
-# violation) must stop a publish. Runs on main, or on any branch when sbom_generate is set (a forced run
-# is also flagged isLatest in Dependency-Track).
+# violation) must stop a publish. Runs on main, or on any branch when sbom_generate is set (a forced
+# run is also flagged isLatest in Dependency-Track).
 - stage: GenerateSBOM
   displayName: Generate SBOM
   dependsOn: []
   condition: or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq('${{ parameters.sbom_generate }}', 'true'))
+  variables:
+  - group: dependency-track
   jobs:
   - job: GenerateSBOM
     displayName: Generate SBOM
@@ -89,7 +91,7 @@ stages:
       parameters:
         sbom_nuget: false
         sbom_npm_paths: ['.']
-        sbom_version_from: package.json # v<major> of package.json, e.g. 17.0.0-beta.2 -> v17
+        sbom_version_from: package.json # v<major> of package.json, e.g. 19.0.0-beta.1 -> v19
 
 - stage: Deploy_Prerelease
   displayName: Prerelease (MyGet)
@@ -125,16 +127,15 @@ stages:
             version=$(node -p "require('./package.json').version")
 
             # Determine release channel from the version suffix, and publish under
-            # the matching lts-17 dist-tag: this is the Umbraco 17 line, so it must
-            # never claim alpha/beta/rc/latest, which belong to v18/main (Umbraco 18).
+            # the matching dist-tag so prereleases don't claim `latest`.
             if [[ "${version}" == *"alpha"* ]]; then
-              tag="lts-17-alpha"
+              tag="alpha"
             elif [[ "${version}" == *"beta"* ]]; then
-              tag="lts-17-beta"
+              tag="beta"
             elif [[ "${version}" == *"rc"* ]]; then
-              tag="lts-17-rc"
+              tag="rc"
             else
-              tag="lts-17"
+              tag="latest"
             fi
 
             echo "Publishing version ${version} to MyGet ($(myGetRegistry)) with tag ${tag}"
@@ -181,17 +182,15 @@ stages:
             tar -tf "${files[0]}" | grep package/package.json | head -1 | xargs tar -xf "${files[0]}" --strip-components=1
             version=$(node -p "require('./package.json').version")
 
-            # Determine release channel from version. This is the Umbraco 17 line,
-            # so publish under lts-17 dist-tags and never claim alpha/beta/rc/latest,
-            # which belong to v18/main (Umbraco 18).
+            # Determine release channel from version
             if [[ "${version}" == *"alpha"* ]]; then
-              channel="lts-17-alpha"
+              channel="alpha"
             elif [[ "${version}" == *"beta"* ]]; then
-              channel="lts-17-beta"
+              channel="beta"
             elif [[ "${version}" == *"rc"* ]]; then
-              channel="lts-17-rc"
+              channel="rc"
             else
-              channel="lts-17"
+              channel="latest"
             fi
 
             echo "Publishing version ${version} with tag ${channel}"
