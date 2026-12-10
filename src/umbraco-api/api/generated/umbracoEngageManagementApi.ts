@@ -6,40 +6,6 @@
  * OpenAPI spec version: Latest
  */
 import { customInstance } from '../client.js';
-
-// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
-type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
-T,
->() => T extends Y ? 1 : 2
-? A
-: B;
-
-type WritableKeys<T> = {
-[P in keyof T]-?: IfEquals<
-  { [Q in P]: T[P] },
-  { -readonly [Q in P]: T[P] },
-  P
->;
-}[keyof T];
-
-type UnionToIntersection<U> =
-  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
-type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
-
-type Writable<T> = Pick<T, WritableKeys<T>>;
-type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
-  [P in keyof Writable<T>]: T[P] extends object
-    ? NonReadonly<NonNullable<T[P]>>
-    : T[P];
-} : DistributeReadOnlyOverUnions<T>;
-
-export interface ABTestingConfigurationModel {
-  /** The minimum percentage for advice with predicted runtime in A/B testing. */
-  RequiredVisitorPercentageBeforeShowingAdvice: number;
-  /** The minimum percentage for macro goal warning in A/B testing. */
-  MinimumPercentageMacroGoalWarning: number;
-}
-
 export type AbTestCompletionActionModel = typeof AbTestCompletionActionModel[keyof typeof AbTestCompletionActionModel];
 
 
@@ -124,21 +90,19 @@ export interface AbTestUmbracoPageVariantDtoModel {
 }
 
 export interface AbTestDtoModel {
-  id: number;
-  created: string;
   unique: string;
   /** @nullable */
   projectKey?: string | null;
   /** @nullable */
   goalKey?: string | null;
-  status: AbTestStatusModel;
+  status?: null | AbTestStatusModel;
   /** @nullable */
   name?: string | null;
   /** @nullable */
   description?: string | null;
   /** @nullable */
   createdByUmbracoUserName?: string | null;
-  testType: AbTestTypeModel;
+  testType?: null | AbTestTypeModel;
   /** @nullable */
   startTime?: string | null;
   /** @nullable */
@@ -150,7 +114,7 @@ export interface AbTestDtoModel {
   variants: AbTestVariantDtoModel[];
   umbracoPageVariants: AbTestUmbracoPageVariantDtoModel[];
   contentTypes: AbTestContentTypeDtoModel[];
-  winner?: AbTestVariantDtoModel | null;
+  winner?: null | AbTestVariantDtoModel;
   isArchived: boolean;
   isCompleted: boolean;
   /** @nullable */
@@ -168,6 +132,8 @@ export interface AbTestDtoModel {
   /** @nullable */
   previewNodeKey?: string | null;
   onCompleteAction: AbTestCompletionActionModel;
+  id: number;
+  created: string;
 }
 
 export interface AbTestVariantModel {
@@ -193,8 +159,8 @@ export interface AbTestVariantModel {
   isBenchmark: boolean;
   totalPageviewsForVariant: number;
   totalVisitorsForVariant: number;
-  readonly segment: string;
-  readonly previewSegment: string;
+  segment: string;
+  previewSegment: string;
 }
 
 export interface AbTestVariantMainGoalComparisonModel {
@@ -204,21 +170,21 @@ export interface AbTestVariantMainGoalComparisonModel {
   benchmarkMainGoalCompletions: number;
   isInvertedGoal: boolean;
   hurtingThreshold: number;
-  readonly mainGoalDifference: number;
-  readonly warning: boolean;
+  mainGoalDifference: number;
+  warning: boolean;
   /** @nullable */
-  readonly mainGoalRatio?: number | null;
-  readonly isHurting: boolean;
+  mainGoalRatio?: number | null;
+  isHurting: boolean;
 }
 
 export interface AbTestVariantInfoModel {
   abTestVariant: AbTestVariantModel;
-  readonly visitors: number;
-  readonly goalCompletions: number;
-  readonly benchmarkVisitors: number;
-  readonly benchmarkGoalCompletions: number;
-  readonly conversionRate: number;
-  readonly mainGoalComparisons: readonly AbTestVariantMainGoalComparisonModel[];
+  visitors: number;
+  goalCompletions: number;
+  benchmarkVisitors: number;
+  benchmarkGoalCompletions: number;
+  conversionRate: number;
+  mainGoalComparisons: AbTestVariantMainGoalComparisonModel[];
 }
 
 export interface AbTestVariantRuntimePrognosisModel {
@@ -232,8 +198,8 @@ export interface AbTestVariantRuntimePrognosisModel {
   estimatedRuntimeInDays?: number | null;
   isHurtingMainConversion: boolean;
   /** @nullable */
-  readonly remainingVisitors?: number | null;
-  readonly isReliable: boolean;
+  remainingVisitors?: number | null;
+  isReliable: boolean;
 }
 
 export type AbTestVariantStatusModel = typeof AbTestVariantStatusModel[keyof typeof AbTestVariantStatusModel];
@@ -254,50 +220,70 @@ export type AbTestIndicationModelVariantStatus = {[key: string]: AbTestVariantSt
 
 export interface AbTestIndicationModel {
   /** @nullable */
-  readonly estimatedRuntimeInDays?: number | null;
+  estimatedRuntimeInDays?: number | null;
   /** @nullable */
-  readonly estimatedRequiredRuntimeRemainingInDays?: number | null;
-  readonly currentRuntimeInDays: number;
-  readonly mde: number;
-  readonly benchmarkConversionRate: number;
-  readonly targetConversionRate: number;
-  readonly variantCount: number;
+  estimatedRequiredRuntimeRemainingInDays?: number | null;
+  currentRuntimeInDays: number;
+  mde: number;
+  benchmarkConversionRate: number;
+  targetConversionRate: number;
+  variantCount: number;
   /** @nullable */
-  readonly requiredVisitorsTotal?: number | null;
+  requiredVisitorsTotal?: number | null;
   /** @nullable */
-  readonly requiredVisitorsPerVariant?: number | null;
-  readonly expectedDailyVisitors: number;
+  requiredVisitorsPerVariant?: number | null;
+  expectedDailyVisitors: number;
   status: AbTestStatusModel;
-  readonly hurtingVariants: readonly AbTestVariantInfoModel[];
-  readonly currentVisitorsPerVariant: number;
-  readonly currentVisitors: number;
-  readonly reliableVariants: number;
-  readonly isInvertedGoal: boolean;
-  readonly originalVariantIsWinning: boolean;
-  readonly winningVariant?: AbTestVariantInfoModel | null;
-  readonly bestNonBenchmarkVariant?: AbTestVariantInfoModel | null;
-  readonly earliestReliableVariant?: AbTestVariantInfoModel | null;
-  readonly bestPrognosis: AbTestVariantRuntimePrognosisModel;
-  readonly winner?: AbTestVariantInfoModel | null;
-  readonly winningVariantConversionChange: number;
-  readonly bestNonWinningVariantConversionChange: number;
-  readonly winnerConversionChange: number;
+  hurtingVariants: AbTestVariantInfoModel[];
+  currentVisitorsPerVariant: number;
+  currentVisitors: number;
+  reliableVariants: number;
+  isInvertedGoal: boolean;
+  originalVariantIsWinning: boolean;
+  winningVariant?: null | AbTestVariantInfoModel;
+  bestNonBenchmarkVariant?: null | AbTestVariantInfoModel;
+  earliestReliableVariant?: null | AbTestVariantInfoModel;
+  bestPrognosis: AbTestVariantRuntimePrognosisModel;
+  winner?: null | AbTestVariantInfoModel;
+  winningVariantConversionChange: number;
+  bestNonWinningVariantConversionChange: number;
+  winnerConversionChange: number;
   /** @nullable */
-  readonly stoppedOn?: string | null;
+  stoppedOn?: string | null;
   /** @nullable */
-  readonly startTime?: string | null;
+  startTime?: string | null;
   /** @nullable */
-  readonly completedOn?: string | null;
-  readonly hasSelectedWinner: boolean;
+  completedOn?: string | null;
+  hasSelectedWinner: boolean;
   /** @nullable */
-  readonly completedByUsername?: string | null;
+  completedByUsername?: string | null;
   /** @nullable */
-  readonly stoppedByUsername?: string | null;
-  readonly hasSurpassedViableVisitorThreshold: boolean;
-  readonly variantStatus: AbTestIndicationModelVariantStatus;
+  stoppedByUsername?: string | null;
+  hasSurpassedViableVisitorThreshold: boolean;
+  variantStatus: AbTestIndicationModelVariantStatus;
 }
 
 export interface AbTestDetailVariantInfoModel {
+  /** @nullable */
+  label?: string | null;
+  currentTotalParticipantCount: number;
+  currentTotalPageviewCount: number;
+  /** @nullable */
+  requiredTotalVisitorCount?: number | null;
+  goalCompletions: number;
+  goalValue: number;
+  difference: number;
+  participantPortion: number;
+  visitorsPortion: number;
+  conversionRate: number;
+  conversionRateImprovement: number;
+  conversionRateImprovementRelative: number;
+  mainGoalComparisons: AbTestVariantMainGoalComparisonModel[];
+  mainGoalWarning: boolean;
+  goalWarning: boolean;
+  status: AbTestVariantStatusModel;
+  isWinner: boolean;
+  isLeading: boolean;
   id: number;
   unique: string;
   abTestId: number;
@@ -325,31 +311,11 @@ export interface AbTestDetailVariantInfoModel {
   previewSegment?: string | null;
   totalPageviewsForVariant: number;
   totalVisitorsForVariant: number;
-  /** @nullable */
-  label?: string | null;
-  currentTotalParticipantCount: number;
-  currentTotalPageviewCount: number;
-  /** @nullable */
-  requiredTotalVisitorCount?: number | null;
-  goalCompletions: number;
-  goalValue: number;
-  difference: number;
-  participantPortion: number;
-  visitorsPortion: number;
-  conversionRate: number;
-  conversionRateImprovement: number;
-  conversionRateImprovementRelative: number;
-  mainGoalComparisons: AbTestVariantMainGoalComparisonModel[];
-  mainGoalWarning: boolean;
-  goalWarning: boolean;
-  status: AbTestVariantStatusModel;
-  isWinner: boolean;
-  isLeading: boolean;
 }
 
 export interface AbTestDetailModel {
   test: AbTestDtoModel;
-  indication?: AbTestIndicationModel | null;
+  indication?: null | AbTestIndicationModel;
   /** @nullable */
   variants?: AbTestDetailVariantInfoModel[] | null;
   isInvertedGoal: boolean;
@@ -357,9 +323,12 @@ export interface AbTestDetailModel {
   cultureSharedSegmentedProperties?: string[] | null;
 }
 
+export interface ABTestingConfigurationModel {
+  requiredVisitorPercentageBeforeShowingAdvice: number;
+  minimumPercentageMacroGoalWarning: number;
+}
+
 export interface AbTestProjectDtoModel {
-  id: number;
-  created: string;
   unique: string;
   /** @nullable */
   name?: string | null;
@@ -372,12 +341,457 @@ export interface AbTestProjectDtoModel {
   invalid: boolean;
   archived: boolean;
   abTests: AbTestDtoModel[];
+  id: number;
+  created: string;
 }
 
-export interface AbTestingConfigurationDtoModel {
-  readonly requiredVisitorPercentageBeforeShowingAdvice: number;
-  readonly minimumPercentageMacroGoalWarning: number;
+export type AnalyticsCompareQueryResultModelDimensionsItem = typeof AnalyticsCompareQueryResultModelDimensionsItem[keyof typeof AnalyticsCompareQueryResultModelDimensionsItem];
+
+
+export const AnalyticsCompareQueryResultModelDimensionsItem = {
+  UNDEFINED: 'UNDEFINED',
+  usertype: 'usertype',
+  referralPath: 'referralPath',
+  fullReferrer: 'fullReferrer',
+  campaign: 'campaign',
+  source: 'source',
+  medium: 'medium',
+  sourceMedium: 'sourceMedium',
+  browser: 'browser',
+  browserVersion: 'browserVersion',
+  operatingSystem: 'operatingSystem',
+  operatingSystemVersion: 'operatingSystemVersion',
+  deviceCategory: 'deviceCategory',
+  country: 'country',
+  city: 'city',
+  hostname: 'hostname',
+  pageUrl: 'pageUrl',
+  pageId: 'pageId',
+  NodeId: 'NodeId',
+  NodeCulture: 'NodeCulture',
+  NodeSegment: 'NodeSegment',
+  NodeContentType: 'NodeContentType',
+  pagePath: 'pagePath',
+  eventCategory: 'eventCategory',
+  eventAction: 'eventAction',
+  eventLabel: 'eventLabel',
+  date: 'date',
+  year: 'year',
+  month: 'month',
+  week: 'week',
+  day: 'day',
+  hour: 'hour',
+  minute: 'minute',
+  nthMonth: 'nthMonth',
+  nthWeek: 'nthWeek',
+  nthDay: 'nthDay',
+  nthMinute: 'nthMinute',
+  nthHour: 'nthHour',
+  abTest: 'abTest',
+  abTestVariant: 'abTestVariant',
+  goal: 'goal',
+  goalId: 'goalId',
+  goalType: 'goalType',
+  isMainGoal: 'isMainGoal',
+  visitorType: 'visitorType',
+  bot: 'bot',
+  botId: 'botId',
+  botVersion: 'botVersion',
+  botVersionId: 'botVersionId',
+  referralHostname: 'referralHostname',
+  referralIsInternalPage: 'referralIsInternalPage',
+  referralPathAndQuery: 'referralPathAndQuery',
+  browserId: 'browserId',
+  datetime: 'datetime',
+  pageviewSegmentId: 'pageviewSegmentId',
+  pageviewSegmentName: 'pageviewSegmentName',
+  pageviewAppliedSegmentId: 'pageviewAppliedSegmentId',
+  pageviewAppliedSegmentName: 'pageviewAppliedSegmentName',
+  pageviewAppliedPersonalizationId: 'pageviewAppliedPersonalizationId',
+  pageviewAppliedPersonalizationName: 'pageviewAppliedPersonalizationName',
+  videoName: 'videoName',
+  videoUrl: 'videoUrl',
+  videoEventType: 'videoEventType',
+  videoEventTypeName: 'videoEventTypeName',
+  umbracoFormsName: 'umbracoFormsName',
+  umbracoFormsId: 'umbracoFormsId',
+  umbracoFormsFieldName: 'umbracoFormsFieldName',
+  umbracoFormsFieldId: 'umbracoFormsFieldId',
+  umbracoFormsFieldError: 'umbracoFormsFieldError',
+  cityId: 'cityId',
+  countryId: 'countryId',
+  province: 'province',
+  provinceId: 'provinceId',
+  county: 'county',
+  countyId: 'countyId',
+  sourcePlatform: 'sourcePlatform',
+  creativeFormat: 'creativeFormat',
+  marketingTactic: 'marketingTactic',
+  segmentId: 'segmentId',
+  segmentName: 'segmentName',
+  searchTerm: 'searchTerm',
+  users: 'users',
+  newVisitors: 'newVisitors',
+  percentNewSessions: 'percentNewSessions',
+  sessions: 'sessions',
+  bounceRate: 'bounceRate',
+  sessionDuration: 'sessionDuration',
+  avgSessionDuration: 'avgSessionDuration',
+  goalCompletionsAll: 'goalCompletionsAll',
+  goalValueAll: 'goalValueAll',
+  pageviews: 'pageviews',
+  pageviewsWithSubpages: 'pageviewsWithSubpages',
+  pageviewsPerSession: 'pageviewsPerSession',
+  uniquePageviews: 'uniquePageviews',
+  avgTimeOnPage: 'avgTimeOnPage',
+  totalEvents: 'totalEvents',
+  eventValue: 'eventValue',
+  avgEventValue: 'avgEventValue',
+  abTestVariantVisitors: 'abTestVariantVisitors',
+  abTestVariantCompletionsAll: 'abTestVariantCompletionsAll',
+  videoPlays: 'videoPlays',
+  videoPlaytime: 'videoPlaytime',
+  avgVideoPlaytime: 'avgVideoPlaytime',
+  avgRelativeVideoPlaytime: 'avgRelativeVideoPlaytime',
+  videoEvents: 'videoEvents',
+  umbracoFormsViews: 'umbracoFormsViews',
+  umbracoFormsSubmissions: 'umbracoFormsSubmissions',
+  umbracoFormsStarts: 'umbracoFormsStarts',
+  umbracoFormsAbandons: 'umbracoFormsAbandons',
+  umbracoFormsErrors: 'umbracoFormsErrors',
+  umbracoFormsFieldFocusses: 'umbracoFormsFieldFocusses',
+  umbracoFormsFieldAbandons: 'umbracoFormsFieldAbandons',
+  umbracoFormsFieldErrors: 'umbracoFormsFieldErrors',
+  avgEngagedTimeOnPage: 'avgEngagedTimeOnPage',
+  pageSessions: 'pageSessions',
+  pageVisitors: 'pageVisitors',
+  pageSessionsWithSubpages: 'pageSessionsWithSubpages',
+  pageVisitorsWithSubpages: 'pageVisitorsWithSubpages',
+  activeSegmentPageviews: 'activeSegmentPageviews',
+  inactiveSegmentPageviews: 'inactiveSegmentPageviews',
+  activeSegmentSessions: 'activeSegmentSessions',
+  inactiveSegmentSessions: 'inactiveSegmentSessions',
+  activeSegmentProfiles: 'activeSegmentProfiles',
+  inactiveSegmentProfiles: 'inactiveSegmentProfiles',
+  activePersonalizedSegmentPageviews: 'activePersonalizedSegmentPageviews',
+  inactivePersonalizedSegmentPageviews: 'inactivePersonalizedSegmentPageviews',
+  activePersonalizedSegmentSessions: 'activePersonalizedSegmentSessions',
+  inactivePersonalizedSegmentSessions: 'inactivePersonalizedSegmentSessions',
+  activePersonalizedSegmentProfiles: 'activePersonalizedSegmentProfiles',
+  inactivePersonalizedSegmentProfiles: 'inactivePersonalizedSegmentProfiles',
+  searchVolume: 'searchVolume',
+  searchVolumeWithSubpages: 'searchVolumeWithSubpages',
+  visitors: 'visitors',
+  campaignEntries: 'campaignEntries',
+  campaignVisitors: 'campaignVisitors',
+  campaignGoals: 'campaignGoals',
+  campaignGoalValue: 'campaignGoalValue',
+  campaignFormSubmissions: 'campaignFormSubmissions',
+  campaignCommerceOrders: 'campaignCommerceOrders',
+  entrySessions: 'entrySessions',
+} as const;
+
+export type AnalyticsCompareQueryResultModelMetricsItem = typeof AnalyticsCompareQueryResultModelMetricsItem[keyof typeof AnalyticsCompareQueryResultModelMetricsItem];
+
+
+export const AnalyticsCompareQueryResultModelMetricsItem = {
+  UNDEFINED: 'UNDEFINED',
+  users: 'users',
+  newVisitors: 'newVisitors',
+  percentNewSessions: 'percentNewSessions',
+  sessions: 'sessions',
+  bounceRate: 'bounceRate',
+  sessionDuration: 'sessionDuration',
+  avgSessionDuration: 'avgSessionDuration',
+  goalCompletionsAll: 'goalCompletionsAll',
+  goalValueAll: 'goalValueAll',
+  pageviews: 'pageviews',
+  pageviewsWithSubpages: 'pageviewsWithSubpages',
+  pageviewsPerSession: 'pageviewsPerSession',
+  uniquePageviews: 'uniquePageviews',
+  avgTimeOnPage: 'avgTimeOnPage',
+  totalEvents: 'totalEvents',
+  eventValue: 'eventValue',
+  avgEventValue: 'avgEventValue',
+  abTestVariantVisitors: 'abTestVariantVisitors',
+  abTestVariantCompletionsAll: 'abTestVariantCompletionsAll',
+  videoPlays: 'videoPlays',
+  videoPlaytime: 'videoPlaytime',
+  avgVideoPlaytime: 'avgVideoPlaytime',
+  avgRelativeVideoPlaytime: 'avgRelativeVideoPlaytime',
+  videoEvents: 'videoEvents',
+  umbracoFormsViews: 'umbracoFormsViews',
+  umbracoFormsSubmissions: 'umbracoFormsSubmissions',
+  umbracoFormsStarts: 'umbracoFormsStarts',
+  umbracoFormsAbandons: 'umbracoFormsAbandons',
+  umbracoFormsErrors: 'umbracoFormsErrors',
+  umbracoFormsFieldFocusses: 'umbracoFormsFieldFocusses',
+  umbracoFormsFieldAbandons: 'umbracoFormsFieldAbandons',
+  umbracoFormsFieldErrors: 'umbracoFormsFieldErrors',
+  avgEngagedTimeOnPage: 'avgEngagedTimeOnPage',
+  pageSessions: 'pageSessions',
+  pageVisitors: 'pageVisitors',
+  pageSessionsWithSubpages: 'pageSessionsWithSubpages',
+  pageVisitorsWithSubpages: 'pageVisitorsWithSubpages',
+  activeSegmentPageviews: 'activeSegmentPageviews',
+  inactiveSegmentPageviews: 'inactiveSegmentPageviews',
+  activeSegmentSessions: 'activeSegmentSessions',
+  inactiveSegmentSessions: 'inactiveSegmentSessions',
+  activeSegmentProfiles: 'activeSegmentProfiles',
+  inactiveSegmentProfiles: 'inactiveSegmentProfiles',
+  activePersonalizedSegmentPageviews: 'activePersonalizedSegmentPageviews',
+  inactivePersonalizedSegmentPageviews: 'inactivePersonalizedSegmentPageviews',
+  activePersonalizedSegmentSessions: 'activePersonalizedSegmentSessions',
+  inactivePersonalizedSegmentSessions: 'inactivePersonalizedSegmentSessions',
+  activePersonalizedSegmentProfiles: 'activePersonalizedSegmentProfiles',
+  inactivePersonalizedSegmentProfiles: 'inactivePersonalizedSegmentProfiles',
+  searchVolume: 'searchVolume',
+  searchVolumeWithSubpages: 'searchVolumeWithSubpages',
+  visitors: 'visitors',
+  campaignEntries: 'campaignEntries',
+  campaignVisitors: 'campaignVisitors',
+  campaignGoals: 'campaignGoals',
+  campaignGoalValue: 'campaignGoalValue',
+  campaignFormSubmissions: 'campaignFormSubmissions',
+  campaignCommerceOrders: 'campaignCommerceOrders',
+  entrySessions: 'entrySessions',
+} as const;
+
+export type AnalyticsCompareQueryResultModelRowsItem = {
+  dimensions: unknown[];
+  primary: number[];
+  secondary: number[];
+};
+
+export interface AnalyticsCompareQueryResultModel {
+  dimensions: AnalyticsCompareQueryResultModelDimensionsItem[];
+  metrics: AnalyticsCompareQueryResultModelMetricsItem[];
+  rows: AnalyticsCompareQueryResultModelRowsItem[];
+  /** @nullable */
+  primaryMetricTotals?: (number | null)[] | null;
+  /** @nullable */
+  secondaryMetricTotals?: (number | null)[] | null;
+  /** @nullable */
+  totalRows?: number | null;
+  currentPage: number;
+  rowsPerPage: number;
+  reportsExist: boolean;
 }
+
+export interface AnalyticsVisitorCookieConfigurationModel {
+  expirationInDays: number;
+  cookieName: string;
+  legacyCookieName: string;
+  includeSubdomains: boolean;
+}
+
+export interface AnalyticsInternalSiteSearchConfigurationModel {
+  automaticSearchTracking: boolean;
+  searchTermParameters: string[];
+  searchBoxParameters: string[];
+  categoryParameters: string[];
+}
+
+export interface AnalyticsDataCollectionConfigurationModel {
+  anonymizeIPAddress: boolean;
+  requireAnalyticsPermissionForMemberTracking: boolean;
+  flushRateInRecords: number;
+  flushIntervalInSeconds: number;
+  regexTimeoutInMilliseconds: number;
+  internalSiteSearch: AnalyticsInternalSiteSearchConfigurationModel;
+}
+
+export interface AnalyticsDataStorageConfigurationModel {
+  anonymizeAnalyticsDataAfterDays: number;
+  deleteAnalyticsDataAfterDays: number;
+  deleteControlGroupDataAfterDays: number;
+  deleteRawDataAfterDays: number;
+}
+
+export interface AnalyticsDataProcessingConfigurationModel {
+  intervalInSeconds: number;
+  sessionLengthInMinutes: number;
+  isProcessingServer: boolean;
+  profileBuildCommandTimeout: number;
+}
+
+export interface AnalyticsDataCleanupConfigurationModel {
+  enabled: boolean;
+  firstRunTime: string;
+  /** @pattern ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$ */
+  startupDelay: string;
+  /** @pattern ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$ */
+  interval: string;
+  commandTimeout: number;
+}
+
+export interface AnalyticsConfigurationModel {
+  visitorCookie: AnalyticsVisitorCookieConfigurationModel;
+  dataCollection: AnalyticsDataCollectionConfigurationModel;
+  dataStorage: AnalyticsDataStorageConfigurationModel;
+  dataProcessing: AnalyticsDataProcessingConfigurationModel;
+  dataCleanup: AnalyticsDataCleanupConfigurationModel;
+}
+
+export interface AnalyticsQueryComparisonModel {
+  /** @nullable */
+  startDate: string | null;
+  /** @nullable */
+  endDate: string | null;
+}
+
+export type MetricModel = typeof MetricModel[keyof typeof MetricModel];
+
+
+export const MetricModel = {
+  UNDEFINED: 'UNDEFINED',
+  users: 'users',
+  newVisitors: 'newVisitors',
+  percentNewSessions: 'percentNewSessions',
+  sessions: 'sessions',
+  bounceRate: 'bounceRate',
+  sessionDuration: 'sessionDuration',
+  avgSessionDuration: 'avgSessionDuration',
+  goalCompletionsAll: 'goalCompletionsAll',
+  goalValueAll: 'goalValueAll',
+  pageviews: 'pageviews',
+  pageviewsWithSubpages: 'pageviewsWithSubpages',
+  pageviewsPerSession: 'pageviewsPerSession',
+  uniquePageviews: 'uniquePageviews',
+  avgTimeOnPage: 'avgTimeOnPage',
+  totalEvents: 'totalEvents',
+  eventValue: 'eventValue',
+  avgEventValue: 'avgEventValue',
+  abTestVariantVisitors: 'abTestVariantVisitors',
+  abTestVariantCompletionsAll: 'abTestVariantCompletionsAll',
+  videoPlays: 'videoPlays',
+  videoPlaytime: 'videoPlaytime',
+  avgVideoPlaytime: 'avgVideoPlaytime',
+  avgRelativeVideoPlaytime: 'avgRelativeVideoPlaytime',
+  videoEvents: 'videoEvents',
+  umbracoFormsViews: 'umbracoFormsViews',
+  umbracoFormsSubmissions: 'umbracoFormsSubmissions',
+  umbracoFormsStarts: 'umbracoFormsStarts',
+  umbracoFormsAbandons: 'umbracoFormsAbandons',
+  umbracoFormsErrors: 'umbracoFormsErrors',
+  umbracoFormsFieldFocusses: 'umbracoFormsFieldFocusses',
+  umbracoFormsFieldAbandons: 'umbracoFormsFieldAbandons',
+  umbracoFormsFieldErrors: 'umbracoFormsFieldErrors',
+  avgEngagedTimeOnPage: 'avgEngagedTimeOnPage',
+  pageSessions: 'pageSessions',
+  pageVisitors: 'pageVisitors',
+  pageSessionsWithSubpages: 'pageSessionsWithSubpages',
+  pageVisitorsWithSubpages: 'pageVisitorsWithSubpages',
+  activeSegmentPageviews: 'activeSegmentPageviews',
+  inactiveSegmentPageviews: 'inactiveSegmentPageviews',
+  activeSegmentSessions: 'activeSegmentSessions',
+  inactiveSegmentSessions: 'inactiveSegmentSessions',
+  activeSegmentProfiles: 'activeSegmentProfiles',
+  inactiveSegmentProfiles: 'inactiveSegmentProfiles',
+  activePersonalizedSegmentPageviews: 'activePersonalizedSegmentPageviews',
+  inactivePersonalizedSegmentPageviews: 'inactivePersonalizedSegmentPageviews',
+  activePersonalizedSegmentSessions: 'activePersonalizedSegmentSessions',
+  inactivePersonalizedSegmentSessions: 'inactivePersonalizedSegmentSessions',
+  activePersonalizedSegmentProfiles: 'activePersonalizedSegmentProfiles',
+  inactivePersonalizedSegmentProfiles: 'inactivePersonalizedSegmentProfiles',
+  searchVolume: 'searchVolume',
+  searchVolumeWithSubpages: 'searchVolumeWithSubpages',
+  visitors: 'visitors',
+  campaignEntries: 'campaignEntries',
+  campaignVisitors: 'campaignVisitors',
+  campaignGoals: 'campaignGoals',
+  campaignGoalValue: 'campaignGoalValue',
+  campaignFormSubmissions: 'campaignFormSubmissions',
+  campaignCommerceOrders: 'campaignCommerceOrders',
+  entrySessions: 'entrySessions',
+} as const;
+
+export type DimensionModel = typeof DimensionModel[keyof typeof DimensionModel];
+
+
+export const DimensionModel = {
+  UNDEFINED: 'UNDEFINED',
+  usertype: 'usertype',
+  referralPath: 'referralPath',
+  fullReferrer: 'fullReferrer',
+  campaign: 'campaign',
+  source: 'source',
+  medium: 'medium',
+  sourceMedium: 'sourceMedium',
+  browser: 'browser',
+  browserVersion: 'browserVersion',
+  operatingSystem: 'operatingSystem',
+  operatingSystemVersion: 'operatingSystemVersion',
+  deviceCategory: 'deviceCategory',
+  country: 'country',
+  city: 'city',
+  hostname: 'hostname',
+  pageUrl: 'pageUrl',
+  pageId: 'pageId',
+  NodeId: 'NodeId',
+  NodeCulture: 'NodeCulture',
+  NodeSegment: 'NodeSegment',
+  NodeContentType: 'NodeContentType',
+  pagePath: 'pagePath',
+  eventCategory: 'eventCategory',
+  eventAction: 'eventAction',
+  eventLabel: 'eventLabel',
+  date: 'date',
+  year: 'year',
+  month: 'month',
+  week: 'week',
+  day: 'day',
+  hour: 'hour',
+  minute: 'minute',
+  nthMonth: 'nthMonth',
+  nthWeek: 'nthWeek',
+  nthDay: 'nthDay',
+  nthMinute: 'nthMinute',
+  nthHour: 'nthHour',
+  abTest: 'abTest',
+  abTestVariant: 'abTestVariant',
+  goal: 'goal',
+  goalId: 'goalId',
+  goalType: 'goalType',
+  isMainGoal: 'isMainGoal',
+  visitorType: 'visitorType',
+  bot: 'bot',
+  botId: 'botId',
+  botVersion: 'botVersion',
+  botVersionId: 'botVersionId',
+  referralHostname: 'referralHostname',
+  referralIsInternalPage: 'referralIsInternalPage',
+  referralPathAndQuery: 'referralPathAndQuery',
+  browserId: 'browserId',
+  datetime: 'datetime',
+  pageviewSegmentId: 'pageviewSegmentId',
+  pageviewSegmentName: 'pageviewSegmentName',
+  pageviewAppliedSegmentId: 'pageviewAppliedSegmentId',
+  pageviewAppliedSegmentName: 'pageviewAppliedSegmentName',
+  pageviewAppliedPersonalizationId: 'pageviewAppliedPersonalizationId',
+  pageviewAppliedPersonalizationName: 'pageviewAppliedPersonalizationName',
+  videoName: 'videoName',
+  videoUrl: 'videoUrl',
+  videoEventType: 'videoEventType',
+  videoEventTypeName: 'videoEventTypeName',
+  umbracoFormsName: 'umbracoFormsName',
+  umbracoFormsId: 'umbracoFormsId',
+  umbracoFormsFieldName: 'umbracoFormsFieldName',
+  umbracoFormsFieldId: 'umbracoFormsFieldId',
+  umbracoFormsFieldError: 'umbracoFormsFieldError',
+  cityId: 'cityId',
+  countryId: 'countryId',
+  province: 'province',
+  provinceId: 'provinceId',
+  county: 'county',
+  countyId: 'countyId',
+  sourcePlatform: 'sourcePlatform',
+  creativeFormat: 'creativeFormat',
+  marketingTactic: 'marketingTactic',
+  segmentId: 'segmentId',
+  segmentName: 'segmentName',
+  searchTerm: 'searchTerm',
+} as const;
 
 export type ColumnModel = typeof ColumnModel[keyof typeof ColumnModel];
 
@@ -497,7 +911,6 @@ export const ColumnModel = {
   umbracoFormsFieldAbandons: 'umbracoFormsFieldAbandons',
   umbracoFormsFieldErrors: 'umbracoFormsFieldErrors',
   avgEngagedTimeOnPage: 'avgEngagedTimeOnPage',
-  pageviewsBot: 'pageviewsBot',
   pageSessions: 'pageSessions',
   pageVisitors: 'pageVisitors',
   pageSessionsWithSubpages: 'pageSessionsWithSubpages',
@@ -524,351 +937,6 @@ export const ColumnModel = {
   campaignFormSubmissions: 'campaignFormSubmissions',
   campaignCommerceOrders: 'campaignCommerceOrders',
   entrySessions: 'entrySessions',
-} as const;
-
-export type MetricModel = typeof MetricModel[keyof typeof MetricModel];
-
-
-export const MetricModel = {
-  UNDEFINED: 'UNDEFINED',
-  users: 'users',
-  newVisitors: 'newVisitors',
-  percentNewSessions: 'percentNewSessions',
-  sessions: 'sessions',
-  bounceRate: 'bounceRate',
-  sessionDuration: 'sessionDuration',
-  avgSessionDuration: 'avgSessionDuration',
-  goalCompletionsAll: 'goalCompletionsAll',
-  goalValueAll: 'goalValueAll',
-  pageviews: 'pageviews',
-  pageviewsWithSubpages: 'pageviewsWithSubpages',
-  pageviewsPerSession: 'pageviewsPerSession',
-  uniquePageviews: 'uniquePageviews',
-  avgTimeOnPage: 'avgTimeOnPage',
-  totalEvents: 'totalEvents',
-  eventValue: 'eventValue',
-  avgEventValue: 'avgEventValue',
-  abTestVariantVisitors: 'abTestVariantVisitors',
-  abTestVariantCompletionsAll: 'abTestVariantCompletionsAll',
-  videoPlays: 'videoPlays',
-  videoPlaytime: 'videoPlaytime',
-  avgVideoPlaytime: 'avgVideoPlaytime',
-  avgRelativeVideoPlaytime: 'avgRelativeVideoPlaytime',
-  videoEvents: 'videoEvents',
-  umbracoFormsViews: 'umbracoFormsViews',
-  umbracoFormsSubmissions: 'umbracoFormsSubmissions',
-  umbracoFormsStarts: 'umbracoFormsStarts',
-  umbracoFormsAbandons: 'umbracoFormsAbandons',
-  umbracoFormsErrors: 'umbracoFormsErrors',
-  umbracoFormsFieldFocusses: 'umbracoFormsFieldFocusses',
-  umbracoFormsFieldAbandons: 'umbracoFormsFieldAbandons',
-  umbracoFormsFieldErrors: 'umbracoFormsFieldErrors',
-  avgEngagedTimeOnPage: 'avgEngagedTimeOnPage',
-  pageviewsBot: 'pageviewsBot',
-  pageSessions: 'pageSessions',
-  pageVisitors: 'pageVisitors',
-  pageSessionsWithSubpages: 'pageSessionsWithSubpages',
-  pageVisitorsWithSubpages: 'pageVisitorsWithSubpages',
-  activeSegmentPageviews: 'activeSegmentPageviews',
-  inactiveSegmentPageviews: 'inactiveSegmentPageviews',
-  activeSegmentSessions: 'activeSegmentSessions',
-  inactiveSegmentSessions: 'inactiveSegmentSessions',
-  activeSegmentProfiles: 'activeSegmentProfiles',
-  inactiveSegmentProfiles: 'inactiveSegmentProfiles',
-  activePersonalizedSegmentPageviews: 'activePersonalizedSegmentPageviews',
-  inactivePersonalizedSegmentPageviews: 'inactivePersonalizedSegmentPageviews',
-  activePersonalizedSegmentSessions: 'activePersonalizedSegmentSessions',
-  inactivePersonalizedSegmentSessions: 'inactivePersonalizedSegmentSessions',
-  activePersonalizedSegmentProfiles: 'activePersonalizedSegmentProfiles',
-  inactivePersonalizedSegmentProfiles: 'inactivePersonalizedSegmentProfiles',
-  searchVolume: 'searchVolume',
-  searchVolumeWithSubpages: 'searchVolumeWithSubpages',
-  visitors: 'visitors',
-  campaignEntries: 'campaignEntries',
-  campaignVisitors: 'campaignVisitors',
-  campaignGoals: 'campaignGoals',
-  campaignGoalValue: 'campaignGoalValue',
-  campaignFormSubmissions: 'campaignFormSubmissions',
-  campaignCommerceOrders: 'campaignCommerceOrders',
-  entrySessions: 'entrySessions',
-} as const;
-
-export interface AnalyticsCompareRowModel {
-  dimensions: unknown[];
-  primary: number[];
-  secondary: number[];
-}
-
-export interface AnalyticsCompareQueryResultModel {
-  dimensions: ColumnModel[];
-  metrics: MetricModel[];
-  rows: AnalyticsCompareRowModel[];
-  /** @nullable */
-  primaryMetricTotals?: (number | null)[] | null;
-  /** @nullable */
-  secondaryMetricTotals?: (number | null)[] | null;
-  /** @nullable */
-  totalRows?: number | null;
-  currentPage: number;
-  rowsPerPage: number;
-  reportsExist: boolean;
-}
-
-export interface AnalyticsVisitorCookieConfigurationModel {
-  /** The number of days before the visitor tracking cookie expires. */
-  ExpirationInDays: number;
-  /** The name of the visitor tracking cookie. */
-  CookieName: string;
-  /** The name of the legacy uMarketingSuite visitor tracking cookie. */
-  LegacyCookieName: string;
-  /** Indicates whether the visitor cookie should include subdomains. */
-  IncludeSubdomains: boolean;
-}
-
-export interface AnalyticsVisitorCookieConfigurationDtoModel {
-  readonly expirationInDays: number;
-  readonly cookieName: string;
-  readonly legacyCookieName: string;
-  readonly includeSubdomains: boolean;
-}
-
-export interface AnalyticsInternalSiteSearchConfigurationModel {
-  /** Enables or disables automatic tracking of internal site searches. */
-  AutomaticSearchTracking: boolean;
-  /** The parameter name for search terms in URL queries. */
-  SearchTermParameters: string;
-  /**
-     * Comma-separated list of parameters representing search boxes.
-     * @nullable
-     */
-  SearchBoxParameters?: string | null;
-  /**
-     * Comma-separated list of parameters representing search categories.
-     * @nullable
-     */
-  CategoryParameters?: string | null;
-}
-
-export interface AnalyticsDataCollectionConfigurationModel {
-  /** Indicates whether IP addresses should be anonymized in collected data. */
-  AnonymizeIPAddress: boolean;
-  /** When enabled, an Umbraco member key is attached to a pageview only for requests where IModulePermissions.AnalyticsIsAllowed returns true. */
-  RequireAnalyticsPermissionForMemberTracking: boolean;
-  /** The number of records triggering a data flush to the storage. */
-  FlushRateInRecords: number;
-  /** The time interval (in seconds) for periodic data flushing. */
-  FlushIntervalInSeconds: number;
-  /** The timeout (in milliseconds) for regular expressions evaluated during data collection. */
-  RegexTimeoutInMilliseconds: number;
-  /** Configuration for internal site search tracking. */
-  InternalSiteSearch: AnalyticsInternalSiteSearchConfigurationModel;
-}
-
-export interface InternalSiteSearchConfigurationDtoModel {
-  readonly automaticSearchTracking: boolean;
-  readonly searchTermParameters: readonly string[];
-  readonly searchBoxParameters: readonly string[];
-  readonly categoryParameters: readonly string[];
-}
-
-export interface AnalyticsDataCollectionConfigurationDtoModel {
-  readonly anonymizeIPAddress: boolean;
-  readonly requireAnalyticsPermissionForMemberTracking: boolean;
-  readonly flushRateInRecords: number;
-  readonly flushIntervalInSeconds: number;
-  readonly regexTimeoutInMilliseconds: number;
-  readonly internalSiteSearch: AnalyticsInternalSiteSearchConfigurationModel | InternalSiteSearchConfigurationDtoModel;
-}
-
-export interface AnalyticsDataStorageConfigurationModel {
-  /** The number of days before data is anonymized in the processing. */
-  AnonymizeAnalyticsDataAfterDays: number;
-  /** The number of days before processed data is deleted. */
-  DeleteAnalyticsDataAfterDays: number;
-  /** The number of days before control group data is deleted. */
-  deleteControlGroupDataAfterDays: number;
-  /** The number of days to retain raw data before deletion. */
-  DeleteRawDataAfterDays: number;
-}
-
-export interface AnalyticsDataStorageConfigurationDtoModel {
-  readonly anonymizeAnalyticsDataAfterDays: number;
-  readonly deleteAnalyticsDataAfterDays: number;
-  readonly deleteControlGroupDataAfterDays: number;
-  readonly deleteRawDataAfterDays: number;
-}
-
-export interface AnalyticsDataProcessingConfigurationModel {
-  /** The time interval (in seconds) for periodic data processing. */
-  IntervalInSeconds: number;
-  /** The session length threshold (in minutes) for data processing. */
-  SessionLengthInMinutes: number;
-  /** Indicates whether data processing is handled on the server. */
-  IsProcessingServer: boolean;
-  /** The timeout (in seconds) for profile build commands. Values below 5 are raised to 5. */
-  ProfileBuildCommandTimeout: number;
-}
-
-export interface AnalyticsDataProcessingConfigurationDtoModel {
-  readonly intervalInSeconds: number;
-  readonly sessionLengthInMinutes: number;
-  readonly isProcessingServer: boolean;
-  readonly profileBuildCommandTimeout: number;
-}
-
-export interface AnalyticsDataCleanupConfigurationModel {
-  /** Whether the periodic data cleanup process is enabled. */
-  Enabled: boolean;
-  /** A crontab expression that specifies when the first data cleanup should run. When configured, this takes precedence over the StartupDelay setting. */
-  FirstRunTime: string;
-  /** The delay before starting the first cleanup run after application startup. */
-  StartupDelay: string;
-  /** The time interval between periodic cleanup runs. */
-  Interval: string;
-  /** The timeout (in seconds) used for database commands in cleanup processes. */
-  CommandTimeout: number;
-  /**
-     * The number of seconds to wait before starting the cleanup process.
-     * @deprecated
-     */
-  StartAfterSeconds: number;
-  /**
-     * The time interval (in seconds) between cleanup processes.
-     * @deprecated
-     */
-  IntervalInSeconds: number;
-  /**
-     * The number of rows processed in each cleanup iteration.
-     * @deprecated
-     */
-  NumberOfRows: number;
-}
-
-export interface AnalyticsDataCleanupConfigurationDtoModel {
-  readonly enabled: boolean;
-  readonly firstRunTime: string;
-  readonly startupDelay: string;
-  readonly interval: string;
-  readonly commandTimeout: number;
-  /** @deprecated */
-  readonly startAfterSeconds: number;
-  /** @deprecated */
-  readonly intervalInSeconds: number;
-  /** @deprecated */
-  readonly numberOfRows: number;
-}
-
-export interface AnalyticsConfigurationDtoModel {
-  readonly visitorCookie: AnalyticsVisitorCookieConfigurationModel | AnalyticsVisitorCookieConfigurationDtoModel;
-  readonly dataCollection: AnalyticsDataCollectionConfigurationModel | AnalyticsDataCollectionConfigurationDtoModel;
-  readonly dataStorage: AnalyticsDataStorageConfigurationModel | AnalyticsDataStorageConfigurationDtoModel;
-  readonly dataProcessing: AnalyticsDataProcessingConfigurationModel | AnalyticsDataProcessingConfigurationDtoModel;
-  readonly dataCleanup: AnalyticsDataCleanupConfigurationModel | AnalyticsDataCleanupConfigurationDtoModel;
-}
-
-export interface AnalyticsConfigurationModel {
-  /** Configuration for the visitor tracking cookie. */
-  VisitorCookie: AnalyticsVisitorCookieConfigurationModel;
-  /** Settings for data collection and tracking. */
-  DataCollection: AnalyticsDataCollectionConfigurationModel;
-  /** Settings for data storage and retention. */
-  DataStorage: AnalyticsDataStorageConfigurationModel;
-  /** Settings for data processing intervals and cleanup. */
-  DataProcessing: AnalyticsDataProcessingConfigurationModel;
-  /** Settings for data cleanup process. */
-  DataCleanup: AnalyticsDataCleanupConfigurationModel;
-}
-
-export interface AnalyticsQueryComparisonModel {
-  startDate: string;
-  endDate: string;
-}
-
-export type DimensionModel = typeof DimensionModel[keyof typeof DimensionModel];
-
-
-export const DimensionModel = {
-  UNDEFINED: 'UNDEFINED',
-  usertype: 'usertype',
-  referralPath: 'referralPath',
-  fullReferrer: 'fullReferrer',
-  campaign: 'campaign',
-  source: 'source',
-  medium: 'medium',
-  sourceMedium: 'sourceMedium',
-  browser: 'browser',
-  browserVersion: 'browserVersion',
-  operatingSystem: 'operatingSystem',
-  operatingSystemVersion: 'operatingSystemVersion',
-  deviceCategory: 'deviceCategory',
-  country: 'country',
-  city: 'city',
-  hostname: 'hostname',
-  pageUrl: 'pageUrl',
-  pageId: 'pageId',
-  NodeId: 'NodeId',
-  NodeCulture: 'NodeCulture',
-  NodeSegment: 'NodeSegment',
-  NodeContentType: 'NodeContentType',
-  pagePath: 'pagePath',
-  eventCategory: 'eventCategory',
-  eventAction: 'eventAction',
-  eventLabel: 'eventLabel',
-  date: 'date',
-  year: 'year',
-  month: 'month',
-  week: 'week',
-  day: 'day',
-  hour: 'hour',
-  minute: 'minute',
-  nthMonth: 'nthMonth',
-  nthWeek: 'nthWeek',
-  nthDay: 'nthDay',
-  nthMinute: 'nthMinute',
-  nthHour: 'nthHour',
-  abTest: 'abTest',
-  abTestVariant: 'abTestVariant',
-  goal: 'goal',
-  goalId: 'goalId',
-  goalType: 'goalType',
-  isMainGoal: 'isMainGoal',
-  visitorType: 'visitorType',
-  bot: 'bot',
-  botId: 'botId',
-  botVersion: 'botVersion',
-  botVersionId: 'botVersionId',
-  referralHostname: 'referralHostname',
-  referralIsInternalPage: 'referralIsInternalPage',
-  referralPathAndQuery: 'referralPathAndQuery',
-  browserId: 'browserId',
-  datetime: 'datetime',
-  pageviewSegmentId: 'pageviewSegmentId',
-  pageviewSegmentName: 'pageviewSegmentName',
-  pageviewAppliedSegmentId: 'pageviewAppliedSegmentId',
-  pageviewAppliedSegmentName: 'pageviewAppliedSegmentName',
-  pageviewAppliedPersonalizationId: 'pageviewAppliedPersonalizationId',
-  pageviewAppliedPersonalizationName: 'pageviewAppliedPersonalizationName',
-  videoName: 'videoName',
-  videoUrl: 'videoUrl',
-  videoEventType: 'videoEventType',
-  videoEventTypeName: 'videoEventTypeName',
-  umbracoFormsName: 'umbracoFormsName',
-  umbracoFormsId: 'umbracoFormsId',
-  umbracoFormsFieldName: 'umbracoFormsFieldName',
-  umbracoFormsFieldId: 'umbracoFormsFieldId',
-  umbracoFormsFieldError: 'umbracoFormsFieldError',
-  cityId: 'cityId',
-  countryId: 'countryId',
-  province: 'province',
-  provinceId: 'provinceId',
-  county: 'county',
-  countyId: 'countyId',
-  sourcePlatform: 'sourcePlatform',
-  creativeFormat: 'creativeFormat',
-  marketingTactic: 'marketingTactic',
-  segmentId: 'segmentId',
-  segmentName: 'segmentName',
-  searchTerm: 'searchTerm',
 } as const;
 
 export interface AnalyticsQueryPagingModel {
@@ -878,28 +946,27 @@ export interface AnalyticsQueryPagingModel {
 }
 
 export interface AnalyticsQueryGetModel {
-  startDate: string;
-  endDate: string;
+  /** @nullable */
+  filter?: string | null;
+  /** @nullable */
+  realtime?: boolean | null;
+  /** @nullable */
+  startDate: string | null;
+  /** @nullable */
+  endDate: string | null;
   metrics: MetricModel[];
   dimensions: DimensionModel[];
-  realtime: boolean;
-  sort: ColumnModel;
+  sort?: null | ColumnModel;
   ascending: boolean;
-  /** @deprecated */
-  page: number;
-  /** @deprecated */
-  pageSize: number;
-  paging?: AnalyticsQueryPagingModel | null;
+  paging?: null | AnalyticsQueryPagingModel;
   /** @nullable */
   search?: string | null;
   /** @nullable */
   includeTotals?: boolean | null;
   /** @nullable */
   includeTotalRows?: boolean | null;
-  comparison?: AnalyticsQueryComparisonModel | null;
+  comparison?: null | AnalyticsQueryComparisonModel;
   includeSubpages: boolean;
-  /** @nullable */
-  filter?: string | null;
 }
 
 export interface AnalyticsQueryResultModel {
@@ -911,8 +978,8 @@ export interface AnalyticsQueryResultModel {
   totalPages: number;
   /** @nullable */
   metricTotals?: (number | null)[] | null;
-  readonly fromRow: number;
-  readonly toRow: number;
+  fromRow: number;
+  toRow: number;
   reportsExist: boolean;
 }
 
@@ -936,14 +1003,14 @@ export interface AnnotationPageVariantModel {
 }
 
 export interface AnnotationModel {
-  id: number;
-  created: string;
   timestamp: string;
   description: string;
   createdByUserName: string;
   visibility: AnnotationVisibilityModel;
   invalid: boolean;
   pageVariants: AnnotationPageVariantModel[];
+  id: number;
+  created: string;
 }
 
 export interface AppliedPersonalizationContentTypeDtoModel {
@@ -976,12 +1043,10 @@ export interface AppliedPersonalizationUmbracoPageVariantDtoModel {
 }
 
 export interface AppliedPersonalizationDtoModel {
-  id: number;
-  created: string;
   unique: string;
   /** @nullable */
   segmentKey?: string | null;
-  type: AppliedPersonalizationTypeModel;
+  type?: null | AppliedPersonalizationTypeModel;
   /** @nullable */
   umbracoSegmentAlias?: string | null;
   /** @nullable */
@@ -1005,23 +1070,25 @@ export interface AppliedPersonalizationDtoModel {
   previewSegment?: string | null;
   /** @nullable */
   previewNodeKey?: string | null;
+  id: number;
+  created: string;
 }
 
-export interface BackofficeConfigurationDtoModel {
-  readonly personaGroupColorPicker: string;
-  readonly personaGroupMediaPicker: string;
-  readonly customerJourneyColorPicker: string;
-  readonly customerJourneyIconPicker: string;
+export interface BackOfficeConfigurationModel {
+  personaGroupColorPicker: string;
+  personaGroupMediaPicker: string;
+  customerJourneyColorPicker: string;
+  customerJourneyIconPicker: string;
 }
 
 export interface BrowserSegmentRuleConfigModel {
   Browsers: string[];
 }
 
-export type CampaignParameterTypeModel = typeof CampaignParameterTypeModel[keyof typeof CampaignParameterTypeModel];
+export type CampaignConfigParameterModelType = typeof CampaignConfigParameterModelType[keyof typeof CampaignConfigParameterModelType];
 
 
-export const CampaignParameterTypeModel = {
+export const CampaignConfigParameterModelType = {
   Empty: 'Empty',
   NotEmpty: 'NotEmpty',
   ExactMatch: 'ExactMatch',
@@ -1030,25 +1097,153 @@ export const CampaignParameterTypeModel = {
 } as const;
 
 export interface CampaignConfigParameterModel {
-  type: CampaignParameterTypeModel;
+  type: CampaignConfigParameterModelType;
   input: string[];
 }
 
+export type CampaignConfigParametersModelSourceType = typeof CampaignConfigParametersModelSourceType[keyof typeof CampaignConfigParametersModelSourceType];
+
+
+export const CampaignConfigParametersModelSourceType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelSource = {
+  type: CampaignConfigParametersModelSourceType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelMediumType = typeof CampaignConfigParametersModelMediumType[keyof typeof CampaignConfigParametersModelMediumType];
+
+
+export const CampaignConfigParametersModelMediumType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelMedium = {
+  type: CampaignConfigParametersModelMediumType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelCampaignType = typeof CampaignConfigParametersModelCampaignType[keyof typeof CampaignConfigParametersModelCampaignType];
+
+
+export const CampaignConfigParametersModelCampaignType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelCampaign = {
+  type: CampaignConfigParametersModelCampaignType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelTermType = typeof CampaignConfigParametersModelTermType[keyof typeof CampaignConfigParametersModelTermType];
+
+
+export const CampaignConfigParametersModelTermType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelTerm = {
+  type: CampaignConfigParametersModelTermType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelContentType = typeof CampaignConfigParametersModelContentType[keyof typeof CampaignConfigParametersModelContentType];
+
+
+export const CampaignConfigParametersModelContentType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelContent = {
+  type: CampaignConfigParametersModelContentType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelSourcePlatformType = typeof CampaignConfigParametersModelSourcePlatformType[keyof typeof CampaignConfigParametersModelSourcePlatformType];
+
+
+export const CampaignConfigParametersModelSourcePlatformType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelSourcePlatform = {
+  type: CampaignConfigParametersModelSourcePlatformType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelCreativeFormatType = typeof CampaignConfigParametersModelCreativeFormatType[keyof typeof CampaignConfigParametersModelCreativeFormatType];
+
+
+export const CampaignConfigParametersModelCreativeFormatType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelCreativeFormat = {
+  type: CampaignConfigParametersModelCreativeFormatType;
+  input: string[];
+};
+
+export type CampaignConfigParametersModelMarketingTacticType = typeof CampaignConfigParametersModelMarketingTacticType[keyof typeof CampaignConfigParametersModelMarketingTacticType];
+
+
+export const CampaignConfigParametersModelMarketingTacticType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignConfigParametersModelMarketingTactic = {
+  type: CampaignConfigParametersModelMarketingTacticType;
+  input: string[];
+};
+
 export interface CampaignConfigParametersModel {
-  source?: CampaignConfigParameterModel | null;
-  medium?: CampaignConfigParameterModel | null;
-  campaign?: CampaignConfigParameterModel | null;
-  term?: CampaignConfigParameterModel | null;
-  content?: CampaignConfigParameterModel | null;
-  sourcePlatform?: CampaignConfigParameterModel | null;
-  creativeFormat?: CampaignConfigParameterModel | null;
-  marketingTactic?: CampaignConfigParameterModel | null;
+  source?: CampaignConfigParametersModelSource;
+  medium?: CampaignConfigParametersModelMedium;
+  campaign?: CampaignConfigParametersModelCampaign;
+  term?: CampaignConfigParametersModelTerm;
+  content?: CampaignConfigParametersModelContent;
+  sourcePlatform?: CampaignConfigParametersModelSourcePlatform;
+  creativeFormat?: CampaignConfigParametersModelCreativeFormat;
+  marketingTactic?: CampaignConfigParametersModelMarketingTactic;
 }
 
-export type CampaignRangeTypeModel = typeof CampaignRangeTypeModel[keyof typeof CampaignRangeTypeModel];
+export type CampaignConfigSettingRangeModelType = typeof CampaignConfigSettingRangeModelType[keyof typeof CampaignConfigSettingRangeModelType];
 
 
-export const CampaignRangeTypeModel = {
+export const CampaignConfigSettingRangeModelType = {
   Now: 'Now',
   Sessions: 'Sessions',
   Days: 'Days',
@@ -1057,18 +1252,33 @@ export const CampaignRangeTypeModel = {
 } as const;
 
 export interface CampaignConfigSettingRangeModel {
-  type: CampaignRangeTypeModel;
+  type: CampaignConfigSettingRangeModelType;
   /** @nullable */
   maximum?: number | null;
 }
 
+export type CampaignConfigSettingsModelRangeType = typeof CampaignConfigSettingsModelRangeType[keyof typeof CampaignConfigSettingsModelRangeType];
+
+
+export const CampaignConfigSettingsModelRangeType = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+  CurrentPage: 'CurrentPage',
+} as const;
+
+export type CampaignConfigSettingsModelRange = {
+  type: CampaignConfigSettingsModelRangeType;
+  /** @nullable */
+  maximum?: number | null;
+};
+
 export interface CampaignConfigSettingsModel {
-  range: CampaignConfigSettingRangeModel;
+  range: CampaignConfigSettingsModelRange;
 }
 
 export interface CampaignDtoModel {
-  id: number;
-  created: string;
   /** @nullable */
   unique?: string | null;
   campaignGroupId: number;
@@ -1088,29 +1298,29 @@ export interface CampaignDtoModel {
   utmCreativeFormat?: string | null;
   /** @nullable */
   utmMarketingTactic?: string | null;
+  id: number;
+  created: string;
 }
 
 export interface CampaignGroupCustomerJourneyScoringDtoModel {
+  groupId: number;
+  customerJourneyStepId: number;
   id: number;
   unique: string;
   score: number;
   isLocked: boolean;
-  groupId: number;
-  customerJourneyStepId: number;
 }
 
 export interface CampaignGroupPersonaScoringDtoModel {
+  groupId: number;
+  personaId: number;
   id: number;
   unique: string;
   score: number;
   isLocked: boolean;
-  groupId: number;
-  personaId: number;
 }
 
 export interface CampaignGroupDtoModel {
-  id: number;
-  created: string;
   unique: string;
   /** @nullable */
   name?: string | null;
@@ -1120,12 +1330,31 @@ export interface CampaignGroupDtoModel {
   campaigns: CampaignDtoModel[];
   customerJourneyScoring: CampaignGroupCustomerJourneyScoringDtoModel[];
   personaScoring: CampaignGroupPersonaScoringDtoModel[];
+  id: number;
+  created: string;
 }
 
-export interface CampaignSegmentRuleConfigModel {
-  parameters: CampaignConfigParametersModel;
-  settings: CampaignConfigSettingsModel;
-}
+export type CampaignParameterTypeModel = typeof CampaignParameterTypeModel[keyof typeof CampaignParameterTypeModel];
+
+
+export const CampaignParameterTypeModel = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignRangeTypeModel = typeof CampaignRangeTypeModel[keyof typeof CampaignRangeTypeModel];
+
+
+export const CampaignRangeTypeModel = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+  CurrentPage: 'CurrentPage',
+} as const;
 
 export interface CampaignsByVisitorDtoModel {
   timestamp: string;
@@ -1135,6 +1364,171 @@ export interface CampaignsByVisitorDtoModel {
   utmSource?: string | null;
   /** @nullable */
   utmMedium?: string | null;
+}
+
+export type CampaignSegmentRuleConfigModelParametersSourceType = typeof CampaignSegmentRuleConfigModelParametersSourceType[keyof typeof CampaignSegmentRuleConfigModelParametersSourceType];
+
+
+export const CampaignSegmentRuleConfigModelParametersSourceType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersSource = {
+  type: CampaignSegmentRuleConfigModelParametersSourceType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersMediumType = typeof CampaignSegmentRuleConfigModelParametersMediumType[keyof typeof CampaignSegmentRuleConfigModelParametersMediumType];
+
+
+export const CampaignSegmentRuleConfigModelParametersMediumType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersMedium = {
+  type: CampaignSegmentRuleConfigModelParametersMediumType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersCampaignType = typeof CampaignSegmentRuleConfigModelParametersCampaignType[keyof typeof CampaignSegmentRuleConfigModelParametersCampaignType];
+
+
+export const CampaignSegmentRuleConfigModelParametersCampaignType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersCampaign = {
+  type: CampaignSegmentRuleConfigModelParametersCampaignType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersTermType = typeof CampaignSegmentRuleConfigModelParametersTermType[keyof typeof CampaignSegmentRuleConfigModelParametersTermType];
+
+
+export const CampaignSegmentRuleConfigModelParametersTermType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersTerm = {
+  type: CampaignSegmentRuleConfigModelParametersTermType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersContentType = typeof CampaignSegmentRuleConfigModelParametersContentType[keyof typeof CampaignSegmentRuleConfigModelParametersContentType];
+
+
+export const CampaignSegmentRuleConfigModelParametersContentType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersContent = {
+  type: CampaignSegmentRuleConfigModelParametersContentType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersSourcePlatformType = typeof CampaignSegmentRuleConfigModelParametersSourcePlatformType[keyof typeof CampaignSegmentRuleConfigModelParametersSourcePlatformType];
+
+
+export const CampaignSegmentRuleConfigModelParametersSourcePlatformType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersSourcePlatform = {
+  type: CampaignSegmentRuleConfigModelParametersSourcePlatformType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersCreativeFormatType = typeof CampaignSegmentRuleConfigModelParametersCreativeFormatType[keyof typeof CampaignSegmentRuleConfigModelParametersCreativeFormatType];
+
+
+export const CampaignSegmentRuleConfigModelParametersCreativeFormatType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersCreativeFormat = {
+  type: CampaignSegmentRuleConfigModelParametersCreativeFormatType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParametersMarketingTacticType = typeof CampaignSegmentRuleConfigModelParametersMarketingTacticType[keyof typeof CampaignSegmentRuleConfigModelParametersMarketingTacticType];
+
+
+export const CampaignSegmentRuleConfigModelParametersMarketingTacticType = {
+  Empty: 'Empty',
+  NotEmpty: 'NotEmpty',
+  ExactMatch: 'ExactMatch',
+  Contains: 'Contains',
+  RegexMatch: 'RegexMatch',
+} as const;
+
+export type CampaignSegmentRuleConfigModelParametersMarketingTactic = {
+  type: CampaignSegmentRuleConfigModelParametersMarketingTacticType;
+  input: string[];
+};
+
+export type CampaignSegmentRuleConfigModelParameters = {
+  source?: CampaignSegmentRuleConfigModelParametersSource;
+  medium?: CampaignSegmentRuleConfigModelParametersMedium;
+  campaign?: CampaignSegmentRuleConfigModelParametersCampaign;
+  term?: CampaignSegmentRuleConfigModelParametersTerm;
+  content?: CampaignSegmentRuleConfigModelParametersContent;
+  sourcePlatform?: CampaignSegmentRuleConfigModelParametersSourcePlatform;
+  creativeFormat?: CampaignSegmentRuleConfigModelParametersCreativeFormat;
+  marketingTactic?: CampaignSegmentRuleConfigModelParametersMarketingTactic;
+};
+
+export type CampaignSegmentRuleConfigModelSettingsRangeType = typeof CampaignSegmentRuleConfigModelSettingsRangeType[keyof typeof CampaignSegmentRuleConfigModelSettingsRangeType];
+
+
+export const CampaignSegmentRuleConfigModelSettingsRangeType = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+  CurrentPage: 'CurrentPage',
+} as const;
+
+export type CampaignSegmentRuleConfigModelSettingsRange = {
+  type: CampaignSegmentRuleConfigModelSettingsRangeType;
+  /** @nullable */
+  maximum?: number | null;
+};
+
+export type CampaignSegmentRuleConfigModelSettings = {
+  range: CampaignSegmentRuleConfigModelSettingsRange;
+};
+
+export interface CampaignSegmentRuleConfigModel {
+  parameters: CampaignSegmentRuleConfigModelParameters;
+  settings: CampaignSegmentRuleConfigModelSettings;
 }
 
 export interface ClientSideEventModel {
@@ -1147,203 +1541,124 @@ export interface ClientSideEventModel {
   /** @nullable */
   value?: number | null;
   nonInteraction: boolean;
-  timestamp: string;
+  timestamp: unknown;
 }
 
-export interface CockpitAuthConfigurationDtoModel {
-  readonly tokenLifetimeSeconds: number;
-  readonly sessionLifetimeMinutes: number;
-  readonly requireHttps: boolean;
-  readonly cleanupIntervalMinutes: number;
-  readonly tokenRetentionBufferMinutes: number;
-  readonly sessionRetentionBufferMinutes: number;
-  readonly sessionCookieSameSite: string;
+export interface CockpitMainGoalDtoModel {
+  id: number;
+  /** @nullable */
+  name?: string | null;
+}
+
+export interface CockpitAbTestsDtoModel {
+  tests: AbTestDetailModel[];
+  mainGoals: CockpitMainGoalDtoModel[];
+  /** @nullable */
+  lastGenerated?: string | null;
 }
 
 export interface CockpitAuthConfigurationModel {
-  /** How long authentication tokens are valid in seconds. Tokens are single-use and should be consumed quickly. */
   tokenLifetimeSeconds: number;
-  /** How long cockpit sessions remain valid in minutes before requiring re-authentication. */
   sessionLifetimeMinutes: number;
-  /** Whether HTTPS is required for cockpit authentication. Should be enabled in production environments. */
   requireHttps: boolean;
-  /** How often expired tokens and sessions are cleaned up from the database. */
   cleanupIntervalMinutes: number;
-  /** Retention period in minutes after token expiry before deletion. Provides safety margin. */
   tokenRetentionBufferMinutes: number;
-  /** Retention period in minutes after session expiry/revocation before deletion. Preserves audit trail. */
   sessionRetentionBufferMinutes: number;
-  /** SameSite mode for the session cookie. Valid values: None, Lax, Strict. Invalid values fall back to Lax. */
   sessionCookieSameSite: string;
 }
 
-export interface CockpitConfigurationDtoModel {
-  readonly enableInjection: boolean;
-  readonly authentication: CockpitAuthConfigurationDtoModel;
-}
-
 export interface CockpitConfigurationModel {
-  /** Indicates whether automatic Cockpit injection is enabled or not. */
   enableInjection: boolean;
-  /** Configuration for cockpit authentication in CM/CD environments. */
   authentication: CockpitAuthConfigurationModel;
 }
 
+export interface CockpitPageStatsDtoModel {
+  pageviews: number;
+  averageTimeOnPageSeconds: number;
+  /** @nullable */
+  lastGenerated?: string | null;
+}
+
 export interface SuspiciousActivityConfigurationModel {
-  /** The number of pageviews from a single visitor above which the activity is treated as suspicious. */
-  PageviewThreshold: number;
+  pageviewThreshold: number;
 }
 
 export interface SettingsConfigurationModel {
-  /** The name of the connection string in the application configuration file used for database connection. */
-  DatabaseConnectionStringName: string;
-  /** Indicates whether Umbraco Engage is enabled or not. */
-  Enabled: boolean;
-  /** Enforces the use of prefixing segments with 'umarketingsuite' instead of 'engage' for backwards compatibility. */
-  UseLegacySegmentNames: boolean;
-  /** Settings for detecting suspicious visitor activity. */
-  SuspiciousActivity: SuspiciousActivityConfigurationModel;
-}
-
-export interface SuspiciousActivityConfigurationDtoModel {
-  readonly pageviewThreshold: number;
-}
-
-export interface SettingsConfigurationDtoModel {
-  readonly databaseConnectionStringName: string;
+  databaseConnectionStringName: string;
   enabled: boolean;
-  readonly useLegacySegmentNames: boolean;
-  readonly suspiciousActivity: SuspiciousActivityConfigurationDtoModel;
+  suspiciousActivity: SuspiciousActivityConfigurationModel;
 }
 
 export interface ProfilesPotentialConfigurationModel {
-  /** The threshold (in days) for considering a user as potentially active. */
-  ActiveThresholdInDays: number;
-  /** The threshold (in seconds) for considering a user as engaged. */
-  EngagedThresholdInSeconds: number;
-  /** The threshold for the number of sessions to consider a user as engaged. */
-  EngagedThresholdNumberOfSessions: number;
+  activeThresholdInDays: number;
+  engagedThresholdInSeconds: number;
+  engagedThresholdNumberOfSessions: number;
 }
 
 export interface ProfilesIdentificationConfigurationModel {
-  /** The template for the user's name in identification. */
-  Name: string;
-  /** The template for the user's abbreviation in identification. */
-  Abbreviation: string;
+  name: string;
+  abbreviation: string;
 }
 
 export interface ProfilesConfigurationModel {
-  /** Configuration for potential user profiles. */
-  Potential: ProfilesPotentialConfigurationModel;
-  /** Configuration for user identification. */
-  Identification: ProfilesIdentificationConfigurationModel;
-}
-
-export interface ProfilesPotentialConfigurationDtoModel {
-  readonly activeThresholdInDays: number;
-  readonly engagedThresholdInSeconds: number;
-  readonly engagedThresholdNumberOfSessions: number;
-}
-
-export interface ProfilesIdentificationConfigurationDtoModel {
-  readonly name: string;
-  readonly abbreviation: string;
-}
-
-export interface ProfilesConfigurationDtoModel {
-  readonly potential: ProfilesPotentialConfigurationModel | ProfilesPotentialConfigurationDtoModel;
-  readonly identification: ProfilesIdentificationConfigurationModel | ProfilesIdentificationConfigurationDtoModel;
+  potential: ProfilesPotentialConfigurationModel;
+  identification: ProfilesIdentificationConfigurationModel;
 }
 
 export interface TimeZoneInfo {
-  readonly id: string;
-  readonly hasIanaId: boolean;
-  readonly displayName: string;
-  readonly standardName: string;
-  readonly daylightName: string;
-  readonly baseUtcOffset: string;
-  readonly supportsDaylightSavingTime: boolean;
+  id: string;
+  hasIanaId: boolean;
+  displayName: string;
+  standardName: string;
+  daylightName: string;
+  /** @pattern ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$ */
+  baseUtcOffset: string;
+  supportsDaylightSavingTime: boolean;
 }
 
 export interface ReportingConfigurationModel {
-  /** Indicates whether data generation for reporting is enabled or not. */
   dataGenerationEnabled: boolean;
-  /** The time of day, in the reporting time zone, when data generation for reporting should occur. When empty, a time between 01:00 and 05:00 is chosen once and kept. */
-  dataGenerationTime: string;
   /**
-     * The time zone used for reporting. If not specified or not found, the local system time zone is used.
      * @nullable
+     * @pattern ^-?(\d+\.)?\d{2}:\d{2}:\d{2}(\.\d{1,7})?$
      */
+  dataGenerationTime?: string | null;
+  /** @nullable */
   timezone?: string | null;
-  /** The timeout, in seconds, of each SQL command an analytics report query runs (per command, not per request). Values below 30 are raised to 30. */
+  reportingTimeZone: TimeZoneInfo;
   queryCommandTimeout: number;
-  readonly reportingTimeZone: TimeZoneInfo;
-}
-
-export interface ReportingConfigurationDtoModel {
-  readonly dataGenerationEnabled: boolean;
   /** @nullable */
-  readonly dataGenerationTime?: string | null;
-  /** @nullable */
-  readonly timezone?: string | null;
-  readonly reportingTimeZone: TimeZoneInfo;
-  readonly queryCommandTimeout: number;
-  /** @nullable */
-  readonly resolvedDataGenerationTime?: string | null;
-  readonly isDataGenerationTimeAutomatic: boolean;
+  resolvedDataGenerationTime?: string | null;
+  isDataGenerationTimeAutomatic: boolean;
 }
 
 export interface DeliveryApiSegmentationConfigurationModel {
-  /** Enables or disables content segmentation by query in the Delivery API. */
-  ContentByQuery: boolean;
-  /** Enables or disables content segmentation by ID in the Delivery API. */
-  ContentById: boolean;
-  /** Enables or disables content segmentation by multiple IDs in the Delivery API. */
-  ContentByIds: boolean;
-  /** Enables or disables content segmentation by path in the Delivery API. */
-  ContentByPath: boolean;
-  readonly anySegmentationEnabled: boolean;
+  contentByQuery: boolean;
+  contentById: boolean;
+  contentByIds: boolean;
+  contentByPath: boolean;
+  anySegmentationEnabled: boolean;
 }
 
 export interface DeliveryApiConfigurationModel {
-  /** When set to true, the umbracoEngageAnalyticsVisitorId cookie will not be set or read on headless (Content Delivery API and Engage API) requests. Clients must use the External-Visitor-Id header instead. */
-  DisableVisitorCookie: boolean;
-  /** Configuration for content segmentation in the Delivery API. */
-  Segmentation: DeliveryApiSegmentationConfigurationModel;
-}
-
-export interface DeliveryApiSegmentationConfigurationDtoModel {
-  readonly contentByQuery: boolean;
-  readonly contentById: boolean;
-  readonly contentByIds: boolean;
-  readonly contentByPath: boolean;
-  readonly anySegmentationEnabled: boolean;
-}
-
-export interface DeliveryApiConfigurationDtoModel {
-  readonly disableVisitorCookie: boolean;
-  readonly segmentation: DeliveryApiSegmentationConfigurationDtoModel;
+  disableVisitorCookie: boolean;
+  segmentation: DeliveryApiSegmentationConfigurationModel;
 }
 
 export interface SegmentationConfigurationModel {
-  /** A list of property aliases to exclude from segmentation. umbracoNaviHide, umbracoRedirectUrl and umbracoUrlAlias are excluded by default so no need to add them here. */
   excludedPropertyAliases: string[];
 }
 
-export interface SegmentationConfigurationDtoModel {
-  readonly excludedPropertyAliases: readonly string[];
-}
-
 export interface ConfigurationDtoModel {
-  readonly settings: SettingsConfigurationModel | SettingsConfigurationDtoModel;
-  readonly analytics: AnalyticsConfigurationModel | AnalyticsConfigurationDtoModel;
-  readonly abTesting: ABTestingConfigurationModel | AbTestingConfigurationDtoModel;
-  readonly profiles: ProfilesConfigurationModel | ProfilesConfigurationDtoModel;
-  readonly reporting: ReportingConfigurationModel | ReportingConfigurationDtoModel;
-  readonly deliveryApi: DeliveryApiConfigurationModel | DeliveryApiConfigurationDtoModel;
-  readonly backoffice: BackofficeConfigurationDtoModel;
-  readonly cockpit: CockpitConfigurationModel | CockpitConfigurationDtoModel;
-  readonly segmentation: SegmentationConfigurationModel | SegmentationConfigurationDtoModel;
+  settings: SettingsConfigurationModel;
+  analytics: AnalyticsConfigurationModel;
+  abTesting: ABTestingConfigurationModel;
+  profiles: ProfilesConfigurationModel;
+  reporting: ReportingConfigurationModel;
+  deliveryApi: DeliveryApiConfigurationModel;
+  backoffice: BackOfficeConfigurationModel;
+  cockpit: CockpitConfigurationModel;
+  segmentation: SegmentationConfigurationModel;
 }
 
 export type ContentScoringEntityTypeModel = typeof ContentScoringEntityTypeModel[keyof typeof ContentScoringEntityTypeModel];
@@ -1379,12 +1694,6 @@ export interface CreateAppliedPersonalizationSegmentResponseModel {
 export interface CreateSegmentAbTestResponseModel {
   created: boolean;
   cultureSharedSegmentedProperties: string[];
-}
-
-export interface CustomGoalTypeModel {
-  readonly configurationEditorAlias: string;
-  readonly id: string;
-  readonly name: string;
 }
 
 export interface CustomerJourneyStepDtoModel {
@@ -1453,10 +1762,10 @@ export interface CustomerJourneyDtoModel {
   updatedByUmbracoUserName?: string | null;
   /** @nullable */
   minimumParticipationScoreThreshold?: number | null;
-  minimumDeviationType: MinimumDeviationTypeModel;
+  minimumDeviationType?: null | MinimumDeviationTypeModel;
   /** @nullable */
   minimumDeviation?: number | null;
-  expirationType: ExpirationTypeModel;
+  expirationType?: null | ExpirationTypeModel;
   /** @nullable */
   expiration?: number | null;
   /** @nullable */
@@ -1481,6 +1790,9 @@ export const PersonalizationScoreTypeModel = {
 } as const;
 
 export interface CustomerJourneyStepScoreModel {
+  customerJourneyStepId: number;
+  scoreType: PersonalizationScoreTypeModel;
+  entityId: number;
   id: number;
   unique: string;
   nodeId: number;
@@ -1491,9 +1803,6 @@ export interface CustomerJourneyStepScoreModel {
   updated?: string | null;
   score: number;
   isLocked: boolean;
-  customerJourneyStepId: number;
-  scoreType: PersonalizationScoreTypeModel;
-  readonly entityId: number;
 }
 
 export interface DataCleanupLastRunDtoModel {
@@ -1636,14 +1945,21 @@ export interface EditorInfoDtoModel {
 }
 
 export interface ValidationResultsModel {
-  readonly isValid: boolean;
-  readonly warnings: readonly string[];
-  readonly errors: readonly string[];
+  isValid: boolean;
+  warnings: string[];
+  errors: string[];
 }
 
 export interface EndAbTestResponseModel {
-  test?: AbTestDetailModel | null;
+  test?: null | AbTestDetailModel;
   validationResults: ValidationResultsModel;
+}
+
+export interface EngageSegmentModel {
+  alias: string;
+  name: string;
+  /** @nullable */
+  cultures?: string[] | null;
 }
 
 export interface EntityItemResponseModel {
@@ -1671,10 +1987,12 @@ export interface ExportProfileDtoModel {
   memberEmail?: string | null;
 }
 
+export type FileStreamResult = Blob;
+
 /**
  * @nullable
  */
-export type ProfileMemberDtoModelProperties = {[key: string]: unknown | null} | null;
+export type ProfileMemberDtoModelProperties = null | { [key: string]: unknown };
 
 export interface ProfileMemberDtoModel {
   id: string;
@@ -1712,16 +2030,32 @@ export interface FindProfileResponseModel {
   totalResults: number;
 }
 
-export type FrequencyTypeModel = typeof FrequencyTypeModel[keyof typeof FrequencyTypeModel];
+export type FrequencyConfigModelType = typeof FrequencyConfigModelType[keyof typeof FrequencyConfigModelType];
 
 
-export const FrequencyTypeModel = {
+export const FrequencyConfigModelType = {
   Never: 'Never',
   AtLeastOnceAny: 'AtLeastOnceAny',
   VariableAny: 'VariableAny',
   AtLeastOnceAll: 'AtLeastOnceAll',
   VariableAll: 'VariableAll',
 } as const;
+
+export type FrequencyConfigModelOperator = typeof FrequencyConfigModelOperator[keyof typeof FrequencyConfigModelOperator];
+
+
+export const FrequencyConfigModelOperator = {
+  Equals: 'Equals',
+  GreaterThan: 'GreaterThan',
+  LessThan: 'LessThan',
+} as const;
+
+export interface FrequencyConfigModel {
+  type: FrequencyConfigModelType;
+  operator: FrequencyConfigModelOperator;
+  /** @nullable */
+  completions?: number | null;
+}
 
 export type FrequencyOperatorModel = typeof FrequencyOperatorModel[keyof typeof FrequencyOperatorModel];
 
@@ -1732,12 +2066,16 @@ export const FrequencyOperatorModel = {
   LessThan: 'LessThan',
 } as const;
 
-export interface FrequencyConfigModel {
-  type: FrequencyTypeModel;
-  operator: FrequencyOperatorModel;
-  /** @nullable */
-  completions?: number | null;
-}
+export type FrequencyTypeModel = typeof FrequencyTypeModel[keyof typeof FrequencyTypeModel];
+
+
+export const FrequencyTypeModel = {
+  Never: 'Never',
+  AtLeastOnceAny: 'AtLeastOnceAny',
+  VariableAny: 'VariableAny',
+  AtLeastOnceAll: 'AtLeastOnceAll',
+  VariableAll: 'VariableAll',
+} as const;
 
 export interface GenerateTokenResponseModel {
   token: string;
@@ -1763,7 +2101,7 @@ export interface GetProfileOverviewRequestModel {
   isIdentified?: boolean | null;
   /** @nullable */
   isHighPotential?: boolean | null;
-  activeRange?: DateRangeModel | null;
+  activeRange?: null | DateRangeModel;
   /** @nullable */
   identifiedName?: string | null;
 }
@@ -1789,6 +2127,9 @@ export interface GoalDtoModel {
 }
 
 export interface PersonaScoreModel {
+  personaId: number;
+  scoreType: PersonalizationScoreTypeModel;
+  entityId: number;
   id: number;
   unique: string;
   nodeId: number;
@@ -1799,9 +2140,6 @@ export interface PersonaScoreModel {
   updated?: string | null;
   score: number;
   isLocked: boolean;
-  personaId: number;
-  scoreType: PersonalizationScoreTypeModel;
-  readonly entityId: number;
 }
 
 export interface GoalModel {
@@ -1809,17 +2147,23 @@ export interface GoalModel {
   unique: string;
   name: string;
   value: number;
-  isImplicitScoringEnabled: boolean;
   goalTypeId: string;
   goalTypeConfig: string;
   isMain: boolean;
   isInverted: boolean;
   isActive: boolean;
   isInvalid: boolean;
+  isImplicitScoringEnabled: boolean;
   /** @nullable */
   implicitPersonaScoring?: PersonaScoreModel[] | null;
   /** @nullable */
   implicitCustomerJourneyStepScoring?: CustomerJourneyStepScoreModel[] | null;
+  created: string;
+  createdByUmbracoUserKey: string;
+  /** @nullable */
+  updated?: string | null;
+  /** @nullable */
+  updatedByUmbracoUserKey?: string | null;
 }
 
 export interface GoalPersonalizationPerformanceDtoModel {
@@ -1835,26 +2179,53 @@ export interface GoalPersonalizationPerformanceDtoModel {
   personalizedGroupGoalValue: number;
 }
 
-export type RangeTypeModel = typeof RangeTypeModel[keyof typeof RangeTypeModel];
+export type GoalSegmentRuleConfigModelFrequencyType = typeof GoalSegmentRuleConfigModelFrequencyType[keyof typeof GoalSegmentRuleConfigModelFrequencyType];
 
 
-export const RangeTypeModel = {
+export const GoalSegmentRuleConfigModelFrequencyType = {
+  Never: 'Never',
+  AtLeastOnceAny: 'AtLeastOnceAny',
+  VariableAny: 'VariableAny',
+  AtLeastOnceAll: 'AtLeastOnceAll',
+  VariableAll: 'VariableAll',
+} as const;
+
+export type GoalSegmentRuleConfigModelFrequencyOperator = typeof GoalSegmentRuleConfigModelFrequencyOperator[keyof typeof GoalSegmentRuleConfigModelFrequencyOperator];
+
+
+export const GoalSegmentRuleConfigModelFrequencyOperator = {
+  Equals: 'Equals',
+  GreaterThan: 'GreaterThan',
+  LessThan: 'LessThan',
+} as const;
+
+export type GoalSegmentRuleConfigModelFrequency = {
+  type: GoalSegmentRuleConfigModelFrequencyType;
+  operator: GoalSegmentRuleConfigModelFrequencyOperator;
+  /** @nullable */
+  completions?: number | null;
+};
+
+export type GoalSegmentRuleConfigModelRangeType = typeof GoalSegmentRuleConfigModelRangeType[keyof typeof GoalSegmentRuleConfigModelRangeType];
+
+
+export const GoalSegmentRuleConfigModelRangeType = {
   Now: 'Now',
   Sessions: 'Sessions',
   Days: 'Days',
   Any: 'Any',
 } as const;
 
-export interface RangeConfigModel {
-  type: RangeTypeModel;
+export type GoalSegmentRuleConfigModelRange = {
+  type: GoalSegmentRuleConfigModelRangeType;
   /** @nullable */
   maximum?: number | null;
-}
+};
 
 export interface GoalSegmentRuleConfigModel {
-  frequency: FrequencyConfigModel;
+  frequency: GoalSegmentRuleConfigModelFrequency;
   goals: number[];
-  range: RangeConfigModel;
+  range: GoalSegmentRuleConfigModelRange;
 }
 
 export interface GoalSummaryModel {
@@ -1869,6 +2240,12 @@ export interface GoalSummaryModel {
   isActive: boolean;
   isInverted: boolean;
   isImplicitScoringEnabled: boolean;
+}
+
+export interface GoalTypeModel {
+  configurationEditorAlias: string;
+  id: string;
+  name: string;
 }
 
 export interface HeatmapLineModel {
@@ -1907,23 +2284,6 @@ export interface HeatmapSettingsRequestModel {
   segment?: string | null;
   /** @nullable */
   borderLines?: number[] | null;
-}
-
-export interface ReferralPageDtoModel {
-  id: number;
-  /** @nullable */
-  referralGroupId?: number | null;
-  /** @nullable */
-  url?: string | null;
-  referrals: number;
-}
-
-export interface IPageReferralPageDtoModel {
-  readonly currentPage: number;
-  readonly totalPages: number;
-  readonly totalRowCount: number;
-  readonly itemsPerPage: number;
-  readonly rows: readonly ReferralPageDtoModel[];
 }
 
 export type LicenseStatusModel = typeof LicenseStatusModel[keyof typeof LicenseStatusModel];
@@ -1984,44 +2344,54 @@ export interface NewProfileSummaryDtoModel {
   unknown: number;
 }
 
-export type OperatorModel = typeof OperatorModel[keyof typeof OperatorModel];
+export type NumberOfSessionsRuleConfigModelOperator = typeof NumberOfSessionsRuleConfigModelOperator[keyof typeof NumberOfSessionsRuleConfigModelOperator];
 
 
-export const OperatorModel = {
+export const NumberOfSessionsRuleConfigModelOperator = {
   eq: 'eq',
   gt: 'gt',
   lt: 'lt',
 } as const;
 
 export interface NumberOfSessionsRuleConfigModel {
-  operator: OperatorModel;
+  operator: NumberOfSessionsRuleConfigModelOperator;
   sessions: number;
 }
 
 export interface PackageStatusResultModel {
-  readonly tierName: string;
-  readonly domains: readonly string[];
-  readonly featureAnalyticsEnabled: boolean;
-  readonly featureAbTestingEnabled: boolean;
-  readonly featurePersonalizationEnabled: boolean;
+  tierName: string;
+  domains: string[];
+  featureAnalyticsEnabled: boolean;
+  featureAbTestingEnabled: boolean;
+  featurePersonalizationEnabled: boolean;
   /** @nullable */
-  readonly expirationDate?: string | null;
-  readonly isPackageEnabled: boolean;
-  readonly isTrialMode: boolean;
+  expirationDate?: string | null;
+  isPackageEnabled: boolean;
+  isTrialMode: boolean;
   licenseStatus: LicenseStatusModel;
-  readonly expiresSoon: boolean;
-  readonly isNearLimit: boolean;
-  readonly monthlyPageviewLimit: number;
-  readonly currentPageviewsThisMonth: number;
+  expiresSoon: boolean;
+  isNearLimit: boolean;
+  monthlyPageviewLimit: number;
+  currentPageviewsThisMonth: number;
   /** @nullable */
-  readonly version?: string | null;
-  readonly whitelistedDomainRegexes: readonly string[];
+  version?: string | null;
+  whitelistedDomainRegexes: string[];
+  invalidTrialDomains: string[];
 }
 
-export interface PageEventGoalTypeModel {
-  readonly configurationEditorAlias: string;
-  readonly id: string;
-  readonly name: string;
+export interface PagedModelOfDataCleanupLogDto {
+  items: DataCleanupLogDtoModel[];
+  total: number;
+}
+
+export interface PagedModelOfDataCleanupRunDto {
+  items: DataCleanupRunDtoModel[];
+  total: number;
+}
+
+export interface PagedModelOfDataGenerationLogDto {
+  items: DataGenerationLogDtoModel[];
+  total: number;
 }
 
 export interface PageEventModel {
@@ -2033,10 +2403,62 @@ export interface PageEventModel {
   label?: string | null;
 }
 
+export type PageEventSegmentRuleConfigModelFrequencyType = typeof PageEventSegmentRuleConfigModelFrequencyType[keyof typeof PageEventSegmentRuleConfigModelFrequencyType];
+
+
+export const PageEventSegmentRuleConfigModelFrequencyType = {
+  Never: 'Never',
+  AtLeastOnceAny: 'AtLeastOnceAny',
+  VariableAny: 'VariableAny',
+  AtLeastOnceAll: 'AtLeastOnceAll',
+  VariableAll: 'VariableAll',
+} as const;
+
+export type PageEventSegmentRuleConfigModelFrequencyOperator = typeof PageEventSegmentRuleConfigModelFrequencyOperator[keyof typeof PageEventSegmentRuleConfigModelFrequencyOperator];
+
+
+export const PageEventSegmentRuleConfigModelFrequencyOperator = {
+  Equals: 'Equals',
+  GreaterThan: 'GreaterThan',
+  LessThan: 'LessThan',
+} as const;
+
+export type PageEventSegmentRuleConfigModelFrequency = {
+  type: PageEventSegmentRuleConfigModelFrequencyType;
+  operator: PageEventSegmentRuleConfigModelFrequencyOperator;
+  /** @nullable */
+  completions?: number | null;
+};
+
+export type PageEventSegmentRuleConfigModelRangeType = typeof PageEventSegmentRuleConfigModelRangeType[keyof typeof PageEventSegmentRuleConfigModelRangeType];
+
+
+export const PageEventSegmentRuleConfigModelRangeType = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+} as const;
+
+export type PageEventSegmentRuleConfigModelRange = {
+  type: PageEventSegmentRuleConfigModelRangeType;
+  /** @nullable */
+  maximum?: number | null;
+};
+
+export type PageEventSegmentRuleConfigModelEventsItem = {
+  /** @nullable */
+  category?: string | null;
+  /** @nullable */
+  action?: string | null;
+  /** @nullable */
+  label?: string | null;
+};
+
 export interface PageEventSegmentRuleConfigModel {
-  frequency: FrequencyConfigModel;
-  range: RangeConfigModel;
-  events: PageEventModel[];
+  frequency: PageEventSegmentRuleConfigModelFrequency;
+  range: PageEventSegmentRuleConfigModelRange;
+  events: PageEventSegmentRuleConfigModelEventsItem[];
 }
 
 export interface PageGoalSummaryModel {
@@ -2045,23 +2467,25 @@ export interface PageGoalSummaryModel {
   totalRowCount: number;
   itemsPerPage: number;
   rows: GoalSummaryModel[];
-  readonly fromRow: number;
-  readonly toRow: number;
+  fromRow: number;
+  toRow: number;
 }
 
-export interface PagedModelDataCleanupLogDtoModel {
-  items: DataCleanupLogDtoModel[];
-  total: number;
+export interface ReferralPageDtoModel {
+  id: number;
+  /** @nullable */
+  referralGroupId?: number | null;
+  /** @nullable */
+  url?: string | null;
+  referrals: number;
 }
 
-export interface PagedModelDataCleanupRunDtoModel {
-  items: DataCleanupRunDtoModel[];
-  total: number;
-}
-
-export interface PagedModelDataGenerationLogDtoModel {
-  items: DataGenerationLogDtoModel[];
-  total: number;
+export interface PageReferralPageDtoModel {
+  currentPage: number;
+  totalPages: number;
+  totalRowCount: number;
+  itemsPerPage: number;
+  rows: ReferralPageDtoModel[];
 }
 
 export type PageviewEventTypeModel = typeof PageviewEventTypeModel[keyof typeof PageviewEventTypeModel];
@@ -2078,12 +2502,6 @@ export const PageviewEventTypeModel = {
   Video: 'Video',
   UmbracoForms: 'UmbracoForms',
 } as const;
-
-export interface PageviewGoalTypeModel {
-  readonly configurationEditorAlias: string;
-  readonly id: string;
-  readonly name: string;
-}
 
 export interface PersonaDtoModel {
   id: number;
@@ -2112,10 +2530,6 @@ export interface PersonaDtoModel {
   updatedByUmbracoUserName?: string | null;
 }
 
-export interface PersonaSegmentRuleConfigModel {
-  Personas: number[];
-}
-
 export interface PersonasDtoModel {
   id: number;
   unique: string;
@@ -2138,22 +2552,18 @@ export interface PersonasDtoModel {
   updatedByUmbracoUserName?: string | null;
   /** @nullable */
   minimumParticipationScoreThreshold?: number | null;
-  minimumDeviationType: MinimumDeviationTypeModel;
+  minimumDeviationType?: null | MinimumDeviationTypeModel;
   /** @nullable */
   minimumDeviation?: number | null;
-  expirationType: ExpirationTypeModel;
+  expirationType?: null | ExpirationTypeModel;
   /** @nullable */
   expiration?: number | null;
   /** @nullable */
   upperScoreLimit?: number | null;
 }
 
-export interface PreviewableSegmentDtoModel {
-  alias: string;
-  /** @nullable */
-  name?: string | null;
-  /** @nullable */
-  cultures?: string[] | null;
+export interface PersonaSegmentRuleConfigModel {
+  Personas: number[];
 }
 
 export interface ProblemDetails {
@@ -2167,15 +2577,14 @@ export interface ProblemDetails {
   detail?: string | null;
   /** @nullable */
   instance?: string | null;
-  [key: string]: unknown;
 }
 
 export interface ProfileCustomerJourneyStepScoreDtoModel {
+  customerJourneyStepId: number;
   groupId: number;
   score: number;
   isActive: boolean;
   isLocked: boolean;
-  customerJourneyStepId: number;
 }
 
 export interface ProfileGoalCompletionsDtoModel {
@@ -2251,11 +2660,11 @@ export interface ProfilePageviewEventDtoModel {
 }
 
 export interface ProfilePersonaScoreDtoModel {
+  personaId: number;
   groupId: number;
   score: number;
   isActive: boolean;
   isLocked: boolean;
-  personaId: number;
 }
 
 export interface ProfilePotentialDtoModel {
@@ -2312,7 +2721,7 @@ export interface ProjectAbTestModel {
   createdByUmbracoUserKey?: string | null;
   /** @nullable */
   createdByUmbracoUserName?: string | null;
-  testType: AbTestTypeModel;
+  testType?: null | AbTestTypeModel;
   /** @nullable */
   startTime?: string | null;
   status: AbTestStatusModel;
@@ -2349,17 +2758,43 @@ export interface ProjectModel {
   invalid: boolean;
   abTests: ProjectAbTestModel[];
   amountOfActiveTests: number;
-  readonly amountOfTests: number;
+  amountOfTests: number;
   archived: boolean;
 }
 
+export type RangeConfigModelType = typeof RangeConfigModelType[keyof typeof RangeConfigModelType];
+
+
+export const RangeConfigModelType = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+} as const;
+
+export interface RangeConfigModel {
+  type: RangeConfigModelType;
+  /** @nullable */
+  maximum?: number | null;
+}
+
+export type RangeTypeModel = typeof RangeTypeModel[keyof typeof RangeTypeModel];
+
+
+export const RangeTypeModel = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+} as const;
+
 export interface ReferralGroupCustomerJourneyScoringDtoModel {
+  groupId: number;
+  customerJourneyStepId: number;
   id: number;
   unique: string;
   score: number;
   isLocked: boolean;
-  groupId: number;
-  customerJourneyStepId: number;
 }
 
 export interface ReferralGroupPageDtoModel {
@@ -2373,17 +2808,15 @@ export interface ReferralGroupPageDtoModel {
 }
 
 export interface ReferralGroupPersonaScoringDtoModel {
+  groupId: number;
+  personaId: number;
   id: number;
   unique: string;
   score: number;
   isLocked: boolean;
-  groupId: number;
-  personaId: number;
 }
 
 export interface ReferralGroupDtoModel {
-  id: number;
-  created: string;
   unique: string;
   /** @nullable */
   name?: string | null;
@@ -2393,6 +2826,8 @@ export interface ReferralGroupDtoModel {
   pages: ReferralGroupPageDtoModel[];
   customerJourneyScoring: ReferralGroupCustomerJourneyScoringDtoModel[];
   personaScoring: ReferralGroupPersonaScoringDtoModel[];
+  id: number;
+  created: string;
 }
 
 export interface ReferralPageFiltersModel {
@@ -2415,7 +2850,7 @@ export interface SaveAbTestResponseModel {
 }
 
 export interface SaveCustomerJourneyResponseModel {
-  journey: CustomerJourneyDtoModel | null;
+  journey: null | CustomerJourneyDtoModel;
   validationResults: ValidationResultsModel;
 }
 
@@ -2423,23 +2858,30 @@ export interface SaveGoalRequestModel {
   /** @nullable */
   id?: number | null;
   unique: string;
-  /** @minLength 1 */
-  name: string;
-  value: number;
-  goalTypeId: string;
-  /** @minLength 1 */
-  goalTypeConfig: string;
-  isMain: boolean;
-  isInverted: boolean;
-  isActive: boolean;
-  isInvalid: boolean;
-  isImplicitScoringEnabled: boolean;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  value: number | null;
+  /** @nullable */
+  goalTypeId: string | null;
+  /** @nullable */
+  goalTypeConfig: string | null;
+  /** @nullable */
+  isMain: boolean | null;
+  /** @nullable */
+  isInverted: boolean | null;
+  /** @nullable */
+  isActive: boolean | null;
+  /** @nullable */
+  isInvalid: boolean | null;
+  /** @nullable */
+  isImplicitScoringEnabled: boolean | null;
   implicitPersonaScoring: PersonaScoreModel[];
   implicitCustomerJourneyStepScoring: CustomerJourneyStepScoreModel[];
 }
 
 export interface SavePersonaResponseModel {
-  persona: PersonasDtoModel | null;
+  persona: null | PersonasDtoModel;
   validationResults: ValidationResultsModel;
 }
 
@@ -2454,14 +2896,12 @@ export interface SegmentRuleDtoModel {
   segmentId: number;
   /** @nullable */
   type?: string | null;
-  config?: unknown | null;
+  config?: unknown;
   isNegation: boolean;
   created: string;
 }
 
 export interface SegmentDtoModel {
-  id: number;
-  created: string;
   unique: string;
   /** @nullable */
   name?: string | null;
@@ -2473,6 +2913,13 @@ export interface SegmentDtoModel {
   sortOrder: number;
   rules: SegmentRuleDtoModel[];
   controlGroupSize: number;
+  id: number;
+  created: string;
+}
+
+export interface SegmentedPropertyResponseModel {
+  hasSegmentedProperty: boolean;
+  cultureSharedSegmentedProperties: string[];
 }
 
 export interface SegmentPriorityUpdateModel {
@@ -2489,14 +2936,17 @@ export interface SegmentSessionsNeededDtoModel {
   moreThanFour: number;
 }
 
-export interface SegmentedPropertyResponseModel {
-  hasSegmentedProperty: boolean;
-  cultureSharedSegmentedProperties: string[];
-}
-
 export interface SessionsResponseModel {
   results: ProfileSessionDtoModel[];
   totalResults: number;
+}
+
+export interface SetupStatusModel {
+  pageviewRecorded: boolean;
+  segmentExists: boolean;
+  goalExists: boolean;
+  abTestExists: boolean;
+  personalizationExists: boolean;
 }
 
 export type VisitorTypeModel = typeof VisitorTypeModel[keyof typeof VisitorTypeModel];
@@ -2510,7 +2960,7 @@ export const VisitorTypeModel = {
 } as const;
 
 export interface SetVisitorTypeRequestModel {
-  visitorType: VisitorTypeModel;
+  visitorType?: null | VisitorTypeModel;
 }
 
 export interface SuspiciousVisitorDtoModel {
@@ -2555,8 +3005,15 @@ export interface TimeOfDayRangeModel {
   to?: number | null;
 }
 
+export type TimeOfDaySegmentRuleConfigModelTimeRangesItem = {
+  /** @nullable */
+  from?: number | null;
+  /** @nullable */
+  to?: number | null;
+};
+
 export interface TimeOfDaySegmentRuleConfigModel {
-  TimeRanges: TimeOfDayRangeModel[];
+  TimeRanges: TimeOfDaySegmentRuleConfigModelTimeRangesItem[];
 }
 
 export type TrafficFilterModeModel = typeof TrafficFilterModeModel[keyof typeof TrafficFilterModeModel];
@@ -2569,8 +3026,6 @@ export const TrafficFilterModeModel = {
 } as const;
 
 export interface TrafficFilterModel {
-  id: number;
-  created: string;
   key: string;
   /** @nullable */
   createdByUmbracoUserName?: string | null;
@@ -2583,6 +3038,8 @@ export interface TrafficFilterModel {
   value?: string | null;
   values: string[];
   isActive: boolean;
+  id: number;
+  created: string;
 }
 
 export interface UmbracoPageInfoDtoModel {
@@ -2595,7 +3052,7 @@ export interface UmbracoPageInfoDtoModel {
   id: number;
   /** @nullable */
   url?: string | null;
-  editor?: EditorInfoDtoModel | null;
+  editor?: null | EditorInfoDtoModel;
 }
 
 export interface UmsContentTypeModel {
@@ -2615,7 +3072,7 @@ export interface UmsStatisticsModel {
 }
 
 export interface UnscheduleAbTestResponseModel {
-  test?: AbTestDtoModel | null;
+  test?: null | AbTestDtoModel;
   validationResults: ValidationResultsModel;
 }
 
@@ -2638,261 +3095,96 @@ export interface UnscoredCampaignDtoModel {
   utmMarketingTactic?: string | null;
 }
 
-export interface UserGroupPermissionDtoModel {
-  id: number;
-  unique: string;
-  userGroupKey: string;
+export type VisitedPagesSegmentRuleConfigModelRangeType = typeof VisitedPagesSegmentRuleConfigModelRangeType[keyof typeof VisitedPagesSegmentRuleConfigModelRangeType];
+
+
+export const VisitedPagesSegmentRuleConfigModelRangeType = {
+  Now: 'Now',
+  Sessions: 'Sessions',
+  Days: 'Days',
+  Any: 'Any',
+} as const;
+
+export type VisitedPagesSegmentRuleConfigModelRange = {
+  type: VisitedPagesSegmentRuleConfigModelRangeType;
   /** @nullable */
-  userGroupName?: string | null;
-  /** @nullable */
-  userGroupAlias?: string | null;
-  /** @nullable */
-  userGroupIconUrl?: string | null;
-  accessToAnalytics: boolean;
-  accessToAbTesting: boolean;
-  accessToPersonalization: boolean;
-  accessToSettings: boolean;
-  accessToProfiles: boolean;
-  accessToReporting: boolean;
-  updated: string;
-  updatedByUmbracoUserKey: string;
-  /** @nullable */
-  updatedByUmbracoUser?: string | null;
-}
+  maximum?: number | null;
+};
 
 export interface VisitedPagesSegmentRuleConfigModel {
   visitedPages: string[];
-  range: RangeConfigModel;
+  range: VisitedPagesSegmentRuleConfigModelRange;
   allPages: boolean;
 }
 
-export type DeleteAbTestProjectParams = {
+export type GetTrafficFilterParams = {
+key?: string;
+};
+
+export type DeleteTrafficFilterParams = {
+key?: string;
+};
+
+export type GetSuspiciousActivityOverviewParams = {
+skip?: number;
+take?: number;
+filter?: SuspiciousActivityVisitorTypeFilterModel;
+};
+
+export type DeleteSegmentsParams = {
 id?: string;
 };
 
-export type GetAbTestProjectParams = {
+export type GetSegmentsParams = {
 id?: string;
 };
 
-export type GetAbTestProjectDetailsParams = {
-id?: string;
-includeArchived?: boolean;
-};
-
-export type GetAbTestProjectItemParams = {
-id?: string[];
-};
-
-export type DeleteAbTestVariantParams = {
-variantId?: number;
-};
-
-export type GetAbTestVariantParams = {
-id?: number;
-};
-
-export type GetAbTestVariantAllParams = {
-abTestId?: number;
-};
-
-export type PostAbTestVariantCreateParams = {
-testId?: number;
-};
-
-export type PostAbTestVariantDisableParams = {
-variantId?: number;
-};
-
-export type GetAbTestVariantSegmentParams = {
-segment?: string;
-};
-
-export type DeleteAbTestParams = {
-unique?: string;
-};
-
-export type GetAbTestParams = {
-id?: number;
-};
-
-export type PostAbTestArchiveParams = {
-unique?: string;
-archived?: boolean;
-};
-
-export type GetAbTestEmptyParams = {
-testType?: AbTestTypeModel;
-nodeKey?: string;
-};
-
-export type PostAbTestEndParams = {
-unique?: string;
-status?: AbTestStatusModel;
-winnerKey?: string;
-onCompleteAction?: AbTestCompletionActionModel;
-};
-
-export type GetAbTestPageParams = {
-unique?: string;
-includeArchived?: boolean;
-};
-
-export type PostAbTestSegmentParams = {
-unique?: string;
-culture?: string;
-segment?: string;
-};
-
-export type PostAbTestUnscheduleParams = {
-unique?: string;
-};
-
-export type GetAbTestViewModelParams = {
-unique?: string;
-};
-
-export type GetAnalyticsDistinctParams = {
-dimension?: DimensionModel;
-};
-
-export type DeleteAnnotationsParams = {
-id?: number;
-};
-
-export type GetAnnotationsAllParams = {
-from?: string;
-to?: string;
-};
-
-export type GetAnnotationsGlobalParams = {
-from?: string;
-to?: string;
-};
-
-export type GetAnnotationsPageParams = {
-unique?: string;
-from?: string;
-to?: string;
-culture?: string;
-};
-
-export type DeleteAppliedPersonalizationParams = {
-id?: string;
-};
-
-export type GetAppliedPersonalizationIdParams = {
-id?: string;
-};
-
-export type PostAppliedPersonalizationSegmentParams = {
-unique?: string;
-segment?: string;
-culture?: string;
-};
-
-export type GetAppliedPersonalizationSegmentParams = {
-segment?: string;
-};
-
-export type DeleteCampaignGroupParams = {
-id?: string;
-};
-
-export type GetCampaignGroupParams = {
-id?: string;
-};
-
-export type GetCampaignGroupVisitorsParams = {
+export type GetSegmentsAllParams = {
+isTemporary?: boolean;
 amountOfDays?: number;
 };
 
-export type GetCampaignGroupVisitors200One = {[key: string]: number};
-
-export type GetCampaignGroupVisitors200Two = {[key: string]: number};
-
-export type GetCampaignGroupVisitors200Three = {[key: string]: number};
-
-export type GetCampaignsParams = {
-visitorId?: number;
-};
-
-export type GetCockpitGetUmbracoPageInfoParams = {
-pageId?: string;
-culture?: string;
-};
-
-export type GetContentScoringAllParams = {
-unique?: string;
-};
-
-export type DeleteContentScoringJourneyParams = {
-id?: number;
-};
-
-export type DeleteContentScoringPersonaParams = {
-id?: number;
-};
-
-export type GetContentTypesSegmentedPropertyParams = {
-unique?: string;
-};
-
-export type GetCulturesParams = {
-id?: number;
-};
-
-export type DeleteCustomerJourneyParams = {
+export type GetSegmentsEditableSegmentsParams = {
 id?: string;
-};
-
-export type GetCustomerJourneyDetailsParams = {
-id?: string;
-};
-
-export type GetDataCleanupLogsParams = {
+contentType?: string;
+entityType?: string;
 skip?: number;
 take?: number;
 };
 
-export type GetDataCleanupRunsParams = {
-skip?: number;
-take?: number;
-};
-
-export type GetDataGenerationLogsParams = {
-skip?: number;
-take?: number;
-};
-
-export type GetPermissionsDocumentTypeParams = {
-contentTypeId?: number;
-};
-
-export type GetGoalDetailsParams = {
+export type GetSegmentsPreviewableSegmentsParams = {
 id?: string;
 };
 
-export type GetGoalsItemParams = {
+export type GetSegmentsItemParams = {
 id?: string[];
 };
 
-export type GetHeatmapsVariantsParams = {
-unique?: string;
-culture?: string;
+export type GetSearchTermsParams = {
+visitorId?: number;
 };
 
-export type PostUmbracoEngagePagedataCollectParams = {
-version?: number;
-pageviewGuid?: string;
+export type GetReportingParams = {
+segmentId?: number;
 };
 
-export type DeletePersonaParams = {
+export type DeleteReferralGroupParams = {
 id?: string;
 };
 
-export type GetPersonaDetailsParams = {
+export type GetReferralGroupParams = {
 id?: string;
 };
+
+export type GetReferralGroupVisitorsParams = {
+amountOfDays?: number;
+};
+
+export type GetReferralGroupVisitors200One = {[key: string]: number};
+
+export type GetReferralGroupVisitors200Two = {[key: string]: number};
+
+export type GetReferralGroupVisitors200Three = {[key: string]: number};
 
 export type GetProfileBotVisitors200One = {[key: string]: string};
 
@@ -2906,6 +3198,10 @@ visitorId?: number;
 
 export type GetProfileDetailsParams = {
 visitorId?: number;
+};
+
+export type GetProfilePageEventsParams = {
+pageviewId?: number;
 };
 
 export type GetProfileExportParams = {
@@ -2928,12 +3224,16 @@ export type GetProfileGoalCompletionsParams = {
 visitorId?: number;
 };
 
-export type GetProfileLastActiveSegmentParams = {
-visitorId?: number;
+export type GetProfileStatisticsGrowthParams = {
+numberOfMonths?: number;
 };
 
-export type GetProfilePageEventsParams = {
-pageviewId?: number;
+export type GetProfileStatisticsIdentificationParams = {
+numberOfDays?: number;
+};
+
+export type GetProfileLastActiveSegmentParams = {
+visitorId?: number;
 };
 
 export type GetProfilePageviewsParams = {
@@ -2958,994 +3258,248 @@ PageIndex?: number;
 PageSize?: number;
 };
 
-export type GetProfileStatisticsGrowthParams = {
-numberOfMonths?: number;
-};
-
-export type GetProfileStatisticsIdentificationParams = {
-numberOfDays?: number;
-};
-
-export type DeleteReferralGroupParams = {
+export type DeletePersonaParams = {
 id?: string;
 };
 
-export type GetReferralGroupParams = {
+export type GetPersonaDetailsParams = {
 id?: string;
 };
 
-export type GetReferralGroupVisitorsParams = {
-amountOfDays?: number;
+export type PostUmbracoEngagePagedataCollectParams = {
+version?: number;
+pageviewGuid?: string;
 };
 
-export type GetReferralGroupVisitors200One = {[key: string]: number};
-
-export type GetReferralGroupVisitors200Two = {[key: string]: number};
-
-export type GetReferralGroupVisitors200Three = {[key: string]: number};
-
-export type GetReportingParams = {
-segmentId?: number;
+export type GetHeatmapsVariantsParams = {
+unique?: string;
+culture?: string;
 };
 
-export type GetSearchTermsParams = {
-visitorId?: number;
-};
-
-export type DeleteSegmentsParams = {
-id?: string;
-};
-
-export type GetSegmentsParams = {
-id?: string;
-};
-
-export type GetSegmentsAllParams = {
-isTemporary?: boolean;
-amountOfDays?: number;
-};
-
-export type GetSegmentsItemParams = {
+export type GetGoalsItemParams = {
 id?: string[];
 };
 
-export type GetSegmentsPreviewableSegmentsParams = {
+export type GetGoalDetailsParams = {
 id?: string;
 };
 
-export type GetSuspiciousActivityOverviewParams = {
+export type GetPermissionsDocumentTypeParams = {
+contentTypeId?: number;
+};
+
+export type GetDataGenerationLogsParams = {
 skip?: number;
 take?: number;
-filter?: SuspiciousActivityVisitorTypeFilterModel;
 };
 
-export type DeleteTrafficFilterParams = {
-key?: string;
+export type GetDataCleanupLogsParams = {
+skip?: number;
+take?: number;
 };
 
-export type GetTrafficFilterParams = {
-key?: string;
+export type GetDataCleanupRunsParams = {
+skip?: number;
+take?: number;
 };
 
-export type GetPermissionsUserGroupParams = {
-userGroupKey?: string;
+export type DeleteCustomerJourneyParams = {
+id?: string;
+};
+
+export type GetCustomerJourneyDetailsParams = {
+id?: string;
+};
+
+export type GetCulturesParams = {
+id?: number;
+};
+
+export type GetContentTypesSegmentedPropertyParams = {
+unique?: string;
+};
+
+export type DeleteContentScoringJourneyParams = {
+id?: number;
+};
+
+export type DeleteContentScoringPersonaParams = {
+id?: number;
+};
+
+export type GetContentScoringAllParams = {
+unique?: string;
+};
+
+export type GetCockpitGetAbTestsParams = {
+pageId?: string;
+culture?: string;
+};
+
+export type GetCockpitGetPageStatsParams = {
+pageId?: string;
+culture?: string;
+};
+
+export type GetCockpitGetUmbracoPageInfoParams = {
+pageId?: string;
+culture?: string;
+};
+
+export type GetCampaignsParams = {
+visitorId?: number;
+};
+
+export type DeleteCampaignGroupParams = {
+id?: string;
+};
+
+export type GetCampaignGroupParams = {
+id?: string;
+};
+
+export type GetCampaignGroupVisitorsParams = {
+amountOfDays?: number;
+};
+
+export type GetCampaignGroupVisitors200One = {[key: string]: number};
+
+export type GetCampaignGroupVisitors200Two = {[key: string]: number};
+
+export type GetCampaignGroupVisitors200Three = {[key: string]: number};
+
+export type PostAppliedPersonalizationSegmentParams = {
+unique?: string;
+segment?: string;
+culture?: string;
+};
+
+export type GetAppliedPersonalizationSegmentParams = {
+segment?: string;
+};
+
+export type DeleteAppliedPersonalizationParams = {
+id?: string;
+};
+
+export type GetAppliedPersonalizationIdParams = {
+id?: string;
+};
+
+export type DeleteAnnotationsParams = {
+id?: number;
+};
+
+export type GetAnnotationsAllParams = {
+from?: string;
+to?: string;
+};
+
+export type GetAnnotationsGlobalParams = {
+from?: string;
+to?: string;
+};
+
+export type GetAnnotationsPageParams = {
+unique?: string;
+from?: string;
+to?: string;
+culture?: string;
+};
+
+export type GetAnalyticsDistinctParams = {
+dimension?: DimensionModel;
+};
+
+export type PostAbTestVariantCreateParams = {
+testId?: number;
+};
+
+export type DeleteAbTestVariantParams = {
+variantId?: number;
+};
+
+export type GetAbTestVariantParams = {
+id?: number;
+};
+
+export type PostAbTestVariantDisableParams = {
+variantId?: number;
+};
+
+export type GetAbTestVariantAllParams = {
+abTestId?: number;
+};
+
+export type GetAbTestVariantSegmentParams = {
+segment?: string;
+};
+
+export type DeleteAbTestProjectParams = {
+id?: string;
+};
+
+export type GetAbTestProjectParams = {
+id?: string;
+};
+
+export type GetAbTestProjectDetailsParams = {
+id?: string;
+includeArchived?: boolean;
+};
+
+export type GetAbTestProjectItemParams = {
+id?: string[];
+};
+
+export type PostAbTestArchiveParams = {
+unique: string;
+archived: boolean;
+};
+
+export type GetAbTestEmptyParams = {
+testType?: AbTestTypeModel;
+nodeKey?: string;
+};
+
+export type PostAbTestSegmentParams = {
+unique?: string;
+culture?: string;
+segment?: string;
+};
+
+export type DeleteAbTestParams = {
+unique?: string;
+};
+
+export type GetAbTestParams = {
+id?: number;
+};
+
+export type PostAbTestEndParams = {
+unique: string;
+status: AbTestStatusModel;
+winnerKey?: string;
+onCompleteAction: AbTestCompletionActionModel;
+};
+
+export type GetAbTestPageParams = {
+unique?: string;
+includeArchived?: boolean;
+};
+
+export type GetAbTestViewModelParams = {
+unique?: string;
+};
+
+export type PostAbTestUnscheduleParams = {
+unique: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
   export const getUmbracoEngageManagementAPI = () => {
-const postAbTestProject = (
-    abTestProjectDtoModel?: AbTestProjectDtoModel,
- options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel>>,) => {
-      return customInstance<AbTestProjectDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: abTestProjectDtoModel
-    },
-      options);
-    }
-
-const deleteAbTestProject = (
-    params?: DeleteAbTestProjectParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const getAbTestProject = (
-    params?: GetAbTestProjectParams,
- options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel>>,) => {
-      return customInstance<AbTestProjectDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const putAbTestProject = (
-    abTestProjectDtoModel?: AbTestProjectDtoModel,
- options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel>>,) => {
-      return customInstance<AbTestProjectDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: abTestProjectDtoModel
-    },
-      options);
-    }
-
-const getAbTestProjectAll = (
-
- options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel[]>>,) => {
-      return customInstance<AbTestProjectDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project/all`, method: 'GET'
-    },
-      options);
-    }
-
-const getAbTestProjectDetails = (
-    params?: GetAbTestProjectDetailsParams,
- options?: SecondParameter<typeof customInstance<ProjectModel>>,) => {
-      return customInstance<ProjectModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project/details`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getAbTestProjectItem = (
-    params?: GetAbTestProjectItemParams,
- options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
-      return customInstance<EntityItemResponseModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project/item`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getAbTestProjectTreeRoot = (
-
- options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
-      return customInstance<EntityItemResponseModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-project/tree/root`, method: 'GET'
-    },
-      options);
-    }
-
-const deleteAbTestVariant = (
-    params?: DeleteAbTestVariantParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const getAbTestVariant = (
-    params?: GetAbTestVariantParams,
- options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
-      return customInstance<AbTestVariantDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAbTestVariant = (
-    abTestVariantDtoModel?: AbTestVariantDtoModel,
- options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
-      return customInstance<AbTestVariantDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: abTestVariantDtoModel
-    },
-      options);
-    }
-
-const getAbTestVariantAll = (
-    params?: GetAbTestVariantAllParams,
- options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel[]>>,) => {
-      return customInstance<AbTestVariantDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant/all`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAbTestVariantCreate = (
-    params?: PostAbTestVariantCreateParams,
- options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
-      return customInstance<AbTestVariantDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant/create`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const postAbTestVariantDisable = (
-    params?: PostAbTestVariantDisableParams,
- options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
-      return customInstance<AbTestVariantDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant/disable`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const getAbTestVariantSegment = (
-    params?: GetAbTestVariantSegmentParams,
- options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
-      return customInstance<AbTestVariantDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test-variant/segment`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const deleteAbTest = (
-    params?: DeleteAbTestParams,
- options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
-      return customInstance<ValidationResultsModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const getAbTest = (
-    params?: GetAbTestParams,
- options?: SecondParameter<typeof customInstance<AbTestDtoModel>>,) => {
-      return customInstance<AbTestDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAbTest = (
-    abTestDetailModel?: NonReadonly<AbTestDetailModel>,
- options?: SecondParameter<typeof customInstance<SaveAbTestResponseModel>>,) => {
-      return customInstance<SaveAbTestResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: abTestDetailModel
-    },
-      options);
-    }
-
-const getAbTestAll = (
-
- options?: SecondParameter<typeof customInstance<AbTestDtoModel[]>>,) => {
-      return customInstance<AbTestDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/all`, method: 'GET'
-    },
-      options);
-    }
-
-const postAbTestArchive = (
-    params?: PostAbTestArchiveParams,
- options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
-      return customInstance<ValidationResultsModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/archive`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const getAbTestEmpty = (
-    params?: GetAbTestEmptyParams,
- options?: SecondParameter<typeof customInstance<AbTestDetailModel>>,) => {
-      return customInstance<AbTestDetailModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/empty`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAbTestEnd = (
-    params?: PostAbTestEndParams,
- options?: SecondParameter<typeof customInstance<EndAbTestResponseModel>>,) => {
-      return customInstance<EndAbTestResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/end`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const getAbTestPage = (
-    params?: GetAbTestPageParams,
- options?: SecondParameter<typeof customInstance<ProjectAbTestModel[]>>,) => {
-      return customInstance<ProjectAbTestModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/page`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAbTestRuntimeIndication = (
-    abTestDtoModel?: AbTestDtoModel,
- options?: SecondParameter<typeof customInstance<AbTestIndicationModel>>,) => {
-      return customInstance<AbTestIndicationModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/runtime-indication`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: abTestDtoModel
-    },
-      options);
-    }
-
-const postAbTestSegment = (
-    params?: PostAbTestSegmentParams,
- options?: SecondParameter<typeof customInstance<CreateSegmentAbTestResponseModel>>,) => {
-      return customInstance<CreateSegmentAbTestResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/segment`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const postAbTestUnschedule = (
-    params?: PostAbTestUnscheduleParams,
- options?: SecondParameter<typeof customInstance<UnscheduleAbTestResponseModel>>,) => {
-      return customInstance<UnscheduleAbTestResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/unschedule`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const postAbTestVariantDetails = (
-    abTestDtoModel?: AbTestDtoModel,
- options?: SecondParameter<typeof customInstance<AbTestDetailVariantInfoModel[]>>,) => {
-      return customInstance<AbTestDetailVariantInfoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/variant-details`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: abTestDtoModel
-    },
-      options);
-    }
-
-const getAbTestViewModel = (
-    params?: GetAbTestViewModelParams,
- options?: SecondParameter<typeof customInstance<AbTestDetailModel>>,) => {
-      return customInstance<AbTestDetailModel>(
-      {url: `/umbraco/engage/management/api/v1/ab-test/view-model`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getAnalyticsDistinct = (
-    params?: GetAnalyticsDistinctParams,
- options?: SecondParameter<typeof customInstance<string[]>>,) => {
-      return customInstance<string[]>(
-      {url: `/umbraco/engage/management/api/v1/analytics/distinct`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAnalyticsQuery = (
-    analyticsQueryGetModel?: AnalyticsQueryGetModel,
- options?: SecondParameter<typeof customInstance<AnalyticsQueryResultModel>>,) => {
-      return customInstance<AnalyticsQueryResultModel>(
-      {url: `/umbraco/engage/management/api/v1/analytics/query`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: analyticsQueryGetModel
-    },
-      options);
-    }
-
-const deleteAnnotations = (
-    params?: DeleteAnnotationsParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/annotations`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const postAnnotations = (
-    annotationModel?: AnnotationModel,
- options?: SecondParameter<typeof customInstance<AnnotationModel>>,) => {
-      return customInstance<AnnotationModel>(
-      {url: `/umbraco/engage/management/api/v1/annotations`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: annotationModel
-    },
-      options);
-    }
-
-const getAnnotationsAll = (
-    params?: GetAnnotationsAllParams,
- options?: SecondParameter<typeof customInstance<AnnotationModel[]>>,) => {
-      return customInstance<AnnotationModel[]>(
-      {url: `/umbraco/engage/management/api/v1/annotations/all`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getAnnotationsEmpty = (
-
- options?: SecondParameter<typeof customInstance<AnnotationModel>>,) => {
-      return customInstance<AnnotationModel>(
-      {url: `/umbraco/engage/management/api/v1/annotations/empty`, method: 'GET'
-    },
-      options);
-    }
-
-const getAnnotationsGlobal = (
-    params?: GetAnnotationsGlobalParams,
- options?: SecondParameter<typeof customInstance<AnnotationModel[]>>,) => {
-      return customInstance<AnnotationModel[]>(
-      {url: `/umbraco/engage/management/api/v1/annotations/global`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getAnnotationsPage = (
-    params?: GetAnnotationsPageParams,
- options?: SecondParameter<typeof customInstance<AnnotationModel[]>>,) => {
-      return customInstance<AnnotationModel[]>(
-      {url: `/umbraco/engage/management/api/v1/annotations/page`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const deleteAppliedPersonalization = (
-    params?: DeleteAppliedPersonalizationParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/applied-personalization`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const postAppliedPersonalization = (
-    appliedPersonalizationDtoModel?: AppliedPersonalizationDtoModel,
- options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel>>,) => {
-      return customInstance<AppliedPersonalizationDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/applied-personalization`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: appliedPersonalizationDtoModel
-    },
-      options);
-    }
-
-const getAppliedPersonalizationAll = (
-
- options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel[]>>,) => {
-      return customInstance<AppliedPersonalizationDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/applied-personalization/all`, method: 'GET'
-    },
-      options);
-    }
-
-const getAppliedPersonalizationId = (
-    params?: GetAppliedPersonalizationIdParams,
- options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel>>,) => {
-      return customInstance<AppliedPersonalizationDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/applied-personalization/id`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postAppliedPersonalizationSegment = (
-    params?: PostAppliedPersonalizationSegmentParams,
- options?: SecondParameter<typeof customInstance<CreateAppliedPersonalizationSegmentResponseModel>>,) => {
-      return customInstance<CreateAppliedPersonalizationSegmentResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/applied-personalization/segment`, method: 'POST',
-        params
-    },
-      options);
-    }
-
-const getAppliedPersonalizationSegment = (
-    params?: GetAppliedPersonalizationSegmentParams,
- options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel>>,) => {
-      return customInstance<AppliedPersonalizationDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/applied-personalization/segment`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const deleteCampaignGroup = (
-    params?: DeleteCampaignGroupParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/campaign-group`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const getCampaignGroup = (
-    params?: GetCampaignGroupParams,
- options?: SecondParameter<typeof customInstance<CampaignGroupDtoModel>>,) => {
-      return customInstance<CampaignGroupDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/campaign-group`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postCampaignGroup = (
-    campaignGroupDtoModel?: CampaignGroupDtoModel,
- options?: SecondParameter<typeof customInstance<CampaignGroupDtoModel>>,) => {
-      return customInstance<CampaignGroupDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/campaign-group`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: campaignGroupDtoModel
-    },
-      options);
-    }
-
-const getCampaignGroupAll = (
-
- options?: SecondParameter<typeof customInstance<CampaignGroupDtoModel[]>>,) => {
-      return customInstance<CampaignGroupDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/campaign-group/all`, method: 'GET'
-    },
-      options);
-    }
-
-const getCampaignGroupUnscored = (
-
- options?: SecondParameter<typeof customInstance<UnscoredCampaignDtoModel[]>>,) => {
-      return customInstance<UnscoredCampaignDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/campaign-group/unscored`, method: 'GET'
-    },
-      options);
-    }
-
-const getCampaignGroupVisitors = (
-    params?: GetCampaignGroupVisitorsParams,
- options?: SecondParameter<typeof customInstance<GetCampaignGroupVisitors200One | GetCampaignGroupVisitors200Two | GetCampaignGroupVisitors200Three>>,) => {
-      return customInstance<GetCampaignGroupVisitors200One | GetCampaignGroupVisitors200Two | GetCampaignGroupVisitors200Three>(
-      {url: `/umbraco/engage/management/api/v1/campaign-group/visitors`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getCampaigns = (
-    params?: GetCampaignsParams,
- options?: SecondParameter<typeof customInstance<CampaignsByVisitorDtoModel[]>>,) => {
-      return customInstance<CampaignsByVisitorDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/campaigns`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postCockpitDeleteCookie = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/cockpit/delete-cookie`, method: 'POST'
-    },
-      options);
-    }
-
-const getCockpitGetUmbracoPageInfo = (
-    params?: GetCockpitGetUmbracoPageInfoParams,
- options?: SecondParameter<typeof customInstance<UmbracoPageInfoDtoModel>>,) => {
-      return customInstance<UmbracoPageInfoDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/cockpit/get-umbraco-page-info`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getCockpitAuthDomains = (
-
- options?: SecondParameter<typeof customInstance<DomainsResponseModel>>,) => {
-      return customInstance<DomainsResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/cockpit-auth/domains`, method: 'GET'
-    },
-      options);
-    }
-
-const postCockpitAuthGenerateToken = (
-
- options?: SecondParameter<typeof customInstance<GenerateTokenResponseModel>>,) => {
-      return customInstance<GenerateTokenResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/cockpit-auth/generate-token`, method: 'POST'
-    },
-      options);
-    }
-
-const getConfiguration = (
-
- options?: SecondParameter<typeof customInstance<ConfigurationDtoModel>>,) => {
-      return customInstance<ConfigurationDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/configuration`, method: 'GET'
-    },
-      options);
-    }
-
-const getContentScoringAll = (
-    params?: GetContentScoringAllParams,
- options?: SecondParameter<typeof customInstance<ContentScoringResultModel>>,) => {
-      return customInstance<ContentScoringResultModel>(
-      {url: `/umbraco/engage/management/api/v1/content-scoring/all`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getContentScoringExportCustomerJourney = (
-
- options?: SecondParameter<typeof customInstance<Blob>>,) => {
-      return customInstance<Blob>(
-      {url: `/umbraco/engage/management/api/v1/content-scoring/export/customer-journey`, method: 'GET'
-    },
-      { responseType: 'blob',  ...options});
-    }
-
-const getContentScoringExportPersona = (
-
- options?: SecondParameter<typeof customInstance<Blob>>,) => {
-      return customInstance<Blob>(
-      {url: `/umbraco/engage/management/api/v1/content-scoring/export/persona`, method: 'GET'
-    },
-      { responseType: 'blob',  ...options});
-    }
-
-const deleteContentScoringJourney = (
-    params?: DeleteContentScoringJourneyParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/content-scoring/journey`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const deleteContentScoringPersona = (
-    params?: DeleteContentScoringPersonaParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/content-scoring/persona`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const postContentScoringSave = (
-    contentScoringEntityDtoModel?: ContentScoringEntityDtoModel[],
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/content-scoring/save`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: contentScoringEntityDtoModel
-    },
-      options);
-    }
-
-const getContentTypesAll = (
-
- options?: SecondParameter<typeof customInstance<UmsContentTypeModel[]>>,) => {
-      return customInstance<UmsContentTypeModel[]>(
-      {url: `/umbraco/engage/management/api/v1/content-types/all`, method: 'GET'
-    },
-      options);
-    }
-
-const getContentTypesSegmentedProperty = (
-    params?: GetContentTypesSegmentedPropertyParams,
- options?: SecondParameter<typeof customInstance<SegmentedPropertyResponseModel>>,) => {
-      return customInstance<SegmentedPropertyResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/content-types/segmented-property`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getCultures = (
-    params?: GetCulturesParams,
- options?: SecondParameter<typeof customInstance<string[]>>,) => {
-      return customInstance<string[]>(
-      {url: `/umbraco/engage/management/api/v1/cultures`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const deleteCustomerJourney = (
-    params?: DeleteCustomerJourneyParams,
- options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
-      return customInstance<ValidationResultsModel>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const postCustomerJourney = (
-    customerJourneyDtoModel?: CustomerJourneyDtoModel,
- options?: SecondParameter<typeof customInstance<SaveCustomerJourneyResponseModel>>,) => {
-      return customInstance<SaveCustomerJourneyResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: customerJourneyDtoModel
-    },
-      options);
-    }
-
-const getCustomerJourneyAll = (
-
- options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel[]>>,) => {
-      return customInstance<CustomerJourneyDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey/all`, method: 'GET'
-    },
-      options);
-    }
-
-const getCustomerJourneyDetails = (
-    params?: GetCustomerJourneyDetailsParams,
- options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel>>,) => {
-      return customInstance<CustomerJourneyDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey/details`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getCustomerJourneyEmpty = (
-
- options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel>>,) => {
-      return customInstance<CustomerJourneyDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey/empty`, method: 'GET'
-    },
-      options);
-    }
-
-const postCustomerJourneyLock = (
-    modifyExplicitScoreRequestModel?: ModifyExplicitScoreRequestModel,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey/lock`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: modifyExplicitScoreRequestModel
-    },
-      options);
-    }
-
-const postCustomerJourneyUnlock = (
-    modifyExplicitScoreRequestModel?: ModifyExplicitScoreRequestModel,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/customer-journey/unlock`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: modifyExplicitScoreRequestModel
-    },
-      options);
-    }
-
-const getDataCleanupLastRun = (
-
- options?: SecondParameter<typeof customInstance<DataCleanupLastRunDtoModel>>,) => {
-      return customInstance<DataCleanupLastRunDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/data-cleanup/last-run`, method: 'GET'
-    },
-      options);
-    }
-
-const getDataCleanupLogs = (
-    params?: GetDataCleanupLogsParams,
- options?: SecondParameter<typeof customInstance<PagedModelDataCleanupLogDtoModel>>,) => {
-      return customInstance<PagedModelDataCleanupLogDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/data-cleanup/logs`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getDataCleanupRuns = (
-    params?: GetDataCleanupRunsParams,
- options?: SecondParameter<typeof customInstance<PagedModelDataCleanupRunDtoModel>>,) => {
-      return customInstance<PagedModelDataCleanupRunDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/data-cleanup/runs`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getDataGenerationLogs = (
-    params?: GetDataGenerationLogsParams,
- options?: SecondParameter<typeof customInstance<PagedModelDataGenerationLogDtoModel>>,) => {
-      return customInstance<PagedModelDataGenerationLogDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/data-generation/logs`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getPermissionsDocumentType = (
-    params?: GetPermissionsDocumentTypeParams,
- options?: SecondParameter<typeof customInstance<DocumentTypePermissionDtoModel>>,) => {
-      return customInstance<DocumentTypePermissionDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/permissions/document-type`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postPermissionsDocumentType = (
-    documentTypePermissionDtoModel?: DocumentTypePermissionDtoModel[],
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/permissions/document-type`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: documentTypePermissionDtoModel
-    },
-      options);
-    }
-
-const getPermissionsDocumentTypeAll = (
-
- options?: SecondParameter<typeof customInstance<DocumentTypePermissionDtoModel[]>>,) => {
-      return customInstance<DocumentTypePermissionDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/permissions/document-type/all`, method: 'GET'
-    },
-      options);
-    }
-
-const postGoal = (
-    saveGoalRequestModel?: NonReadonly<SaveGoalRequestModel>,
- options?: SecondParameter<typeof customInstance<string>>,) => {
-      return customInstance<string>(
-      {url: `/umbraco/engage/management/api/v1/goal`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: saveGoalRequestModel
-    },
-      options);
-    }
-
-const postGoalAll = (
-    tableFilterModel?: TableFilterModel,
- options?: SecondParameter<typeof customInstance<PageGoalSummaryModel>>,) => {
-      return customInstance<PageGoalSummaryModel>(
-      {url: `/umbraco/engage/management/api/v1/goal/all`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: tableFilterModel
-    },
-      options);
-    }
-
-const getGoalAllTypes = (
-
- options?: SecondParameter<typeof customInstance<(CustomGoalTypeModel | PageEventGoalTypeModel | PageviewGoalTypeModel)[]>>,) => {
-      return customInstance<(CustomGoalTypeModel | PageEventGoalTypeModel | PageviewGoalTypeModel)[]>(
-      {url: `/umbraco/engage/management/api/v1/goal/all/types`, method: 'GET'
-    },
-      options);
-    }
-
-const getGoalDetails = (
-    params?: GetGoalDetailsParams,
- options?: SecondParameter<typeof customInstance<GoalModel>>,) => {
-      return customInstance<GoalModel>(
-      {url: `/umbraco/engage/management/api/v1/goal/details`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getGoalsAll = (
-
- options?: SecondParameter<typeof customInstance<GoalDtoModel[]>>,) => {
-      return customInstance<GoalDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/goals/all`, method: 'GET'
-    },
-      options);
-    }
-
-const getGoalsItem = (
-    params?: GetGoalsItemParams,
- options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
-      return customInstance<EntityItemResponseModel[]>(
-      {url: `/umbraco/engage/management/api/v1/goals/item`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getGoalsMain = (
-
- options?: SecondParameter<typeof customInstance<GoalDtoModel[]>>,) => {
-      return customInstance<GoalDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/goals/main`, method: 'GET'
-    },
-      options);
-    }
-
-const getGoalsTreeRoot = (
-
- options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
-      return customInstance<EntityItemResponseModel[]>(
-      {url: `/umbraco/engage/management/api/v1/goals/tree/root`, method: 'GET'
-    },
-      options);
-    }
-
-const postHeatmapsEnd = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/heatmaps/end`, method: 'POST'
-    },
-      options);
-    }
-
-const postHeatmapsGenerateScrollHeatmap = (
-    heatmapSettingsRequestModel?: HeatmapSettingsRequestModel,
- options?: SecondParameter<typeof customInstance<HeatmapModel>>,) => {
-      return customInstance<HeatmapModel>(
-      {url: `/umbraco/engage/management/api/v1/heatmaps/generate-scroll-heatmap`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: heatmapSettingsRequestModel
-    },
-      options);
-    }
-
-const postHeatmapsStart = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/heatmaps/start`, method: 'POST'
-    },
-      options);
-    }
-
-const getHeatmapsVariants = (
-    params?: GetHeatmapsVariantsParams,
- options?: SecondParameter<typeof customInstance<HeatmapPageVariantModel[]>>,) => {
-      return customInstance<HeatmapPageVariantModel[]>(
-      {url: `/umbraco/engage/management/api/v1/heatmaps/variants`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getMainSwitch = (
-
- options?: SecondParameter<typeof customInstance<MainSwitchStatusResponseModel>>,) => {
-      return customInstance<MainSwitchStatusResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/main-switch`, method: 'GET'
-    },
-      options);
-    }
-
-const postMainSwitchTurnOff = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/main-switch/turn-off`, method: 'POST'
-    },
-      options);
-    }
-
-const postMainSwitchTurnOn = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/main-switch/turn-on`, method: 'POST'
-    },
-      options);
-    }
-
 const getPackage = (
 
  options?: SecondParameter<typeof customInstance<PackageStatusResultModel>>,) => {
@@ -3955,112 +3509,328 @@ const getPackage = (
       options);
     }
 
-const postUmbracoEngagePagedataCollect = (
-    params?: PostUmbracoEngagePagedataCollectParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/pagedata/collect`, method: 'POST',
+const getTrafficFilter = (
+    params?: GetTrafficFilterParams,
+ options?: SecondParameter<typeof customInstance<TrafficFilterModel>>,) => {
+      return customInstance<TrafficFilterModel>(
+      {url: `/umbraco/engage/management/api/v1/traffic-filter`, method: 'GET',
         params
     },
       options);
     }
 
-const postUmbracoEngagePagedataCollectEvent = (
-    clientSideEventModel?: ClientSideEventModel,
+const deleteTrafficFilter = (
+    params?: DeleteTrafficFilterParams,
  options?: SecondParameter<typeof customInstance<void>>,) => {
       return customInstance<void>(
-      {url: `/umbraco/engage/pagedata/collect-event`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: clientSideEventModel
-    },
-      options);
-    }
-
-const getUmbracoEngagePagedataPing = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/pagedata/ping`, method: 'GET'
-    },
-      options);
-    }
-
-const postUmbracoEngagePagedataPing = (
-
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/pagedata/ping`, method: 'POST'
-    },
-      options);
-    }
-
-const deletePersona = (
-    params?: DeletePersonaParams,
- options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
-      return customInstance<ValidationResultsModel>(
-      {url: `/umbraco/engage/management/api/v1/persona`, method: 'DELETE',
+      {url: `/umbraco/engage/management/api/v1/traffic-filter`, method: 'DELETE',
         params
     },
       options);
     }
 
-const postPersona = (
-    personasDtoModel?: PersonasDtoModel,
- options?: SecondParameter<typeof customInstance<SavePersonaResponseModel>>,) => {
-      return customInstance<SavePersonaResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/persona`, method: 'POST',
+const postTrafficFilter = (
+    trafficFilterModel: TrafficFilterModel,
+ options?: SecondParameter<typeof customInstance<string>>,) => {
+      return customInstance<string>(
+      {url: `/umbraco/engage/management/api/v1/traffic-filter`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: personasDtoModel
+      data: trafficFilterModel
     },
       options);
     }
 
-const getPersonaAll = (
+const getTrafficFilterEmpty = (
 
- options?: SecondParameter<typeof customInstance<PersonasDtoModel[]>>,) => {
-      return customInstance<PersonasDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/persona/all`, method: 'GET'
+ options?: SecondParameter<typeof customInstance<TrafficFilterModel>>,) => {
+      return customInstance<TrafficFilterModel>(
+      {url: `/umbraco/engage/management/api/v1/traffic-filter/empty`, method: 'GET'
     },
       options);
     }
 
-const getPersonaDetails = (
-    params?: GetPersonaDetailsParams,
- options?: SecondParameter<typeof customInstance<PersonasDtoModel>>,) => {
-      return customInstance<PersonasDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/persona/details`, method: 'GET',
+const getTrafficFilterAll = (
+
+ options?: SecondParameter<typeof customInstance<TrafficFilterModel[]>>,) => {
+      return customInstance<TrafficFilterModel[]>(
+      {url: `/umbraco/engage/management/api/v1/traffic-filter/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getSuspiciousActivityOverview = (
+    params?: GetSuspiciousActivityOverviewParams,
+ options?: SecondParameter<typeof customInstance<SuspiciousActivityResponseModel>>,) => {
+      return customInstance<SuspiciousActivityResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/suspicious-activity/overview`, method: 'GET',
         params
     },
       options);
     }
 
-const getPersonaEmpty = (
-
- options?: SecondParameter<typeof customInstance<PersonasDtoModel>>,) => {
-      return customInstance<PersonasDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/persona/empty`, method: 'GET'
+const putSuspiciousActivityVisitorsByVisitorIdVisitorType = (
+    visitorId: number,
+    setVisitorTypeRequestModel: SetVisitorTypeRequestModel,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/suspicious-activity/visitors/${visitorId}/visitor-type`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: setVisitorTypeRequestModel
     },
       options);
     }
 
-const postPersonaLock = (
-    modifyExplicitScoreRequestModel?: ModifyExplicitScoreRequestModel,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/persona/lock`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: modifyExplicitScoreRequestModel
+const getStatistics = (
+
+ options?: SecondParameter<typeof customInstance<UmsStatisticsModel>>,) => {
+      return customInstance<UmsStatisticsModel>(
+      {url: `/umbraco/engage/management/api/v1/statistics`, method: 'GET'
     },
       options);
     }
 
-const postPersonaUnlock = (
-    modifyExplicitScoreRequestModel?: ModifyExplicitScoreRequestModel,
+const getStartPageSetupStatus = (
+
+ options?: SecondParameter<typeof customInstance<SetupStatusModel>>,) => {
+      return customInstance<SetupStatusModel>(
+      {url: `/umbraco/engage/management/api/v1/start-page/setup-status`, method: 'GET'
+    },
+      options);
+    }
+
+const deleteSegments = (
+    params?: DeleteSegmentsParams,
  options?: SecondParameter<typeof customInstance<void>>,) => {
       return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/persona/unlock`, method: 'POST',
+      {url: `/umbraco/engage/management/api/v1/segments`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getSegments = (
+    params?: GetSegmentsParams,
+ options?: SecondParameter<typeof customInstance<SegmentDtoModel>>,) => {
+      return customInstance<SegmentDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/segments`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postSegments = (
+    segmentDtoModel: SegmentDtoModel,
+ options?: SecondParameter<typeof customInstance<SegmentDtoModel>>,) => {
+      return customInstance<SegmentDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/segments`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: modifyExplicitScoreRequestModel
+      data: segmentDtoModel
+    },
+      options);
+    }
+
+const getSegmentsAll = (
+    params?: GetSegmentsAllParams,
+ options?: SecondParameter<typeof customInstance<SegmentDtoModel[]>>,) => {
+      return customInstance<SegmentDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/segments/all`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getSegmentsEditableSegments = (
+    params?: GetSegmentsEditableSegmentsParams,
+ options?: SecondParameter<typeof customInstance<EngageSegmentModel[]>>,) => {
+      return customInstance<EngageSegmentModel[]>(
+      {url: `/umbraco/engage/management/api/v1/segments/editable-segments`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getSegmentsLocationsData = (
+
+ options?: SecondParameter<typeof customInstance<LocationRuleResponseModel>>,) => {
+      return customInstance<LocationRuleResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/segments/locations/data`, method: 'GET'
+    },
+      options);
+    }
+
+const getSegmentsPreviewableSegments = (
+    params?: GetSegmentsPreviewableSegmentsParams,
+ options?: SecondParameter<typeof customInstance<EngageSegmentModel[]>>,) => {
+      return customInstance<EngageSegmentModel[]>(
+      {url: `/umbraco/engage/management/api/v1/segments/previewable-segments`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postSegmentsUpdatePriority = (
+    segmentPriorityUpdateModel: SegmentPriorityUpdateModel[],
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/segments/update-priority`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: segmentPriorityUpdateModel
+    },
+      options);
+    }
+
+const getSegmentsTreeRoot = (
+
+ options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
+      return customInstance<EntityItemResponseModel[]>(
+      {url: `/umbraco/engage/management/api/v1/segments/tree/root`, method: 'GET'
+    },
+      options);
+    }
+
+const getSegmentsItem = (
+    params?: GetSegmentsItemParams,
+ options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
+      return customInstance<EntityItemResponseModel[]>(
+      {url: `/umbraco/engage/management/api/v1/segments/item`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getSearchTerms = (
+    params?: GetSearchTermsParams,
+ options?: SecondParameter<typeof customInstance<SearchTermByVisitorDtoModel[]>>,) => {
+      return customInstance<SearchTermByVisitorDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/search-terms`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getReportingGenerationStatus = (
+
+ options?: SecondParameter<typeof customInstance<ReportingStatusModel>>,) => {
+      return customInstance<ReportingStatusModel>(
+      {url: `/umbraco/engage/management/api/v1/reporting/generation/status`, method: 'GET'
+    },
+      options);
+    }
+
+const getReportingGoalPersonalizationPerformanceBySegmentId = (
+    segmentId: number,
+ options?: SecondParameter<typeof customInstance<GoalPersonalizationPerformanceDtoModel[]>>,) => {
+      return customInstance<GoalPersonalizationPerformanceDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/reporting/goal/personalization/performance/${segmentId}`, method: 'GET'
+    },
+      options);
+    }
+
+const getReportingSegmentSessionsPersonalizationBySegmentId = (
+    segmentId: number,
+ options?: SecondParameter<typeof customInstance<SegmentSessionsNeededDtoModel>>,) => {
+      return customInstance<SegmentSessionsNeededDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/reporting/segment/sessions/personalization/${segmentId}`, method: 'GET'
+    },
+      options);
+    }
+
+const getReportingSegmentSessionsPotentialBySegmentId = (
+    segmentId: number,
+ options?: SecondParameter<typeof customInstance<SegmentSessionsNeededDtoModel>>,) => {
+      return customInstance<SegmentSessionsNeededDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/reporting/segment/sessions/potential/${segmentId}`, method: 'GET'
+    },
+      options);
+    }
+
+const getReporting = (
+    params?: GetReportingParams,
+ options?: SecondParameter<typeof customInstance<GoalPersonalizationPerformanceDtoModel[]>>,) => {
+      return customInstance<GoalPersonalizationPerformanceDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/reporting`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postReportingGenerationStart = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/reporting/generation/start`, method: 'POST'
+    },
+      options);
+    }
+
+const postReferralScoringScored = (
+    referralPageFiltersModel: ReferralPageFiltersModel,
+ options?: SecondParameter<typeof customInstance<PageReferralPageDtoModel>>,) => {
+      return customInstance<PageReferralPageDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/referral-scoring/scored`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: referralPageFiltersModel
+    },
+      options);
+    }
+
+const postReferralScoringUnscored = (
+    referralPageFiltersModel: ReferralPageFiltersModel,
+ options?: SecondParameter<typeof customInstance<PageReferralPageDtoModel>>,) => {
+      return customInstance<PageReferralPageDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/referral-scoring/unscored`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: referralPageFiltersModel
+    },
+      options);
+    }
+
+const deleteReferralGroup = (
+    params?: DeleteReferralGroupParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/referral-group`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getReferralGroup = (
+    params?: GetReferralGroupParams,
+ options?: SecondParameter<typeof customInstance<ReferralGroupDtoModel>>,) => {
+      return customInstance<ReferralGroupDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/referral-group`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postReferralGroup = (
+    referralGroupDtoModel: ReferralGroupDtoModel,
+ options?: SecondParameter<typeof customInstance<ReferralGroupDtoModel>>,) => {
+      return customInstance<ReferralGroupDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/referral-group`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: referralGroupDtoModel
+    },
+      options);
+    }
+
+const getReferralGroupAll = (
+
+ options?: SecondParameter<typeof customInstance<ReferralGroupDtoModel[]>>,) => {
+      return customInstance<ReferralGroupDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/referral-group/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getReferralGroupVisitors = (
+    params?: GetReferralGroupVisitorsParams,
+ options?: SecondParameter<typeof customInstance<GetReferralGroupVisitors200One | GetReferralGroupVisitors200Two | GetReferralGroupVisitors200Three>>,) => {
+      return customInstance<GetReferralGroupVisitors200One | GetReferralGroupVisitors200Two | GetReferralGroupVisitors200Three>(
+      {url: `/umbraco/engage/management/api/v1/referral-group/visitors`, method: 'GET',
+        params
     },
       options);
     }
@@ -4072,6 +3842,18 @@ const getProfileBotVisitors = (
       {url: `/umbraco/engage/management/api/v1/profile/bot-visitors`, method: 'GET'
     },
       options);
+    }
+
+const postProfileExportCsv = (
+    nullGetProfileOverviewRequestModel?: null | GetProfileOverviewRequestModel,
+ options?: SecondParameter<typeof customInstance<FileStreamResult>>,) => {
+      return customInstance<FileStreamResult>(
+      {url: `/umbraco/engage/management/api/v1/profile/export/csv`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: nullGetProfileOverviewRequestModel,
+        responseType: 'blob'
+    },
+      { responseType: 'blob',  ...options});
     }
 
 const getProfileCustomerJourneyStepScores = (
@@ -4094,6 +3876,16 @@ const getProfileDetails = (
       options);
     }
 
+const getProfilePageEvents = (
+    params?: GetProfilePageEventsParams,
+ options?: SecondParameter<typeof customInstance<ProfilePageviewEventDtoModel[]>>,) => {
+      return customInstance<ProfilePageviewEventDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/profile/page-events`, method: 'GET',
+        params
+    },
+      options);
+    }
+
 const getProfileExport = (
     params?: GetProfileExportParams,
  options?: SecondParameter<typeof customInstance<ExportProfileDtoModel[]>>,) => {
@@ -4104,22 +3896,31 @@ const getProfileExport = (
       options);
     }
 
-const postProfileExportCsv = (
-    getProfileOverviewRequestModel?: GetProfileOverviewRequestModel,
- options?: SecondParameter<typeof customInstance<Blob>>,) => {
-      return customInstance<Blob>(
-      {url: `/umbraco/engage/management/api/v1/profile/export/csv`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: getProfileOverviewRequestModel
-    },
-      { responseType: 'blob',  ...options});
-    }
-
 const getProfileGoalCompletions = (
     params?: GetProfileGoalCompletionsParams,
  options?: SecondParameter<typeof customInstance<ProfileGoalCompletionsDtoModel[]>>,) => {
       return customInstance<ProfileGoalCompletionsDtoModel[]>(
       {url: `/umbraco/engage/management/api/v1/profile/goal-completions`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getProfileStatisticsGrowth = (
+    params?: GetProfileStatisticsGrowthParams,
+ options?: SecondParameter<typeof customInstance<ProfileGrowthSeriesDtoModel>>,) => {
+      return customInstance<ProfileGrowthSeriesDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/profile/statistics/growth`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getProfileStatisticsIdentification = (
+    params?: GetProfileStatisticsIdentificationParams,
+ options?: SecondParameter<typeof customInstance<NewProfileSummaryDtoModel>>,) => {
+      return customInstance<NewProfileSummaryDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/profile/statistics/identification`, method: 'GET',
         params
     },
       options);
@@ -4136,22 +3937,12 @@ const getProfileLastActiveSegment = (
     }
 
 const postProfileOverview = (
-    getProfileOverviewRequestModel?: GetProfileOverviewRequestModel,
+    nullGetProfileOverviewRequestModel?: null | GetProfileOverviewRequestModel,
  options?: SecondParameter<typeof customInstance<FindProfileResponseModel>>,) => {
       return customInstance<FindProfileResponseModel>(
       {url: `/umbraco/engage/management/api/v1/profile/overview`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: getProfileOverviewRequestModel
-    },
-      options);
-    }
-
-const getProfilePageEvents = (
-    params?: GetProfilePageEventsParams,
- options?: SecondParameter<typeof customInstance<ProfilePageviewEventDtoModel[]>>,) => {
-      return customInstance<ProfilePageviewEventDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/profile/page-events`, method: 'GET',
-        params
+      data: nullGetProfileOverviewRequestModel
     },
       options);
     }
@@ -4206,26 +3997,6 @@ const getProfileSessions = (
       options);
     }
 
-const getProfileStatisticsGrowth = (
-    params?: GetProfileStatisticsGrowthParams,
- options?: SecondParameter<typeof customInstance<ProfileGrowthSeriesDtoModel>>,) => {
-      return customInstance<ProfileGrowthSeriesDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/profile/statistics/growth`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const getProfileStatisticsIdentification = (
-    params?: GetProfileStatisticsIdentificationParams,
- options?: SecondParameter<typeof customInstance<NewProfileSummaryDtoModel>>,) => {
-      return customInstance<NewProfileSummaryDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/profile/statistics/identification`, method: 'GET',
-        params
-    },
-      options);
-    }
-
 const getProfileStatisticsTotal = (
 
  options?: SecondParameter<typeof customInstance<ProfileTotalSummaryDtoModel>>,) => {
@@ -4235,505 +4006,1259 @@ const getProfileStatisticsTotal = (
       options);
     }
 
-const deleteReferralGroup = (
-    params?: DeleteReferralGroupParams,
+const postPersonaLock = (
+    modifyExplicitScoreRequestModel: ModifyExplicitScoreRequestModel,
  options?: SecondParameter<typeof customInstance<void>>,) => {
       return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/referral-group`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const getReferralGroup = (
-    params?: GetReferralGroupParams,
- options?: SecondParameter<typeof customInstance<ReferralGroupDtoModel>>,) => {
-      return customInstance<ReferralGroupDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/referral-group`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postReferralGroup = (
-    referralGroupDtoModel?: ReferralGroupDtoModel,
- options?: SecondParameter<typeof customInstance<ReferralGroupDtoModel>>,) => {
-      return customInstance<ReferralGroupDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/referral-group`, method: 'POST',
+      {url: `/umbraco/engage/management/api/v1/persona/lock`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: referralGroupDtoModel
+      data: modifyExplicitScoreRequestModel
     },
       options);
     }
 
-const getReferralGroupAll = (
+const getPersonaEmpty = (
 
- options?: SecondParameter<typeof customInstance<ReferralGroupDtoModel[]>>,) => {
-      return customInstance<ReferralGroupDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/referral-group/all`, method: 'GET'
+ options?: SecondParameter<typeof customInstance<PersonasDtoModel>>,) => {
+      return customInstance<PersonasDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/persona/empty`, method: 'GET'
     },
       options);
     }
 
-const getReferralGroupVisitors = (
-    params?: GetReferralGroupVisitorsParams,
- options?: SecondParameter<typeof customInstance<GetReferralGroupVisitors200One | GetReferralGroupVisitors200Two | GetReferralGroupVisitors200Three>>,) => {
-      return customInstance<GetReferralGroupVisitors200One | GetReferralGroupVisitors200Two | GetReferralGroupVisitors200Three>(
-      {url: `/umbraco/engage/management/api/v1/referral-group/visitors`, method: 'GET',
+const deletePersona = (
+    params?: DeletePersonaParams,
+ options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
+      return customInstance<ValidationResultsModel>(
+      {url: `/umbraco/engage/management/api/v1/persona`, method: 'DELETE',
         params
     },
       options);
     }
 
-const postReferralScoringScored = (
-    referralPageFiltersModel?: ReferralPageFiltersModel,
- options?: SecondParameter<typeof customInstance<IPageReferralPageDtoModel>>,) => {
-      return customInstance<IPageReferralPageDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/referral-scoring/scored`, method: 'POST',
+const postPersona = (
+    personasDtoModel: PersonasDtoModel,
+ options?: SecondParameter<typeof customInstance<SavePersonaResponseModel>>,) => {
+      return customInstance<SavePersonaResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/persona`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: referralPageFiltersModel
+      data: personasDtoModel
     },
       options);
     }
 
-const postReferralScoringUnscored = (
-    referralPageFiltersModel?: ReferralPageFiltersModel,
- options?: SecondParameter<typeof customInstance<IPageReferralPageDtoModel>>,) => {
-      return customInstance<IPageReferralPageDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/referral-scoring/unscored`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: referralPageFiltersModel
+const getPersonaAll = (
+
+ options?: SecondParameter<typeof customInstance<PersonasDtoModel[]>>,) => {
+      return customInstance<PersonasDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/persona/all`, method: 'GET'
     },
       options);
     }
 
-const getReporting = (
-    params?: GetReportingParams,
- options?: SecondParameter<typeof customInstance<GoalPersonalizationPerformanceDtoModel[]>>,) => {
-      return customInstance<GoalPersonalizationPerformanceDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/reporting`, method: 'GET',
+const getPersonaDetails = (
+    params?: GetPersonaDetailsParams,
+ options?: SecondParameter<typeof customInstance<PersonasDtoModel>>,) => {
+      return customInstance<PersonasDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/persona/details`, method: 'GET',
         params
     },
       options);
     }
 
-const postReportingGenerationStart = (
+const postPersonaUnlock = (
+    modifyExplicitScoreRequestModel: ModifyExplicitScoreRequestModel,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/persona/unlock`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: modifyExplicitScoreRequestModel
+    },
+      options);
+    }
+
+const postUmbracoEngagePagedataCollectEvent = (
+    clientSideEventModel: ClientSideEventModel,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/pagedata/collect-event`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: clientSideEventModel
+    },
+      options);
+    }
+
+const postUmbracoEngagePagedataCollect = (
+    params?: PostUmbracoEngagePagedataCollectParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/pagedata/collect`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const getUmbracoEngagePagedataPing = (
 
  options?: SecondParameter<typeof customInstance<void>>,) => {
       return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/reporting/generation/start`, method: 'POST'
+      {url: `/umbraco/engage/pagedata/ping`, method: 'GET'
     },
       options);
     }
 
-const getReportingGenerationStatus = (
+const postUmbracoEngagePagedataPing = (
 
- options?: SecondParameter<typeof customInstance<ReportingStatusModel>>,) => {
-      return customInstance<ReportingStatusModel>(
-      {url: `/umbraco/engage/management/api/v1/reporting/generation/status`, method: 'GET'
-    },
-      options);
-    }
-
-const getReportingGoalPersonalizationPerformanceBySegmentId = (
-    segmentId: number,
- options?: SecondParameter<typeof customInstance<GoalPersonalizationPerformanceDtoModel[]>>,) => {
-      return customInstance<GoalPersonalizationPerformanceDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/reporting/goal/personalization/performance/${segmentId}`, method: 'GET'
-    },
-      options);
-    }
-
-const getReportingSegmentSessionsPersonalizationBySegmentId = (
-    segmentId: number,
- options?: SecondParameter<typeof customInstance<SegmentSessionsNeededDtoModel>>,) => {
-      return customInstance<SegmentSessionsNeededDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/reporting/segment/sessions/personalization/${segmentId}`, method: 'GET'
-    },
-      options);
-    }
-
-const getReportingSegmentSessionsPotentialBySegmentId = (
-    segmentId: number,
- options?: SecondParameter<typeof customInstance<SegmentSessionsNeededDtoModel>>,) => {
-      return customInstance<SegmentSessionsNeededDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/reporting/segment/sessions/potential/${segmentId}`, method: 'GET'
-    },
-      options);
-    }
-
-const getSearchTerms = (
-    params?: GetSearchTermsParams,
- options?: SecondParameter<typeof customInstance<SearchTermByVisitorDtoModel[]>>,) => {
-      return customInstance<SearchTermByVisitorDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/search-terms`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const deleteSegments = (
-    params?: DeleteSegmentsParams,
  options?: SecondParameter<typeof customInstance<void>>,) => {
       return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/segments`, method: 'DELETE',
-        params
+      {url: `/umbraco/engage/pagedata/ping`, method: 'POST'
     },
       options);
     }
 
-const getSegments = (
-    params?: GetSegmentsParams,
- options?: SecondParameter<typeof customInstance<SegmentDtoModel>>,) => {
-      return customInstance<SegmentDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/segments`, method: 'GET',
-        params
+const getMainSwitch = (
+
+ options?: SecondParameter<typeof customInstance<MainSwitchStatusResponseModel>>,) => {
+      return customInstance<MainSwitchStatusResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/main-switch`, method: 'GET'
     },
       options);
     }
 
-const postSegments = (
-    segmentDtoModel?: SegmentDtoModel,
- options?: SecondParameter<typeof customInstance<SegmentDtoModel>>,) => {
-      return customInstance<SegmentDtoModel>(
-      {url: `/umbraco/engage/management/api/v1/segments`, method: 'POST',
+const postMainSwitchTurnOff = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/main-switch/turn-off`, method: 'POST'
+    },
+      options);
+    }
+
+const postMainSwitchTurnOn = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/main-switch/turn-on`, method: 'POST'
+    },
+      options);
+    }
+
+const postHeatmapsEnd = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/heatmaps/end`, method: 'POST'
+    },
+      options);
+    }
+
+const postHeatmapsGenerateScrollHeatmap = (
+    heatmapSettingsRequestModel: HeatmapSettingsRequestModel,
+ options?: SecondParameter<typeof customInstance<HeatmapModel>>,) => {
+      return customInstance<HeatmapModel>(
+      {url: `/umbraco/engage/management/api/v1/heatmaps/generate-scroll-heatmap`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: segmentDtoModel
+      data: heatmapSettingsRequestModel
     },
       options);
     }
 
-const getSegmentsAll = (
-    params?: GetSegmentsAllParams,
- options?: SecondParameter<typeof customInstance<SegmentDtoModel[]>>,) => {
-      return customInstance<SegmentDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/segments/all`, method: 'GET',
+const getHeatmapsVariants = (
+    params?: GetHeatmapsVariantsParams,
+ options?: SecondParameter<typeof customInstance<HeatmapPageVariantModel[]>>,) => {
+      return customInstance<HeatmapPageVariantModel[]>(
+      {url: `/umbraco/engage/management/api/v1/heatmaps/variants`, method: 'GET',
         params
     },
       options);
     }
 
-const getSegmentsItem = (
-    params?: GetSegmentsItemParams,
- options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
-      return customInstance<EntityItemResponseModel[]>(
-      {url: `/umbraco/engage/management/api/v1/segments/item`, method: 'GET',
-        params
+const postHeatmapsStart = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/heatmaps/start`, method: 'POST'
     },
       options);
     }
 
-const getSegmentsLocationsData = (
+const getGoalsAll = (
 
- options?: SecondParameter<typeof customInstance<LocationRuleResponseModel>>,) => {
-      return customInstance<LocationRuleResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/segments/locations/data`, method: 'GET'
+ options?: SecondParameter<typeof customInstance<GoalDtoModel[]>>,) => {
+      return customInstance<GoalDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/goals/all`, method: 'GET'
     },
       options);
     }
 
-const getSegmentsPreviewableSegments = (
-    params?: GetSegmentsPreviewableSegmentsParams,
- options?: SecondParameter<typeof customInstance<PreviewableSegmentDtoModel[]>>,) => {
-      return customInstance<PreviewableSegmentDtoModel[]>(
-      {url: `/umbraco/engage/management/api/v1/segments/previewable-segments`, method: 'GET',
-        params
+const getGoalsMain = (
+
+ options?: SecondParameter<typeof customInstance<GoalDtoModel[]>>,) => {
+      return customInstance<GoalDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/goals/main`, method: 'GET'
     },
       options);
     }
 
-const getSegmentsTreeRoot = (
+const getGoalsTreeRoot = (
 
  options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
       return customInstance<EntityItemResponseModel[]>(
-      {url: `/umbraco/engage/management/api/v1/segments/tree/root`, method: 'GET'
+      {url: `/umbraco/engage/management/api/v1/goals/tree/root`, method: 'GET'
     },
       options);
     }
 
-const postSegmentsUpdatePriority = (
-    segmentPriorityUpdateModel?: SegmentPriorityUpdateModel[],
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/segments/update-priority`, method: 'POST',
+const getGoalsItem = (
+    params?: GetGoalsItemParams,
+ options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
+      return customInstance<EntityItemResponseModel[]>(
+      {url: `/umbraco/engage/management/api/v1/goals/item`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postGoalAll = (
+    tableFilterModel: TableFilterModel,
+ options?: SecondParameter<typeof customInstance<PageGoalSummaryModel>>,) => {
+      return customInstance<PageGoalSummaryModel>(
+      {url: `/umbraco/engage/management/api/v1/goal/all`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: segmentPriorityUpdateModel
+      data: tableFilterModel
     },
       options);
     }
 
-const getStatistics = (
+const getGoalAllTypes = (
 
- options?: SecondParameter<typeof customInstance<UmsStatisticsModel>>,) => {
-      return customInstance<UmsStatisticsModel>(
-      {url: `/umbraco/engage/management/api/v1/statistics`, method: 'GET'
+ options?: SecondParameter<typeof customInstance<GoalTypeModel[]>>,) => {
+      return customInstance<GoalTypeModel[]>(
+      {url: `/umbraco/engage/management/api/v1/goal/all/types`, method: 'GET'
     },
       options);
     }
 
-const getSuspiciousActivityOverview = (
-    params?: GetSuspiciousActivityOverviewParams,
- options?: SecondParameter<typeof customInstance<SuspiciousActivityResponseModel>>,) => {
-      return customInstance<SuspiciousActivityResponseModel>(
-      {url: `/umbraco/engage/management/api/v1/suspicious-activity/overview`, method: 'GET',
+const getGoalDetails = (
+    params?: GetGoalDetailsParams,
+ options?: SecondParameter<typeof customInstance<GoalModel>>,) => {
+      return customInstance<GoalModel>(
+      {url: `/umbraco/engage/management/api/v1/goal/details`, method: 'GET',
         params
     },
       options);
     }
 
-const putSuspiciousActivityVisitorsByVisitorIdVisitorType = (
-    visitorId: number,
-    setVisitorTypeRequestModel?: SetVisitorTypeRequestModel,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/suspicious-activity/visitors/${visitorId}/visitor-type`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: setVisitorTypeRequestModel
-    },
-      options);
-    }
-
-const deleteTrafficFilter = (
-    params?: DeleteTrafficFilterParams,
- options?: SecondParameter<typeof customInstance<void>>,) => {
-      return customInstance<void>(
-      {url: `/umbraco/engage/management/api/v1/traffic-filter`, method: 'DELETE',
-        params
-    },
-      options);
-    }
-
-const getTrafficFilter = (
-    params?: GetTrafficFilterParams,
- options?: SecondParameter<typeof customInstance<TrafficFilterModel>>,) => {
-      return customInstance<TrafficFilterModel>(
-      {url: `/umbraco/engage/management/api/v1/traffic-filter`, method: 'GET',
-        params
-    },
-      options);
-    }
-
-const postTrafficFilter = (
-    trafficFilterModel?: TrafficFilterModel,
+const postGoal = (
+    saveGoalRequestModel: SaveGoalRequestModel,
  options?: SecondParameter<typeof customInstance<string>>,) => {
       return customInstance<string>(
-      {url: `/umbraco/engage/management/api/v1/traffic-filter`, method: 'POST',
+      {url: `/umbraco/engage/management/api/v1/goal`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: trafficFilterModel
+      data: saveGoalRequestModel
     },
       options);
     }
 
-const getTrafficFilterAll = (
+const getPermissionsDocumentTypeAll = (
 
- options?: SecondParameter<typeof customInstance<TrafficFilterModel[]>>,) => {
-      return customInstance<TrafficFilterModel[]>(
-      {url: `/umbraco/engage/management/api/v1/traffic-filter/all`, method: 'GET'
+ options?: SecondParameter<typeof customInstance<DocumentTypePermissionDtoModel[]>>,) => {
+      return customInstance<DocumentTypePermissionDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/permissions/document-type/all`, method: 'GET'
     },
       options);
     }
 
-const getTrafficFilterEmpty = (
-
- options?: SecondParameter<typeof customInstance<TrafficFilterModel>>,) => {
-      return customInstance<TrafficFilterModel>(
-      {url: `/umbraco/engage/management/api/v1/traffic-filter/empty`, method: 'GET'
-    },
-      options);
-    }
-
-/**
- * @deprecated
- */
-const getPermissionsUserGroup = (
-    params?: GetPermissionsUserGroupParams,
- options?: SecondParameter<typeof customInstance<unknown>>,) => {
-      return customInstance<unknown>(
-      {url: `/umbraco/engage/management/api/v1/permissions/user-group`, method: 'GET',
+const getPermissionsDocumentType = (
+    params?: GetPermissionsDocumentTypeParams,
+ options?: SecondParameter<typeof customInstance<DocumentTypePermissionDtoModel>>,) => {
+      return customInstance<DocumentTypePermissionDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/permissions/document-type`, method: 'GET',
         params
     },
       options);
     }
 
-/**
- * @deprecated
- */
-const postPermissionsUserGroup = (
-    userGroupPermissionDtoModel?: UserGroupPermissionDtoModel,
- options?: SecondParameter<typeof customInstance<unknown>>,) => {
-      return customInstance<unknown>(
-      {url: `/umbraco/engage/management/api/v1/permissions/user-group`, method: 'POST',
+const postPermissionsDocumentType = (
+    documentTypePermissionDtoModel: DocumentTypePermissionDtoModel[],
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/permissions/document-type`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: userGroupPermissionDtoModel
+      data: documentTypePermissionDtoModel
     },
       options);
     }
 
-/**
- * @deprecated
- */
-const getPermissionsUserGroupAll = (
-
- options?: SecondParameter<typeof customInstance<unknown>>,) => {
-      return customInstance<unknown>(
-      {url: `/umbraco/engage/management/api/v1/permissions/user-group/all`, method: 'GET'
+const getDataGenerationLogs = (
+    params?: GetDataGenerationLogsParams,
+ options?: SecondParameter<typeof customInstance<PagedModelOfDataGenerationLogDto>>,) => {
+      return customInstance<PagedModelOfDataGenerationLogDto>(
+      {url: `/umbraco/engage/management/api/v1/data-generation/logs`, method: 'GET',
+        params
     },
       options);
     }
 
-return {postAbTestProject,deleteAbTestProject,getAbTestProject,putAbTestProject,getAbTestProjectAll,getAbTestProjectDetails,getAbTestProjectItem,getAbTestProjectTreeRoot,deleteAbTestVariant,getAbTestVariant,postAbTestVariant,getAbTestVariantAll,postAbTestVariantCreate,postAbTestVariantDisable,getAbTestVariantSegment,deleteAbTest,getAbTest,postAbTest,getAbTestAll,postAbTestArchive,getAbTestEmpty,postAbTestEnd,getAbTestPage,postAbTestRuntimeIndication,postAbTestSegment,postAbTestUnschedule,postAbTestVariantDetails,getAbTestViewModel,getAnalyticsDistinct,postAnalyticsQuery,deleteAnnotations,postAnnotations,getAnnotationsAll,getAnnotationsEmpty,getAnnotationsGlobal,getAnnotationsPage,deleteAppliedPersonalization,postAppliedPersonalization,getAppliedPersonalizationAll,getAppliedPersonalizationId,postAppliedPersonalizationSegment,getAppliedPersonalizationSegment,deleteCampaignGroup,getCampaignGroup,postCampaignGroup,getCampaignGroupAll,getCampaignGroupUnscored,getCampaignGroupVisitors,getCampaigns,postCockpitDeleteCookie,getCockpitGetUmbracoPageInfo,getCockpitAuthDomains,postCockpitAuthGenerateToken,getConfiguration,getContentScoringAll,getContentScoringExportCustomerJourney,getContentScoringExportPersona,deleteContentScoringJourney,deleteContentScoringPersona,postContentScoringSave,getContentTypesAll,getContentTypesSegmentedProperty,getCultures,deleteCustomerJourney,postCustomerJourney,getCustomerJourneyAll,getCustomerJourneyDetails,getCustomerJourneyEmpty,postCustomerJourneyLock,postCustomerJourneyUnlock,getDataCleanupLastRun,getDataCleanupLogs,getDataCleanupRuns,getDataGenerationLogs,getPermissionsDocumentType,postPermissionsDocumentType,getPermissionsDocumentTypeAll,postGoal,postGoalAll,getGoalAllTypes,getGoalDetails,getGoalsAll,getGoalsItem,getGoalsMain,getGoalsTreeRoot,postHeatmapsEnd,postHeatmapsGenerateScrollHeatmap,postHeatmapsStart,getHeatmapsVariants,getMainSwitch,postMainSwitchTurnOff,postMainSwitchTurnOn,getPackage,postUmbracoEngagePagedataCollect,postUmbracoEngagePagedataCollectEvent,getUmbracoEngagePagedataPing,postUmbracoEngagePagedataPing,deletePersona,postPersona,getPersonaAll,getPersonaDetails,getPersonaEmpty,postPersonaLock,postPersonaUnlock,getProfileBotVisitors,getProfileCustomerJourneyStepScores,getProfileDetails,getProfileExport,postProfileExportCsv,getProfileGoalCompletions,getProfileLastActiveSegment,postProfileOverview,getProfilePageEvents,getProfilePageviews,getProfilePersonaScores,getProfilePotential,getProfileRelated,getProfileSessions,getProfileStatisticsGrowth,getProfileStatisticsIdentification,getProfileStatisticsTotal,deleteReferralGroup,getReferralGroup,postReferralGroup,getReferralGroupAll,getReferralGroupVisitors,postReferralScoringScored,postReferralScoringUnscored,getReporting,postReportingGenerationStart,getReportingGenerationStatus,getReportingGoalPersonalizationPerformanceBySegmentId,getReportingSegmentSessionsPersonalizationBySegmentId,getReportingSegmentSessionsPotentialBySegmentId,getSearchTerms,deleteSegments,getSegments,postSegments,getSegmentsAll,getSegmentsItem,getSegmentsLocationsData,getSegmentsPreviewableSegments,getSegmentsTreeRoot,postSegmentsUpdatePriority,getStatistics,getSuspiciousActivityOverview,putSuspiciousActivityVisitorsByVisitorIdVisitorType,deleteTrafficFilter,getTrafficFilter,postTrafficFilter,getTrafficFilterAll,getTrafficFilterEmpty,getPermissionsUserGroup,postPermissionsUserGroup,getPermissionsUserGroupAll}};
-export type PostAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestProject']>>>
-export type DeleteAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTestProject']>>>
-export type GetAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProject']>>>
-export type PutAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['putAbTestProject']>>>
-export type GetAbTestProjectAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectAll']>>>
-export type GetAbTestProjectDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectDetails']>>>
-export type GetAbTestProjectItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectItem']>>>
-export type GetAbTestProjectTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectTreeRoot']>>>
-export type DeleteAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTestVariant']>>>
-export type GetAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariant']>>>
-export type PostAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariant']>>>
-export type GetAbTestVariantAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariantAll']>>>
-export type PostAbTestVariantCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantCreate']>>>
-export type PostAbTestVariantDisableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantDisable']>>>
-export type GetAbTestVariantSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariantSegment']>>>
-export type DeleteAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTest']>>>
-export type GetAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTest']>>>
-export type PostAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTest']>>>
-export type GetAbTestAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestAll']>>>
-export type PostAbTestArchiveResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestArchive']>>>
-export type GetAbTestEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestEmpty']>>>
-export type PostAbTestEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestEnd']>>>
-export type GetAbTestPageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestPage']>>>
-export type PostAbTestRuntimeIndicationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestRuntimeIndication']>>>
-export type PostAbTestSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestSegment']>>>
-export type PostAbTestUnscheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestUnschedule']>>>
-export type PostAbTestVariantDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantDetails']>>>
-export type GetAbTestViewModelResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestViewModel']>>>
-export type GetAnalyticsDistinctResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnalyticsDistinct']>>>
-export type PostAnalyticsQueryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsQuery']>>>
-export type DeleteAnnotationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAnnotations']>>>
-export type PostAnnotationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnnotations']>>>
-export type GetAnnotationsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsAll']>>>
-export type GetAnnotationsEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsEmpty']>>>
-export type GetAnnotationsGlobalResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsGlobal']>>>
-export type GetAnnotationsPageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsPage']>>>
-export type DeleteAppliedPersonalizationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAppliedPersonalization']>>>
-export type PostAppliedPersonalizationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAppliedPersonalization']>>>
-export type GetAppliedPersonalizationAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAppliedPersonalizationAll']>>>
-export type GetAppliedPersonalizationIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAppliedPersonalizationId']>>>
-export type PostAppliedPersonalizationSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAppliedPersonalizationSegment']>>>
-export type GetAppliedPersonalizationSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAppliedPersonalizationSegment']>>>
+const getDataCleanupLastRun = (
+
+ options?: SecondParameter<typeof customInstance<DataCleanupLastRunDtoModel>>,) => {
+      return customInstance<DataCleanupLastRunDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/data-cleanup/last-run`, method: 'GET'
+    },
+      options);
+    }
+
+const getDataCleanupLogs = (
+    params?: GetDataCleanupLogsParams,
+ options?: SecondParameter<typeof customInstance<PagedModelOfDataCleanupLogDto>>,) => {
+      return customInstance<PagedModelOfDataCleanupLogDto>(
+      {url: `/umbraco/engage/management/api/v1/data-cleanup/logs`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getDataCleanupRuns = (
+    params?: GetDataCleanupRunsParams,
+ options?: SecondParameter<typeof customInstance<PagedModelOfDataCleanupRunDto>>,) => {
+      return customInstance<PagedModelOfDataCleanupRunDto>(
+      {url: `/umbraco/engage/management/api/v1/data-cleanup/runs`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postCustomerJourneyLock = (
+    modifyExplicitScoreRequestModel: ModifyExplicitScoreRequestModel,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey/lock`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: modifyExplicitScoreRequestModel
+    },
+      options);
+    }
+
+const getCustomerJourneyEmpty = (
+
+ options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel>>,) => {
+      return customInstance<CustomerJourneyDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey/empty`, method: 'GET'
+    },
+      options);
+    }
+
+const deleteCustomerJourney = (
+    params?: DeleteCustomerJourneyParams,
+ options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
+      return customInstance<ValidationResultsModel>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const postCustomerJourney = (
+    customerJourneyDtoModel: CustomerJourneyDtoModel,
+ options?: SecondParameter<typeof customInstance<SaveCustomerJourneyResponseModel>>,) => {
+      return customInstance<SaveCustomerJourneyResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: customerJourneyDtoModel
+    },
+      options);
+    }
+
+const getCustomerJourneyAll = (
+
+ options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel[]>>,) => {
+      return customInstance<CustomerJourneyDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getCustomerJourneyDetails = (
+    params?: GetCustomerJourneyDetailsParams,
+ options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel>>,) => {
+      return customInstance<CustomerJourneyDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey/details`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postCustomerJourneyUnlock = (
+    modifyExplicitScoreRequestModel: ModifyExplicitScoreRequestModel,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/customer-journey/unlock`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: modifyExplicitScoreRequestModel
+    },
+      options);
+    }
+
+const getCultures = (
+    params?: GetCulturesParams,
+ options?: SecondParameter<typeof customInstance<string[]>>,) => {
+      return customInstance<string[]>(
+      {url: `/umbraco/engage/management/api/v1/cultures`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getContentTypesAll = (
+
+ options?: SecondParameter<typeof customInstance<UmsContentTypeModel[]>>,) => {
+      return customInstance<UmsContentTypeModel[]>(
+      {url: `/umbraco/engage/management/api/v1/content-types/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getContentTypesSegmentedProperty = (
+    params?: GetContentTypesSegmentedPropertyParams,
+ options?: SecondParameter<typeof customInstance<SegmentedPropertyResponseModel>>,) => {
+      return customInstance<SegmentedPropertyResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/content-types/segmented-property`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const deleteContentScoringJourney = (
+    params?: DeleteContentScoringJourneyParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/content-scoring/journey`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const deleteContentScoringPersona = (
+    params?: DeleteContentScoringPersonaParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/content-scoring/persona`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getContentScoringExportCustomerJourney = (
+
+ options?: SecondParameter<typeof customInstance<FileStreamResult>>,) => {
+      return customInstance<FileStreamResult>(
+      {url: `/umbraco/engage/management/api/v1/content-scoring/export/customer-journey`, method: 'GET',
+        responseType: 'blob'
+    },
+      { responseType: 'blob',  ...options});
+    }
+
+const getContentScoringExportPersona = (
+
+ options?: SecondParameter<typeof customInstance<FileStreamResult>>,) => {
+      return customInstance<FileStreamResult>(
+      {url: `/umbraco/engage/management/api/v1/content-scoring/export/persona`, method: 'GET',
+        responseType: 'blob'
+    },
+      { responseType: 'blob',  ...options});
+    }
+
+const getContentScoringAll = (
+    params?: GetContentScoringAllParams,
+ options?: SecondParameter<typeof customInstance<ContentScoringResultModel>>,) => {
+      return customInstance<ContentScoringResultModel>(
+      {url: `/umbraco/engage/management/api/v1/content-scoring/all`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postContentScoringSave = (
+    contentScoringEntityDtoModel: ContentScoringEntityDtoModel[],
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/content-scoring/save`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: contentScoringEntityDtoModel
+    },
+      options);
+    }
+
+const getConfiguration = (
+
+ options?: SecondParameter<typeof customInstance<ConfigurationDtoModel>>,) => {
+      return customInstance<ConfigurationDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/configuration`, method: 'GET'
+    },
+      options);
+    }
+
+const postCockpitAuthGenerateToken = (
+
+ options?: SecondParameter<typeof customInstance<GenerateTokenResponseModel>>,) => {
+      return customInstance<GenerateTokenResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/cockpit-auth/generate-token`, method: 'POST'
+    },
+      options);
+    }
+
+const getCockpitAuthDomains = (
+
+ options?: SecondParameter<typeof customInstance<DomainsResponseModel>>,) => {
+      return customInstance<DomainsResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/cockpit-auth/domains`, method: 'GET'
+    },
+      options);
+    }
+
+const postCockpitDeleteCookie = (
+
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/delete-cookie`, method: 'POST'
+    },
+      options);
+    }
+
+const getCockpitGetAbTests = (
+    params?: GetCockpitGetAbTestsParams,
+ options?: SecondParameter<typeof customInstance<CockpitAbTestsDtoModel>>,) => {
+      return customInstance<CockpitAbTestsDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/get-ab-tests`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getCockpitCustomerJourneyAll = (
+
+ options?: SecondParameter<typeof customInstance<CustomerJourneyDtoModel[]>>,) => {
+      return customInstance<CustomerJourneyDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/customer-journey/all`, method: 'GET'
+    },
+      options);
+    }
+
+const postCockpitGoalAll = (
+    tableFilterModel: TableFilterModel,
+ options?: SecondParameter<typeof customInstance<PageGoalSummaryModel>>,) => {
+      return customInstance<PageGoalSummaryModel>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/goal/all`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: tableFilterModel
+    },
+      options);
+    }
+
+const getCockpitGetPageStats = (
+    params?: GetCockpitGetPageStatsParams,
+ options?: SecondParameter<typeof customInstance<CockpitPageStatsDtoModel>>,) => {
+      return customInstance<CockpitPageStatsDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/get-page-stats`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getCockpitPersonaAll = (
+
+ options?: SecondParameter<typeof customInstance<PersonasDtoModel[]>>,) => {
+      return customInstance<PersonasDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/persona/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getCockpitGetUmbracoPageInfo = (
+    params?: GetCockpitGetUmbracoPageInfoParams,
+ options?: SecondParameter<typeof customInstance<UmbracoPageInfoDtoModel>>,) => {
+      return customInstance<UmbracoPageInfoDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/cockpit/get-umbraco-page-info`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getCampaigns = (
+    params?: GetCampaignsParams,
+ options?: SecondParameter<typeof customInstance<CampaignsByVisitorDtoModel[]>>,) => {
+      return customInstance<CampaignsByVisitorDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/campaigns`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const deleteCampaignGroup = (
+    params?: DeleteCampaignGroupParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/campaign-group`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getCampaignGroup = (
+    params?: GetCampaignGroupParams,
+ options?: SecondParameter<typeof customInstance<CampaignGroupDtoModel>>,) => {
+      return customInstance<CampaignGroupDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/campaign-group`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postCampaignGroup = (
+    campaignGroupDtoModel: CampaignGroupDtoModel,
+ options?: SecondParameter<typeof customInstance<CampaignGroupDtoModel>>,) => {
+      return customInstance<CampaignGroupDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/campaign-group`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: campaignGroupDtoModel
+    },
+      options);
+    }
+
+const getCampaignGroupAll = (
+
+ options?: SecondParameter<typeof customInstance<CampaignGroupDtoModel[]>>,) => {
+      return customInstance<CampaignGroupDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/campaign-group/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getCampaignGroupUnscored = (
+
+ options?: SecondParameter<typeof customInstance<UnscoredCampaignDtoModel[]>>,) => {
+      return customInstance<UnscoredCampaignDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/campaign-group/unscored`, method: 'GET'
+    },
+      options);
+    }
+
+const getCampaignGroupVisitors = (
+    params?: GetCampaignGroupVisitorsParams,
+ options?: SecondParameter<typeof customInstance<GetCampaignGroupVisitors200One | GetCampaignGroupVisitors200Two | GetCampaignGroupVisitors200Three>>,) => {
+      return customInstance<GetCampaignGroupVisitors200One | GetCampaignGroupVisitors200Two | GetCampaignGroupVisitors200Three>(
+      {url: `/umbraco/engage/management/api/v1/campaign-group/visitors`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAppliedPersonalizationSegment = (
+    params?: PostAppliedPersonalizationSegmentParams,
+ options?: SecondParameter<typeof customInstance<CreateAppliedPersonalizationSegmentResponseModel>>,) => {
+      return customInstance<CreateAppliedPersonalizationSegmentResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/applied-personalization/segment`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const getAppliedPersonalizationSegment = (
+    params?: GetAppliedPersonalizationSegmentParams,
+ options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel>>,) => {
+      return customInstance<AppliedPersonalizationDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/applied-personalization/segment`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const deleteAppliedPersonalization = (
+    params?: DeleteAppliedPersonalizationParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/applied-personalization`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const postAppliedPersonalization = (
+    appliedPersonalizationDtoModel: AppliedPersonalizationDtoModel,
+ options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel>>,) => {
+      return customInstance<AppliedPersonalizationDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/applied-personalization`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: appliedPersonalizationDtoModel
+    },
+      options);
+    }
+
+const getAppliedPersonalizationAll = (
+
+ options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel[]>>,) => {
+      return customInstance<AppliedPersonalizationDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/applied-personalization/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getAppliedPersonalizationId = (
+    params?: GetAppliedPersonalizationIdParams,
+ options?: SecondParameter<typeof customInstance<AppliedPersonalizationDtoModel>>,) => {
+      return customInstance<AppliedPersonalizationDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/applied-personalization/id`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const deleteAnnotations = (
+    params?: DeleteAnnotationsParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/annotations`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const postAnnotations = (
+    annotationModel: AnnotationModel,
+ options?: SecondParameter<typeof customInstance<AnnotationModel>>,) => {
+      return customInstance<AnnotationModel>(
+      {url: `/umbraco/engage/management/api/v1/annotations`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: annotationModel
+    },
+      options);
+    }
+
+const getAnnotationsAll = (
+    params?: GetAnnotationsAllParams,
+ options?: SecondParameter<typeof customInstance<AnnotationModel[]>>,) => {
+      return customInstance<AnnotationModel[]>(
+      {url: `/umbraco/engage/management/api/v1/annotations/all`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getAnnotationsEmpty = (
+
+ options?: SecondParameter<typeof customInstance<AnnotationModel>>,) => {
+      return customInstance<AnnotationModel>(
+      {url: `/umbraco/engage/management/api/v1/annotations/empty`, method: 'GET'
+    },
+      options);
+    }
+
+const getAnnotationsGlobal = (
+    params?: GetAnnotationsGlobalParams,
+ options?: SecondParameter<typeof customInstance<AnnotationModel[]>>,) => {
+      return customInstance<AnnotationModel[]>(
+      {url: `/umbraco/engage/management/api/v1/annotations/global`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getAnnotationsPage = (
+    params?: GetAnnotationsPageParams,
+ options?: SecondParameter<typeof customInstance<AnnotationModel[]>>,) => {
+      return customInstance<AnnotationModel[]>(
+      {url: `/umbraco/engage/management/api/v1/annotations/page`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getAnalyticsDistinct = (
+    params?: GetAnalyticsDistinctParams,
+ options?: SecondParameter<typeof customInstance<string[]>>,) => {
+      return customInstance<string[]>(
+      {url: `/umbraco/engage/management/api/v1/analytics/distinct`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAnalyticsQuery = (
+    analyticsQueryGetModel: AnalyticsQueryGetModel,
+ options?: SecondParameter<typeof customInstance<AnalyticsQueryResultModel>>,) => {
+      return customInstance<AnalyticsQueryResultModel>(
+      {url: `/umbraco/engage/management/api/v1/analytics/query`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: analyticsQueryGetModel
+    },
+      options);
+    }
+
+const postAnalyticsRenderedSegments = (
+    analyticsQueryGetModel: AnalyticsQueryGetModel,
+ options?: SecondParameter<typeof customInstance<AnalyticsQueryResultModel>>,) => {
+      return customInstance<AnalyticsQueryResultModel>(
+      {url: `/umbraco/engage/management/api/v1/analytics/rendered-segments`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: analyticsQueryGetModel
+    },
+      options);
+    }
+
+const postAnalyticsSegmentInsights = (
+    analyticsQueryGetModel: AnalyticsQueryGetModel,
+ options?: SecondParameter<typeof customInstance<AnalyticsQueryResultModel>>,) => {
+      return customInstance<AnalyticsQueryResultModel>(
+      {url: `/umbraco/engage/management/api/v1/analytics/segment-insights`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: analyticsQueryGetModel
+    },
+      options);
+    }
+
+const postAbTestVariantCreate = (
+    params?: PostAbTestVariantCreateParams,
+ options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
+      return customInstance<AbTestVariantDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant/create`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const deleteAbTestVariant = (
+    params?: DeleteAbTestVariantParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getAbTestVariant = (
+    params?: GetAbTestVariantParams,
+ options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
+      return customInstance<AbTestVariantDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTestVariant = (
+    abTestVariantDtoModel: AbTestVariantDtoModel,
+ options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
+      return customInstance<AbTestVariantDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: abTestVariantDtoModel
+    },
+      options);
+    }
+
+const postAbTestVariantDisable = (
+    params?: PostAbTestVariantDisableParams,
+ options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
+      return customInstance<AbTestVariantDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant/disable`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const getAbTestVariantAll = (
+    params?: GetAbTestVariantAllParams,
+ options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel[]>>,) => {
+      return customInstance<AbTestVariantDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant/all`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getAbTestVariantSegment = (
+    params?: GetAbTestVariantSegmentParams,
+ options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
+      return customInstance<AbTestVariantDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-variant/segment`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTestProject = (
+    abTestProjectDtoModel: AbTestProjectDtoModel,
+ options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel>>,) => {
+      return customInstance<AbTestProjectDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: abTestProjectDtoModel
+    },
+      options);
+    }
+
+const deleteAbTestProject = (
+    params?: DeleteAbTestProjectParams,
+ options?: SecondParameter<typeof customInstance<void>>,) => {
+      return customInstance<void>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getAbTestProject = (
+    params?: GetAbTestProjectParams,
+ options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel>>,) => {
+      return customInstance<AbTestProjectDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const putAbTestProject = (
+    abTestProjectDtoModel: AbTestProjectDtoModel,
+ options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel>>,) => {
+      return customInstance<AbTestProjectDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: abTestProjectDtoModel
+    },
+      options);
+    }
+
+const getAbTestProjectAll = (
+
+ options?: SecondParameter<typeof customInstance<AbTestProjectDtoModel[]>>,) => {
+      return customInstance<AbTestProjectDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getAbTestProjectDetails = (
+    params?: GetAbTestProjectDetailsParams,
+ options?: SecondParameter<typeof customInstance<ProjectModel>>,) => {
+      return customInstance<ProjectModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project/details`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const getAbTestProjectTreeRoot = (
+
+ options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
+      return customInstance<EntityItemResponseModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project/tree/root`, method: 'GET'
+    },
+      options);
+    }
+
+const getAbTestProjectItem = (
+    params?: GetAbTestProjectItemParams,
+ options?: SecondParameter<typeof customInstance<EntityItemResponseModel[]>>,) => {
+      return customInstance<EntityItemResponseModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test-project/item`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTestArchive = (
+    params: PostAbTestArchiveParams,
+ options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
+      return customInstance<ValidationResultsModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/archive`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const getAbTestEmpty = (
+    params?: GetAbTestEmptyParams,
+ options?: SecondParameter<typeof customInstance<AbTestDetailModel>>,) => {
+      return customInstance<AbTestDetailModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/empty`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTestSegment = (
+    params?: PostAbTestSegmentParams,
+ options?: SecondParameter<typeof customInstance<CreateSegmentAbTestResponseModel>>,) => {
+      return customInstance<CreateSegmentAbTestResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/segment`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const deleteAbTest = (
+    params?: DeleteAbTestParams,
+ options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
+      return customInstance<ValidationResultsModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'DELETE',
+        params
+    },
+      options);
+    }
+
+const getAbTest = (
+    params?: GetAbTestParams,
+ options?: SecondParameter<typeof customInstance<AbTestDtoModel>>,) => {
+      return customInstance<AbTestDtoModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTest = (
+    abTestDetailModel: AbTestDetailModel,
+ options?: SecondParameter<typeof customInstance<SaveAbTestResponseModel>>,) => {
+      return customInstance<SaveAbTestResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: abTestDetailModel
+    },
+      options);
+    }
+
+const postAbTestEnd = (
+    params: PostAbTestEndParams,
+ options?: SecondParameter<typeof customInstance<EndAbTestResponseModel>>,) => {
+      return customInstance<EndAbTestResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/end`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+const getAbTestAll = (
+
+ options?: SecondParameter<typeof customInstance<AbTestDtoModel[]>>,) => {
+      return customInstance<AbTestDtoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/all`, method: 'GET'
+    },
+      options);
+    }
+
+const getAbTestPage = (
+    params?: GetAbTestPageParams,
+ options?: SecondParameter<typeof customInstance<ProjectAbTestModel[]>>,) => {
+      return customInstance<ProjectAbTestModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/page`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTestVariantDetails = (
+    abTestDtoModel: AbTestDtoModel,
+ options?: SecondParameter<typeof customInstance<AbTestDetailVariantInfoModel[]>>,) => {
+      return customInstance<AbTestDetailVariantInfoModel[]>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/variant-details`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: abTestDtoModel
+    },
+      options);
+    }
+
+const getAbTestViewModel = (
+    params?: GetAbTestViewModelParams,
+ options?: SecondParameter<typeof customInstance<AbTestDetailModel>>,) => {
+      return customInstance<AbTestDetailModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/view-model`, method: 'GET',
+        params
+    },
+      options);
+    }
+
+const postAbTestRuntimeIndication = (
+    abTestDtoModel: AbTestDtoModel,
+ options?: SecondParameter<typeof customInstance<AbTestIndicationModel>>,) => {
+      return customInstance<AbTestIndicationModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/runtime-indication`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: abTestDtoModel
+    },
+      options);
+    }
+
+const postAbTestUnschedule = (
+    params: PostAbTestUnscheduleParams,
+ options?: SecondParameter<typeof customInstance<UnscheduleAbTestResponseModel>>,) => {
+      return customInstance<UnscheduleAbTestResponseModel>(
+      {url: `/umbraco/engage/management/api/v1/ab-test/unschedule`, method: 'POST',
+        params
+    },
+      options);
+    }
+
+return {getPackage,getTrafficFilter,deleteTrafficFilter,postTrafficFilter,getTrafficFilterEmpty,getTrafficFilterAll,getSuspiciousActivityOverview,putSuspiciousActivityVisitorsByVisitorIdVisitorType,getStatistics,getStartPageSetupStatus,deleteSegments,getSegments,postSegments,getSegmentsAll,getSegmentsEditableSegments,getSegmentsLocationsData,getSegmentsPreviewableSegments,postSegmentsUpdatePriority,getSegmentsTreeRoot,getSegmentsItem,getSearchTerms,getReportingGenerationStatus,getReportingGoalPersonalizationPerformanceBySegmentId,getReportingSegmentSessionsPersonalizationBySegmentId,getReportingSegmentSessionsPotentialBySegmentId,getReporting,postReportingGenerationStart,postReferralScoringScored,postReferralScoringUnscored,deleteReferralGroup,getReferralGroup,postReferralGroup,getReferralGroupAll,getReferralGroupVisitors,getProfileBotVisitors,postProfileExportCsv,getProfileCustomerJourneyStepScores,getProfileDetails,getProfilePageEvents,getProfileExport,getProfileGoalCompletions,getProfileStatisticsGrowth,getProfileStatisticsIdentification,getProfileLastActiveSegment,postProfileOverview,getProfilePageviews,getProfilePersonaScores,getProfilePotential,getProfileRelated,getProfileSessions,getProfileStatisticsTotal,postPersonaLock,getPersonaEmpty,deletePersona,postPersona,getPersonaAll,getPersonaDetails,postPersonaUnlock,postUmbracoEngagePagedataCollectEvent,postUmbracoEngagePagedataCollect,getUmbracoEngagePagedataPing,postUmbracoEngagePagedataPing,getMainSwitch,postMainSwitchTurnOff,postMainSwitchTurnOn,postHeatmapsEnd,postHeatmapsGenerateScrollHeatmap,getHeatmapsVariants,postHeatmapsStart,getGoalsAll,getGoalsMain,getGoalsTreeRoot,getGoalsItem,postGoalAll,getGoalAllTypes,getGoalDetails,postGoal,getPermissionsDocumentTypeAll,getPermissionsDocumentType,postPermissionsDocumentType,getDataGenerationLogs,getDataCleanupLastRun,getDataCleanupLogs,getDataCleanupRuns,postCustomerJourneyLock,getCustomerJourneyEmpty,deleteCustomerJourney,postCustomerJourney,getCustomerJourneyAll,getCustomerJourneyDetails,postCustomerJourneyUnlock,getCultures,getContentTypesAll,getContentTypesSegmentedProperty,deleteContentScoringJourney,deleteContentScoringPersona,getContentScoringExportCustomerJourney,getContentScoringExportPersona,getContentScoringAll,postContentScoringSave,getConfiguration,postCockpitAuthGenerateToken,getCockpitAuthDomains,postCockpitDeleteCookie,getCockpitGetAbTests,getCockpitCustomerJourneyAll,postCockpitGoalAll,getCockpitGetPageStats,getCockpitPersonaAll,getCockpitGetUmbracoPageInfo,getCampaigns,deleteCampaignGroup,getCampaignGroup,postCampaignGroup,getCampaignGroupAll,getCampaignGroupUnscored,getCampaignGroupVisitors,postAppliedPersonalizationSegment,getAppliedPersonalizationSegment,deleteAppliedPersonalization,postAppliedPersonalization,getAppliedPersonalizationAll,getAppliedPersonalizationId,deleteAnnotations,postAnnotations,getAnnotationsAll,getAnnotationsEmpty,getAnnotationsGlobal,getAnnotationsPage,getAnalyticsDistinct,postAnalyticsQuery,postAnalyticsRenderedSegments,postAnalyticsSegmentInsights,postAbTestVariantCreate,deleteAbTestVariant,getAbTestVariant,postAbTestVariant,postAbTestVariantDisable,getAbTestVariantAll,getAbTestVariantSegment,postAbTestProject,deleteAbTestProject,getAbTestProject,putAbTestProject,getAbTestProjectAll,getAbTestProjectDetails,getAbTestProjectTreeRoot,getAbTestProjectItem,postAbTestArchive,getAbTestEmpty,postAbTestSegment,deleteAbTest,getAbTest,postAbTest,postAbTestEnd,getAbTestAll,getAbTestPage,postAbTestVariantDetails,getAbTestViewModel,postAbTestRuntimeIndication,postAbTestUnschedule}};
+export type GetPackageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPackage']>>>
+export type GetTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilter']>>>
+export type DeleteTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteTrafficFilter']>>>
+export type PostTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postTrafficFilter']>>>
+export type GetTrafficFilterEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilterEmpty']>>>
+export type GetTrafficFilterAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilterAll']>>>
+export type GetSuspiciousActivityOverviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSuspiciousActivityOverview']>>>
+export type PutSuspiciousActivityVisitorsByVisitorIdVisitorTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['putSuspiciousActivityVisitorsByVisitorIdVisitorType']>>>
+export type GetStatisticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getStatistics']>>>
+export type GetStartPageSetupStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getStartPageSetupStatus']>>>
+export type DeleteSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteSegments']>>>
+export type GetSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegments']>>>
+export type PostSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postSegments']>>>
+export type GetSegmentsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsAll']>>>
+export type GetSegmentsEditableSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsEditableSegments']>>>
+export type GetSegmentsLocationsDataResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsLocationsData']>>>
+export type GetSegmentsPreviewableSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsPreviewableSegments']>>>
+export type PostSegmentsUpdatePriorityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postSegmentsUpdatePriority']>>>
+export type GetSegmentsTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsTreeRoot']>>>
+export type GetSegmentsItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsItem']>>>
+export type GetSearchTermsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSearchTerms']>>>
+export type GetReportingGenerationStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingGenerationStatus']>>>
+export type GetReportingGoalPersonalizationPerformanceBySegmentIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingGoalPersonalizationPerformanceBySegmentId']>>>
+export type GetReportingSegmentSessionsPersonalizationBySegmentIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingSegmentSessionsPersonalizationBySegmentId']>>>
+export type GetReportingSegmentSessionsPotentialBySegmentIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingSegmentSessionsPotentialBySegmentId']>>>
+export type GetReportingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReporting']>>>
+export type PostReportingGenerationStartResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReportingGenerationStart']>>>
+export type PostReferralScoringScoredResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReferralScoringScored']>>>
+export type PostReferralScoringUnscoredResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReferralScoringUnscored']>>>
+export type DeleteReferralGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteReferralGroup']>>>
+export type GetReferralGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReferralGroup']>>>
+export type PostReferralGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReferralGroup']>>>
+export type GetReferralGroupAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReferralGroupAll']>>>
+export type GetReferralGroupVisitorsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReferralGroupVisitors']>>>
+export type GetProfileBotVisitorsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileBotVisitors']>>>
+export type PostProfileExportCsvResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postProfileExportCsv']>>>
+export type GetProfileCustomerJourneyStepScoresResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileCustomerJourneyStepScores']>>>
+export type GetProfileDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileDetails']>>>
+export type GetProfilePageEventsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePageEvents']>>>
+export type GetProfileExportResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileExport']>>>
+export type GetProfileGoalCompletionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileGoalCompletions']>>>
+export type GetProfileStatisticsGrowthResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileStatisticsGrowth']>>>
+export type GetProfileStatisticsIdentificationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileStatisticsIdentification']>>>
+export type GetProfileLastActiveSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileLastActiveSegment']>>>
+export type PostProfileOverviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postProfileOverview']>>>
+export type GetProfilePageviewsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePageviews']>>>
+export type GetProfilePersonaScoresResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePersonaScores']>>>
+export type GetProfilePotentialResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePotential']>>>
+export type GetProfileRelatedResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileRelated']>>>
+export type GetProfileSessionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileSessions']>>>
+export type GetProfileStatisticsTotalResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileStatisticsTotal']>>>
+export type PostPersonaLockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPersonaLock']>>>
+export type GetPersonaEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPersonaEmpty']>>>
+export type DeletePersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deletePersona']>>>
+export type PostPersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPersona']>>>
+export type GetPersonaAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPersonaAll']>>>
+export type GetPersonaDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPersonaDetails']>>>
+export type PostPersonaUnlockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPersonaUnlock']>>>
+export type PostUmbracoEngagePagedataCollectEventResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postUmbracoEngagePagedataCollectEvent']>>>
+export type PostUmbracoEngagePagedataCollectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postUmbracoEngagePagedataCollect']>>>
+export type GetUmbracoEngagePagedataPingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getUmbracoEngagePagedataPing']>>>
+export type PostUmbracoEngagePagedataPingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postUmbracoEngagePagedataPing']>>>
+export type GetMainSwitchResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getMainSwitch']>>>
+export type PostMainSwitchTurnOffResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postMainSwitchTurnOff']>>>
+export type PostMainSwitchTurnOnResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postMainSwitchTurnOn']>>>
+export type PostHeatmapsEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsEnd']>>>
+export type PostHeatmapsGenerateScrollHeatmapResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsGenerateScrollHeatmap']>>>
+export type GetHeatmapsVariantsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getHeatmapsVariants']>>>
+export type PostHeatmapsStartResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsStart']>>>
+export type GetGoalsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsAll']>>>
+export type GetGoalsMainResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsMain']>>>
+export type GetGoalsTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsTreeRoot']>>>
+export type GetGoalsItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsItem']>>>
+export type PostGoalAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postGoalAll']>>>
+export type GetGoalAllTypesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalAllTypes']>>>
+export type GetGoalDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalDetails']>>>
+export type PostGoalResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postGoal']>>>
+export type GetPermissionsDocumentTypeAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsDocumentTypeAll']>>>
+export type GetPermissionsDocumentTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsDocumentType']>>>
+export type PostPermissionsDocumentTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPermissionsDocumentType']>>>
+export type GetDataGenerationLogsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataGenerationLogs']>>>
+export type GetDataCleanupLastRunResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataCleanupLastRun']>>>
+export type GetDataCleanupLogsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataCleanupLogs']>>>
+export type GetDataCleanupRunsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataCleanupRuns']>>>
+export type PostCustomerJourneyLockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCustomerJourneyLock']>>>
+export type GetCustomerJourneyEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCustomerJourneyEmpty']>>>
+export type DeleteCustomerJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteCustomerJourney']>>>
+export type PostCustomerJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCustomerJourney']>>>
+export type GetCustomerJourneyAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCustomerJourneyAll']>>>
+export type GetCustomerJourneyDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCustomerJourneyDetails']>>>
+export type PostCustomerJourneyUnlockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCustomerJourneyUnlock']>>>
+export type GetCulturesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCultures']>>>
+export type GetContentTypesAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentTypesAll']>>>
+export type GetContentTypesSegmentedPropertyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentTypesSegmentedProperty']>>>
+export type DeleteContentScoringJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteContentScoringJourney']>>>
+export type DeleteContentScoringPersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteContentScoringPersona']>>>
+export type GetContentScoringExportCustomerJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentScoringExportCustomerJourney']>>>
+export type GetContentScoringExportPersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentScoringExportPersona']>>>
+export type GetContentScoringAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentScoringAll']>>>
+export type PostContentScoringSaveResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postContentScoringSave']>>>
+export type GetConfigurationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getConfiguration']>>>
+export type PostCockpitAuthGenerateTokenResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCockpitAuthGenerateToken']>>>
+export type GetCockpitAuthDomainsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitAuthDomains']>>>
+export type PostCockpitDeleteCookieResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCockpitDeleteCookie']>>>
+export type GetCockpitGetAbTestsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitGetAbTests']>>>
+export type GetCockpitCustomerJourneyAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitCustomerJourneyAll']>>>
+export type PostCockpitGoalAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCockpitGoalAll']>>>
+export type GetCockpitGetPageStatsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitGetPageStats']>>>
+export type GetCockpitPersonaAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitPersonaAll']>>>
+export type GetCockpitGetUmbracoPageInfoResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitGetUmbracoPageInfo']>>>
+export type GetCampaignsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCampaigns']>>>
 export type DeleteCampaignGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteCampaignGroup']>>>
 export type GetCampaignGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCampaignGroup']>>>
 export type PostCampaignGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCampaignGroup']>>>
 export type GetCampaignGroupAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCampaignGroupAll']>>>
 export type GetCampaignGroupUnscoredResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCampaignGroupUnscored']>>>
 export type GetCampaignGroupVisitorsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCampaignGroupVisitors']>>>
-export type GetCampaignsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCampaigns']>>>
-export type PostCockpitDeleteCookieResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCockpitDeleteCookie']>>>
-export type GetCockpitGetUmbracoPageInfoResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitGetUmbracoPageInfo']>>>
-export type GetCockpitAuthDomainsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCockpitAuthDomains']>>>
-export type PostCockpitAuthGenerateTokenResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCockpitAuthGenerateToken']>>>
-export type GetConfigurationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getConfiguration']>>>
-export type GetContentScoringAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentScoringAll']>>>
-export type GetContentScoringExportCustomerJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentScoringExportCustomerJourney']>>>
-export type GetContentScoringExportPersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentScoringExportPersona']>>>
-export type DeleteContentScoringJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteContentScoringJourney']>>>
-export type DeleteContentScoringPersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteContentScoringPersona']>>>
-export type PostContentScoringSaveResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postContentScoringSave']>>>
-export type GetContentTypesAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentTypesAll']>>>
-export type GetContentTypesSegmentedPropertyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getContentTypesSegmentedProperty']>>>
-export type GetCulturesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCultures']>>>
-export type DeleteCustomerJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteCustomerJourney']>>>
-export type PostCustomerJourneyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCustomerJourney']>>>
-export type GetCustomerJourneyAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCustomerJourneyAll']>>>
-export type GetCustomerJourneyDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCustomerJourneyDetails']>>>
-export type GetCustomerJourneyEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getCustomerJourneyEmpty']>>>
-export type PostCustomerJourneyLockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCustomerJourneyLock']>>>
-export type PostCustomerJourneyUnlockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postCustomerJourneyUnlock']>>>
-export type GetDataCleanupLastRunResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataCleanupLastRun']>>>
-export type GetDataCleanupLogsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataCleanupLogs']>>>
-export type GetDataCleanupRunsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataCleanupRuns']>>>
-export type GetDataGenerationLogsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getDataGenerationLogs']>>>
-export type GetPermissionsDocumentTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsDocumentType']>>>
-export type PostPermissionsDocumentTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPermissionsDocumentType']>>>
-export type GetPermissionsDocumentTypeAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsDocumentTypeAll']>>>
-export type PostGoalResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postGoal']>>>
-export type PostGoalAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postGoalAll']>>>
-export type GetGoalAllTypesResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalAllTypes']>>>
-export type GetGoalDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalDetails']>>>
-export type GetGoalsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsAll']>>>
-export type GetGoalsItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsItem']>>>
-export type GetGoalsMainResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsMain']>>>
-export type GetGoalsTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getGoalsTreeRoot']>>>
-export type PostHeatmapsEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsEnd']>>>
-export type PostHeatmapsGenerateScrollHeatmapResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsGenerateScrollHeatmap']>>>
-export type PostHeatmapsStartResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postHeatmapsStart']>>>
-export type GetHeatmapsVariantsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getHeatmapsVariants']>>>
-export type GetMainSwitchResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getMainSwitch']>>>
-export type PostMainSwitchTurnOffResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postMainSwitchTurnOff']>>>
-export type PostMainSwitchTurnOnResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postMainSwitchTurnOn']>>>
-export type GetPackageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPackage']>>>
-export type PostUmbracoEngagePagedataCollectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postUmbracoEngagePagedataCollect']>>>
-export type PostUmbracoEngagePagedataCollectEventResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postUmbracoEngagePagedataCollectEvent']>>>
-export type GetUmbracoEngagePagedataPingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getUmbracoEngagePagedataPing']>>>
-export type PostUmbracoEngagePagedataPingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postUmbracoEngagePagedataPing']>>>
-export type DeletePersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deletePersona']>>>
-export type PostPersonaResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPersona']>>>
-export type GetPersonaAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPersonaAll']>>>
-export type GetPersonaDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPersonaDetails']>>>
-export type GetPersonaEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPersonaEmpty']>>>
-export type PostPersonaLockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPersonaLock']>>>
-export type PostPersonaUnlockResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPersonaUnlock']>>>
-export type GetProfileBotVisitorsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileBotVisitors']>>>
-export type GetProfileCustomerJourneyStepScoresResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileCustomerJourneyStepScores']>>>
-export type GetProfileDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileDetails']>>>
-export type GetProfileExportResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileExport']>>>
-export type PostProfileExportCsvResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postProfileExportCsv']>>>
-export type GetProfileGoalCompletionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileGoalCompletions']>>>
-export type GetProfileLastActiveSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileLastActiveSegment']>>>
-export type PostProfileOverviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postProfileOverview']>>>
-export type GetProfilePageEventsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePageEvents']>>>
-export type GetProfilePageviewsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePageviews']>>>
-export type GetProfilePersonaScoresResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePersonaScores']>>>
-export type GetProfilePotentialResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfilePotential']>>>
-export type GetProfileRelatedResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileRelated']>>>
-export type GetProfileSessionsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileSessions']>>>
-export type GetProfileStatisticsGrowthResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileStatisticsGrowth']>>>
-export type GetProfileStatisticsIdentificationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileStatisticsIdentification']>>>
-export type GetProfileStatisticsTotalResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getProfileStatisticsTotal']>>>
-export type DeleteReferralGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteReferralGroup']>>>
-export type GetReferralGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReferralGroup']>>>
-export type PostReferralGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReferralGroup']>>>
-export type GetReferralGroupAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReferralGroupAll']>>>
-export type GetReferralGroupVisitorsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReferralGroupVisitors']>>>
-export type PostReferralScoringScoredResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReferralScoringScored']>>>
-export type PostReferralScoringUnscoredResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReferralScoringUnscored']>>>
-export type GetReportingResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReporting']>>>
-export type PostReportingGenerationStartResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postReportingGenerationStart']>>>
-export type GetReportingGenerationStatusResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingGenerationStatus']>>>
-export type GetReportingGoalPersonalizationPerformanceBySegmentIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingGoalPersonalizationPerformanceBySegmentId']>>>
-export type GetReportingSegmentSessionsPersonalizationBySegmentIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingSegmentSessionsPersonalizationBySegmentId']>>>
-export type GetReportingSegmentSessionsPotentialBySegmentIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getReportingSegmentSessionsPotentialBySegmentId']>>>
-export type GetSearchTermsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSearchTerms']>>>
-export type DeleteSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteSegments']>>>
-export type GetSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegments']>>>
-export type PostSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postSegments']>>>
-export type GetSegmentsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsAll']>>>
-export type GetSegmentsItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsItem']>>>
-export type GetSegmentsLocationsDataResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsLocationsData']>>>
-export type GetSegmentsPreviewableSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsPreviewableSegments']>>>
-export type GetSegmentsTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSegmentsTreeRoot']>>>
-export type PostSegmentsUpdatePriorityResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postSegmentsUpdatePriority']>>>
-export type GetStatisticsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getStatistics']>>>
-export type GetSuspiciousActivityOverviewResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getSuspiciousActivityOverview']>>>
-export type PutSuspiciousActivityVisitorsByVisitorIdVisitorTypeResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['putSuspiciousActivityVisitorsByVisitorIdVisitorType']>>>
-export type DeleteTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteTrafficFilter']>>>
-export type GetTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilter']>>>
-export type PostTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postTrafficFilter']>>>
-export type GetTrafficFilterAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilterAll']>>>
-export type GetTrafficFilterEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilterEmpty']>>>
-export type GetPermissionsUserGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsUserGroup']>>>
-export type PostPermissionsUserGroupResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postPermissionsUserGroup']>>>
-export type GetPermissionsUserGroupAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPermissionsUserGroupAll']>>>
+export type PostAppliedPersonalizationSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAppliedPersonalizationSegment']>>>
+export type GetAppliedPersonalizationSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAppliedPersonalizationSegment']>>>
+export type DeleteAppliedPersonalizationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAppliedPersonalization']>>>
+export type PostAppliedPersonalizationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAppliedPersonalization']>>>
+export type GetAppliedPersonalizationAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAppliedPersonalizationAll']>>>
+export type GetAppliedPersonalizationIdResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAppliedPersonalizationId']>>>
+export type DeleteAnnotationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAnnotations']>>>
+export type PostAnnotationsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnnotations']>>>
+export type GetAnnotationsAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsAll']>>>
+export type GetAnnotationsEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsEmpty']>>>
+export type GetAnnotationsGlobalResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsGlobal']>>>
+export type GetAnnotationsPageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnnotationsPage']>>>
+export type GetAnalyticsDistinctResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnalyticsDistinct']>>>
+export type PostAnalyticsQueryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsQuery']>>>
+export type PostAnalyticsRenderedSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsRenderedSegments']>>>
+export type PostAnalyticsSegmentInsightsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsSegmentInsights']>>>
+export type PostAbTestVariantCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantCreate']>>>
+export type DeleteAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTestVariant']>>>
+export type GetAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariant']>>>
+export type PostAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariant']>>>
+export type PostAbTestVariantDisableResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantDisable']>>>
+export type GetAbTestVariantAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariantAll']>>>
+export type GetAbTestVariantSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariantSegment']>>>
+export type PostAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestProject']>>>
+export type DeleteAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTestProject']>>>
+export type GetAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProject']>>>
+export type PutAbTestProjectResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['putAbTestProject']>>>
+export type GetAbTestProjectAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectAll']>>>
+export type GetAbTestProjectDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectDetails']>>>
+export type GetAbTestProjectTreeRootResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectTreeRoot']>>>
+export type GetAbTestProjectItemResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestProjectItem']>>>
+export type PostAbTestArchiveResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestArchive']>>>
+export type GetAbTestEmptyResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestEmpty']>>>
+export type PostAbTestSegmentResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestSegment']>>>
+export type DeleteAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTest']>>>
+export type GetAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTest']>>>
+export type PostAbTestResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTest']>>>
+export type PostAbTestEndResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestEnd']>>>
+export type GetAbTestAllResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestAll']>>>
+export type GetAbTestPageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestPage']>>>
+export type PostAbTestVariantDetailsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantDetails']>>>
+export type GetAbTestViewModelResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestViewModel']>>>
+export type PostAbTestRuntimeIndicationResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestRuntimeIndication']>>>
+export type PostAbTestUnscheduleResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestUnschedule']>>>

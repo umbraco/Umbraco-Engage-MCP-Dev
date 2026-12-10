@@ -17,7 +17,7 @@ ls dist/index.js .env 2>/dev/null
 ```
 
 - If `dist/index.js` exists (working in this repo): use `node dist/index.js`
-- Otherwise (using the published package): use `npx @umbraco-engage/mcp@lts-17` for Umbraco 17 (`@latest`/`@beta` are the Umbraco 18 line)
+- Otherwise (using the published package): use `npx @umbraco-engage/mcp` (the Umbraco 19 line is `latest`; Umbraco 18 is `sts-18` and Umbraco 17 is `lts-17`)
 
 All examples below use `<cli>` as a placeholder — substitute the correct command.
 
@@ -89,7 +89,7 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `campaigns` | `campaigns`, `campaign-group`, `goal`, `goals`, `annotations` |
 | `scoring` | `content-scoring`, `referral-scoring`, `referral-group` |
 | `profiles` | `profile` |
-| `administration` | `configuration`, `main-switch`, `package`, `add-ons`, `cultures`, `content-types`, `document-type-permissions`, `user-group-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
+| `administration` | `configuration`, `main-switch`, `package`, `cultures`, `content-types`, `document-type-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity`, `start-page` |
 
 For example, `<cli> --umbraco-tool-modes ab-testing,personalization` exposes exactly the collections needed to build the recipes in the `umb-engage-content-recipes` skill.
 

@@ -10,24 +10,26 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
+// `unique` is required, so a caller gets a schema error instead of Engage
+// 19.0.0-rc2's all-zero-guid fallback. Engage 19.0.0's spec marks it required too.
 const inputSchema = z.object({
   unique: z
     .uuid()
-    .describe("The real, existing A/B test's `unique` guid (from post-ab-test's response, or get-ab-test-all)."),
+    .describe("The Scheduled A/B test's `unique` guid (from post-ab-test's response, or get-ab-test-all)."),
 });
 const outputSchema = postAbTestUnscheduleResponse;
 
 const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
   name: "post-ab-test-unschedule",
   description:
-    "Cancel the scheduled start of an A/B test so it goes back to Draft, using Engage's dedicated unschedule endpoint. Requires Umbraco Engage 18.3.0 or later. Only a test whose status is Scheduled (start time in the future) can be unscheduled; the returned `test` then has status Draft and no start time. Engage reports a refusal (a Draft, Running or Stopped test, or a `unique` that matches no test) in `validationResults` rather than as an HTTP error, so always check `validationResults.isValid` and `errors`.",
+    "Cancel a Scheduled A/B test's planned start: clears its startTime and returns it to Draft, so it can be edited, rescheduled (post-ab-test-start) or deleted again. Only works on a test whose status is Scheduled (a future startTime set by post-ab-test-start) - a Draft, Running, Stopped or Completed test is rejected; use post-ab-test-end to stop a test that is already Running. Returns the updated test under `test`. Rejections (unknown test, wrong status) come back as HTTP 200 with `test: null` and `validationResults.isValid: false` rather than an error result - check `validationResults`.",
   inputSchema: inputSchema.shape,
   outputSchema,
   slices: ["update"],
   annotations: { destructiveHint: false, idempotentHint: true },
   handler: async (params) => {
     return executeGetApiCall<ReturnType<ApiClient["postAbTestUnschedule"]>, ApiClient>(
-      (client) => client.postAbTestUnschedule({ unique: params.unique }, CAPTURE_RAW_HTTP_RESPONSE),
+      (client) => client.postAbTestUnschedule(params, CAPTURE_RAW_HTTP_RESPONSE),
     );
   },
 };

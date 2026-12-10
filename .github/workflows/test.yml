@@ -44,7 +44,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -84,7 +84,7 @@ jobs:
           cat > demo-site/appsettings.local.json << 'EOF'
           {
             "ConnectionStrings": {
-              "umbracoDbDSN": "Server=localhost,1433;Database=umbraco-engage-mcp-ci;User Id=sa;password=Moloko99;TrustServerCertificate=True",
+              "umbracoDbDSN": "Server=localhost,1433;Database=umbraco-engage-mcp-v19-ci;User Id=sa;password=Moloko99;TrustServerCertificate=True",
               "umbracoDbDSN_ProviderName": "Microsoft.Data.SqlClient"
             }
           }
@@ -94,7 +94,7 @@ jobs:
         run: |
           docker exec ${{ job.services.sqlserver.id }} /opt/mssql-tools18/bin/sqlcmd \
             -S localhost -U sa -P Moloko99 -C \
-            -Q "IF DB_ID('umbraco-engage-mcp-ci') IS NULL CREATE DATABASE [umbraco-engage-mcp-ci]"
+            -Q "IF DB_ID('umbraco-engage-mcp-v19-ci') IS NULL CREATE DATABASE [umbraco-engage-mcp-v19-ci]"
 
       - name: Start Umbraco
         run: |
@@ -176,7 +176,7 @@ jobs:
           # service container/database instead of local dev's fixed "sql"
           # container name and "umbraco-engage-mcp" database.
           SQL_CONTAINER_NAME: ${{ job.services.sqlserver.id }}
-          SQL_DATABASE_NAME: umbraco-engage-mcp-ci
+          SQL_DATABASE_NAME: umbraco-engage-mcp-v19-ci
         run: |
           set +e
           FAILED=0

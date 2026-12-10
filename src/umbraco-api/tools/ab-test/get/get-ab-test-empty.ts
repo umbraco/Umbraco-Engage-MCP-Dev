@@ -10,7 +10,7 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
-// Hand-written rather than getAbTestEmptyQueryParams: Engage 17.5's spec marks
+// Hand-written rather than getAbTestEmptyQueryParams: Engage 18's spec marks
 // testType as a nullable enum, which orval turns into a union with
 // literal(null) that the generated client's own params type rejects.
 const inputSchema = z.object({
@@ -19,7 +19,7 @@ const inputSchema = z.object({
     .uuid()
     .optional()
     .describe(
-      "Optional key of the content page the test will target. Engage 17.5 accepts it to tailor the template to that page (its `cultureSharedSegmentedProperties`); for a page without segmented properties the template is the same as without it.",
+      "Optional key of the content page the test will target. Engage 18 accepts it to tailor the template to that page (its `cultureSharedSegmentedProperties`); for a page without segmented properties the template is the same as without it.",
     ),
 });
 const outputSchema = getAbTestEmptyResponse;

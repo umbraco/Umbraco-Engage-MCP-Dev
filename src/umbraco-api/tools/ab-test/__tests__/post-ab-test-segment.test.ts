@@ -147,7 +147,7 @@ describe("post-ab-test-segment", () => {
       );
 
       expect(result.isError).toBeFalsy();
-      // Engage 17.5 also reports the page's culture-shared segmented properties.
+      // Engage 18 also reports the page's culture-shared segmented properties.
       expect(result.structuredContent).toEqual({ created: true, cultureSharedSegmentedProperties: [] });
     } finally {
       await fixture.delete();

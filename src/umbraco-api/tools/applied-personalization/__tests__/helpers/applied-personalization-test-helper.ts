@@ -59,7 +59,7 @@ export class AppliedPersonalizationTestHelper {
       if ("umbracoSegmentAlias" in normalized) {
         normalized.umbracoSegmentAlias = "NORMALIZED_SEGMENT_ALIAS";
       }
-      // Engage 17.5's previewSegment embeds the same auto-increment id
+      // Engage 18's previewSegment embeds the same auto-increment id
       // (`engage_personalization_<id>`).
       if (typeof normalized.previewSegment === "string") {
         normalized.previewSegment = normalized.previewSegment.replace(

@@ -9,8 +9,8 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
-// Engage 17.5 returns SegmentedPropertyResponseModel (an object) here, so the
-// response is passed through as-is; Engage 17.2 returned a bare boolean that
+// Engage 18 returns SegmentedPropertyResponseModel (an object) here, so the
+// response is passed through as-is; Engage 17 returned a bare boolean that
 // had to be wrapped.
 const inputSchema = getContentTypesSegmentedPropertyQueryParams;
 const outputSchema = getContentTypesSegmentedPropertyResponse;

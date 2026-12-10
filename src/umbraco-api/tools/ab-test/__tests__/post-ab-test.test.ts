@@ -28,8 +28,8 @@ describe("post-ab-test", () => {
     const context = createMockRequestHandlerExtra();
     const page = await new ContentPageFixture().create();
 
-    // Before Engage 17.5 an unknown numeric goalId tripped a database foreign-key
-    // constraint and surfaced as a raw 500. Engage 17.5 references the goal by
+    // On Engage 17 an unknown numeric goalId tripped a database foreign-key
+    // constraint and surfaced as a raw 500. Engage 18 references the goal by
     // key and validates it up front: the save returns HTTP 200 with
     // validationResults.isValid=false and nothing is persisted.
     const result = await postAbTestTool.handler(

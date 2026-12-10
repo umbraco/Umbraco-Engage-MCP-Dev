@@ -1,0 +1,45 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`post-analytics-rendered-segments returns the rendered segments chart 1`] = `
+{
+  "content": [],
+  "structuredContent": {
+    "columns": [
+      "date",
+      "pageviewAppliedSegmentName",
+      "pageviews",
+    ],
+    "currentPage": 1,
+    "fromRow": 1,
+    "metricTotals": null,
+    "reportsExist": true,
+    "rows": [],
+    "rowsPerPage": 9999,
+    "toRow": 0,
+    "totalPages": 1,
+    "totalRows": 0,
+  },
+}
+`;
+
+exports[`post-analytics-rendered-segments returns the rendered segments table 1`] = `
+{
+  "content": [],
+  "structuredContent": {
+    "columns": [
+      "pageviewAppliedSegmentId",
+      "pageviewAppliedSegmentName",
+      "pageviews",
+    ],
+    "currentPage": 1,
+    "fromRow": 1,
+    "metricTotals": null,
+    "reportsExist": true,
+    "rows": [],
+    "rowsPerPage": 10,
+    "toRow": 0,
+    "totalPages": 0,
+    "totalRows": 0,
+  },
+}
+`;

@@ -3,7 +3,7 @@ const GUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 // as `engage_ab-testing_<numeric variant id>` — the trailing number is the
 // same per-run-random variant id already blanked elsewhere in the object, just
 // embedded inside a string instead of its own field.
-// Engage 17.5 also returns the same value as the variant's `previewSegment`.
+// Engage 18 also returns the same value as the variant's `previewSegment`.
 const AUTO_SEGMENT_REGEX = /^engage_ab-testing_\d+$/;
 
 /**

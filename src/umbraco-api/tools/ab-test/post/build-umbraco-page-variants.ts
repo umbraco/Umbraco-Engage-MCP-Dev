@@ -18,12 +18,12 @@ type UmbracoPageVariant = FullBody["test"]["umbracoPageVariants"][number];
  * isn't handled here - this collection's tools don't populate `contentTypes`
  * so a ContentType test can't be created/updated as valid through them.
  *
- * On Engage 17.5 a page variant references its page by `nodeKey` (its own
+ * On Engage 18 a page variant references its page by `nodeKey` (its own
  * `unique` is the page-variant row's id) and carries a required
  * `contentTypeKey`. The server derives the real content type from `nodeKey`
- * when it saves (confirmed against Engage 18.2.0, which shares this model:
- * an all-zero contentTypeKey is stored as the page's actual document type
- * key), so callers only supply the page.
+ * when it saves (confirmed against 18.2.0: an all-zero contentTypeKey is
+ * stored as the page's actual document type key), so callers only supply
+ * the page.
  */
 export function buildUmbracoPageVariants(
   testType: FullBody["test"]["testType"],

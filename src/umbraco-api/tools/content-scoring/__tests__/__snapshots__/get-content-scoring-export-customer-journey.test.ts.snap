@@ -4,7 +4,7 @@ exports[`get-content-scoring-export-customer-journey returns the customer journe
 {
   "content": [],
   "structuredContent": {
-    "csv": "
+    "csv": "ContentLink,ContentName,Care,Lock - Care,Do,Lock - Do,See,Lock - See,Think,Lock - Think
 ",
   },
 }

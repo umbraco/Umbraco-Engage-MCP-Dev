@@ -20,7 +20,7 @@ function fakeTool(name: string) {
 
 describe("guardVersionSensitiveHandler", () => {
   it("blocks a version-sensitive tool on every call when Engage is too old", async () => {
-    const tool = fakeTool("post-ab-test-end");
+    const tool = fakeTool("post-applied-personalization");
     const handler = guardVersionSensitiveHandler(tool, tooOld);
 
     for (let i = 0; i < 3; i++) {
@@ -37,7 +37,7 @@ describe("guardVersionSensitiveHandler", () => {
   });
 
   it("passes the tool's own handler through when Engage is supported", () => {
-    const tool = fakeTool("post-ab-test-end");
+    const tool = fakeTool("post-applied-personalization");
     expect(guardVersionSensitiveHandler(tool, supported)).toBe(tool.handler);
   });
 
