@@ -10,22 +10,21 @@ An MCP server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/)
 
 | Umbraco | Branches | Package version | npm dist-tags |
 |---------|----------|-----------------|---------------|
-| **19** | **`v19/main` (releases), `v19/dev` (integration)** | **19.0.0-beta.x** | **`beta`** |
+| **19** | **`v19/main` (releases), `v19/dev` (integration)** | **19.x** | **`latest`** (from 19.0.0) |
 | 18 | `v18/main` (releases), `v18/dev` (integration) | 18.x | `latest`, `beta` |
 | 17 | `main` (releases), `dev` (integration) | 17.x | see `main`'s CLAUDE.md |
 
 This is the Umbraco 19 line: Umbraco 19 + Umbraco Engage 19.x, generated from Umbraco 19's
 `/umbraco/openapi/engage-management.json` (OpenAPI 3.1, the same path as on 18). The chained CMS MCP is
-`@umbraco-cms/mcp-dev@^19.0.0-beta.3` (a bare `@19` doesn't resolve while only 19.x prereleases exist),
+`@umbraco-cms/mcp-dev@19`,
 and `UMBRACO_TARGET_MAJOR` (`src/config/umbraco-target.generated.ts`, stamped by `npm run generate`) is
 `"19"`. Feature branches come off `v19/dev`; Umbraco 19 work never merges into `main`/`dev` or `v18/*`,
 and the other lines' work never merges into `v19/*`. The SDK packages aren't versioned per Umbraco
 major, so all lines stay on the same `1.1.x`.
 
-Umbraco 19 has no stable release yet, so this line's versions are `19.0.0-beta.x`. The pipeline picks
-the npm dist-tag from the version suffix, so they publish under `beta` and never move `latest` (the
-Umbraco 18 line). Before a stable 19.x is published (it would take `latest`), `v18/main` has to move to
-`lts-18*` dist-tags and `--latest=false`.
+19.0.0 is the first stable release on this line (19.0.0-beta.1 to beta.3 came before it under `beta`).
+The pipeline picks the npm dist-tag from the version suffix, so a stable 19.x publishes under `latest`.
+Before the first one is published, `v18/main` has to move to `lts-18*` dist-tags and `--latest=false`.
 
 **Minimum Umbraco Engage: 19.0.0-rc2.** This line is generated from Engage 19.0.0-rc2's spec. Engage
 19.0.0-rc1 differs from it: rc1 still has the `pageviewsBot` analytics metric/column and the
@@ -35,6 +34,10 @@ Engage 19 removed `GET /add-ons`, the `/permissions/user-group` endpoints and `/
 added A/B test archive/end/unschedule, rendered segments, heatmap start/end, editable segments, the
 cockpit and the start-page setup status, and changed 36 schemas (among them `isArchived` on A/B tests
 and a nested `paging` object on the analytics query). The 18.0/18.1/18.2 notes live on `v18/dev`.
+Engage 19.0.0 (stable) made the A/B archive/end/unschedule query params required, among them
+`onCompleteAction` on end (`post-ab-test-end` keeps it optional and sends `Nothing` when omitted), made
+the analytics query's `realtime` optional, and added `POST /analytics/segment-insights`, which has no tool
+yet. None of that breaks rc2, so the minimum stays at rc2.
 When upgrading, check the new release's spec against the previous one, not only the major.
 
 Two groups of new Engage 19 endpoints have no tools, on purpose: `POST /heatmaps/start|end` only set
@@ -199,7 +202,7 @@ Treat a CI failure the same as a local test failure — it's a real regression t
 
 ## Demo Site Setup
 
-Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 19.0.0-rc2 + Umbraco.Cms.DevelopmentMode.Backoffice 19.0.0-rc2 + Umbraco.Engage 19.0.0-rc2 on `net11.0`, so it needs the .NET 11 SDK — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
+Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 19.0.0 + Umbraco.Cms.DevelopmentMode.Backoffice 19.0.0 + Umbraco.Engage 19.0.0 on `net11.0`, so it needs the .NET 11 SDK — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
 
 After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string - give the Umbraco 19 site its **own** database (e.g. `umbraco-engage-mcp-v19`): Umbraco can't migrate down, so never point it at a database an Umbraco 17 or 18 site has used, or the reverse (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
 
@@ -208,7 +211,7 @@ CI (`.github/workflows/test.yml`) does this from scratch on every push/PR: boots
 If you ever need to rebuild `demo-site-template/` from scratch instead (e.g. bumping the Umbraco/Engage version), the original manual steps were:
 
 1. **`demo-site/demo-site.csproj`** — `Microsoft.NET.Sdk.Web`, `net11.0`, referencing:
-   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `19.0.0-rc2` paired with `Umbraco.Engage 19.0.0-rc2` is confirmed working). Use exactly `19.0.0-rc2` — the `get-package` integration test's checked-in snapshot expects `version: "19.0.0-rc2+c2f6ad3"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
+   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `19.0.0` paired with `Umbraco.Engage 19.0.0` is confirmed working). Use exactly `19.0.0` — the `get-package` integration test's checked-in snapshot expects `version: "19.0.0+982434a"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
    - `Umbraco.Cms.DevelopmentMode.Backoffice` (same version)
    - `Umbraco.Engage` — do **not** add the `Clean` starter-kit package alongside it unless you pin a `Clean` version whose own `Umbraco.Cms.Web.Website` dependency matches (mismatched ranges cause an `NU1107` version-conflict restore failure)
 2. **`Program.cs`** — copy the minimal `CreateUmbracoBuilder().AddBackOffice().AddWebsite().AddComposers().Build()` pattern from a sibling `umbraco-mcp-*` repo's `demo-site/Program.cs`
@@ -276,7 +279,7 @@ The Cloudflare Worker entry point for hosted deployment. Key configuration:
 
 ### CMS chaining
 
-stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@^19.0.0-beta.3` subprocess (`config/mcp-servers.ts`); a
+stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@19` subprocess (`config/mcp-servers.ts`); a
 Worker can't spawn one, so `worker.ts` chains `@umbraco-cms/mcp-dev` **in-process** with
 `registerChainedTools` from `@umbraco-cms/mcp-hosted`. Same `cms--` prefix, and admin
 readonly/mode/slice settings apply to them too. CMS calls use the signed-in user's token.
@@ -299,7 +302,7 @@ as in the CMS repos: newer 1.0.x releases drop the Inspector's proxy settings on
 never reconnect.
 
 - `@umbraco-cms/mcp-dev` is a **devDependency**: only the Worker bundle uses it, and wrangler builds
-  that from a checkout. Keep its major on this line's Umbraco major (`^19.0.0-beta.3` here on `v19/dev`, `^18` on `v18/dev`, `^17` on `dev`).
+  that from a checkout. Keep its major on this line's Umbraco major (`^19` here on `v19/dev`, `^18` on `v18/dev`, `^17` on `dev`).
 - It must share **one copy** of `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` with
   this package. The hosted library puts the signed-in user's token on its SDK client; a second,
   nested SDK copy under `mcp-dev` would send every CMS call without it. After bumping either,

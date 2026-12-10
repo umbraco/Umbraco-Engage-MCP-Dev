@@ -949,12 +949,13 @@ export interface AnalyticsQueryGetModel {
   /** @nullable */
   filter?: string | null;
   /** @nullable */
+  realtime?: boolean | null;
+  /** @nullable */
   startDate: string | null;
   /** @nullable */
   endDate: string | null;
   metrics: MetricModel[];
   dimensions: DimensionModel[];
-  realtime: boolean;
   sort?: null | ColumnModel;
   ascending: boolean;
   paging?: null | AnalyticsQueryPagingModel;
@@ -3452,8 +3453,8 @@ id?: string[];
 };
 
 export type PostAbTestArchiveParams = {
-unique?: string;
-archived?: boolean;
+unique: string;
+archived: boolean;
 };
 
 export type GetAbTestEmptyParams = {
@@ -3476,10 +3477,10 @@ id?: number;
 };
 
 export type PostAbTestEndParams = {
-unique?: string;
-status?: AbTestStatusModel;
+unique: string;
+status: AbTestStatusModel;
 winnerKey?: string;
-onCompleteAction?: AbTestCompletionActionModel;
+onCompleteAction: AbTestCompletionActionModel;
 };
 
 export type GetAbTestPageParams = {
@@ -3492,7 +3493,7 @@ unique?: string;
 };
 
 export type PostAbTestUnscheduleParams = {
-unique?: string;
+unique: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -4805,6 +4806,17 @@ const postAnalyticsRenderedSegments = (
       options);
     }
 
+const postAnalyticsSegmentInsights = (
+    analyticsQueryGetModel: AnalyticsQueryGetModel,
+ options?: SecondParameter<typeof customInstance<AnalyticsQueryResultModel>>,) => {
+      return customInstance<AnalyticsQueryResultModel>(
+      {url: `/umbraco/engage/management/api/v1/analytics/segment-insights`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: analyticsQueryGetModel
+    },
+      options);
+    }
+
 const postAbTestVariantCreate = (
     params?: PostAbTestVariantCreateParams,
  options?: SecondParameter<typeof customInstance<AbTestVariantDtoModel>>,) => {
@@ -4957,7 +4969,7 @@ const getAbTestProjectItem = (
     }
 
 const postAbTestArchive = (
-    params?: PostAbTestArchiveParams,
+    params: PostAbTestArchiveParams,
  options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
       return customInstance<ValidationResultsModel>(
       {url: `/umbraco/engage/management/api/v1/ab-test/archive`, method: 'POST',
@@ -5018,7 +5030,7 @@ const postAbTest = (
     }
 
 const postAbTestEnd = (
-    params?: PostAbTestEndParams,
+    params: PostAbTestEndParams,
  options?: SecondParameter<typeof customInstance<EndAbTestResponseModel>>,) => {
       return customInstance<EndAbTestResponseModel>(
       {url: `/umbraco/engage/management/api/v1/ab-test/end`, method: 'POST',
@@ -5079,7 +5091,7 @@ const postAbTestRuntimeIndication = (
     }
 
 const postAbTestUnschedule = (
-    params?: PostAbTestUnscheduleParams,
+    params: PostAbTestUnscheduleParams,
  options?: SecondParameter<typeof customInstance<UnscheduleAbTestResponseModel>>,) => {
       return customInstance<UnscheduleAbTestResponseModel>(
       {url: `/umbraco/engage/management/api/v1/ab-test/unschedule`, method: 'POST',
@@ -5088,7 +5100,7 @@ const postAbTestUnschedule = (
       options);
     }
 
-return {getPackage,getTrafficFilter,deleteTrafficFilter,postTrafficFilter,getTrafficFilterEmpty,getTrafficFilterAll,getSuspiciousActivityOverview,putSuspiciousActivityVisitorsByVisitorIdVisitorType,getStatistics,getStartPageSetupStatus,deleteSegments,getSegments,postSegments,getSegmentsAll,getSegmentsEditableSegments,getSegmentsLocationsData,getSegmentsPreviewableSegments,postSegmentsUpdatePriority,getSegmentsTreeRoot,getSegmentsItem,getSearchTerms,getReportingGenerationStatus,getReportingGoalPersonalizationPerformanceBySegmentId,getReportingSegmentSessionsPersonalizationBySegmentId,getReportingSegmentSessionsPotentialBySegmentId,getReporting,postReportingGenerationStart,postReferralScoringScored,postReferralScoringUnscored,deleteReferralGroup,getReferralGroup,postReferralGroup,getReferralGroupAll,getReferralGroupVisitors,getProfileBotVisitors,postProfileExportCsv,getProfileCustomerJourneyStepScores,getProfileDetails,getProfilePageEvents,getProfileExport,getProfileGoalCompletions,getProfileStatisticsGrowth,getProfileStatisticsIdentification,getProfileLastActiveSegment,postProfileOverview,getProfilePageviews,getProfilePersonaScores,getProfilePotential,getProfileRelated,getProfileSessions,getProfileStatisticsTotal,postPersonaLock,getPersonaEmpty,deletePersona,postPersona,getPersonaAll,getPersonaDetails,postPersonaUnlock,postUmbracoEngagePagedataCollectEvent,postUmbracoEngagePagedataCollect,getUmbracoEngagePagedataPing,postUmbracoEngagePagedataPing,getMainSwitch,postMainSwitchTurnOff,postMainSwitchTurnOn,postHeatmapsEnd,postHeatmapsGenerateScrollHeatmap,getHeatmapsVariants,postHeatmapsStart,getGoalsAll,getGoalsMain,getGoalsTreeRoot,getGoalsItem,postGoalAll,getGoalAllTypes,getGoalDetails,postGoal,getPermissionsDocumentTypeAll,getPermissionsDocumentType,postPermissionsDocumentType,getDataGenerationLogs,getDataCleanupLastRun,getDataCleanupLogs,getDataCleanupRuns,postCustomerJourneyLock,getCustomerJourneyEmpty,deleteCustomerJourney,postCustomerJourney,getCustomerJourneyAll,getCustomerJourneyDetails,postCustomerJourneyUnlock,getCultures,getContentTypesAll,getContentTypesSegmentedProperty,deleteContentScoringJourney,deleteContentScoringPersona,getContentScoringExportCustomerJourney,getContentScoringExportPersona,getContentScoringAll,postContentScoringSave,getConfiguration,postCockpitAuthGenerateToken,getCockpitAuthDomains,postCockpitDeleteCookie,getCockpitGetAbTests,getCockpitCustomerJourneyAll,postCockpitGoalAll,getCockpitGetPageStats,getCockpitPersonaAll,getCockpitGetUmbracoPageInfo,getCampaigns,deleteCampaignGroup,getCampaignGroup,postCampaignGroup,getCampaignGroupAll,getCampaignGroupUnscored,getCampaignGroupVisitors,postAppliedPersonalizationSegment,getAppliedPersonalizationSegment,deleteAppliedPersonalization,postAppliedPersonalization,getAppliedPersonalizationAll,getAppliedPersonalizationId,deleteAnnotations,postAnnotations,getAnnotationsAll,getAnnotationsEmpty,getAnnotationsGlobal,getAnnotationsPage,getAnalyticsDistinct,postAnalyticsQuery,postAnalyticsRenderedSegments,postAbTestVariantCreate,deleteAbTestVariant,getAbTestVariant,postAbTestVariant,postAbTestVariantDisable,getAbTestVariantAll,getAbTestVariantSegment,postAbTestProject,deleteAbTestProject,getAbTestProject,putAbTestProject,getAbTestProjectAll,getAbTestProjectDetails,getAbTestProjectTreeRoot,getAbTestProjectItem,postAbTestArchive,getAbTestEmpty,postAbTestSegment,deleteAbTest,getAbTest,postAbTest,postAbTestEnd,getAbTestAll,getAbTestPage,postAbTestVariantDetails,getAbTestViewModel,postAbTestRuntimeIndication,postAbTestUnschedule}};
+return {getPackage,getTrafficFilter,deleteTrafficFilter,postTrafficFilter,getTrafficFilterEmpty,getTrafficFilterAll,getSuspiciousActivityOverview,putSuspiciousActivityVisitorsByVisitorIdVisitorType,getStatistics,getStartPageSetupStatus,deleteSegments,getSegments,postSegments,getSegmentsAll,getSegmentsEditableSegments,getSegmentsLocationsData,getSegmentsPreviewableSegments,postSegmentsUpdatePriority,getSegmentsTreeRoot,getSegmentsItem,getSearchTerms,getReportingGenerationStatus,getReportingGoalPersonalizationPerformanceBySegmentId,getReportingSegmentSessionsPersonalizationBySegmentId,getReportingSegmentSessionsPotentialBySegmentId,getReporting,postReportingGenerationStart,postReferralScoringScored,postReferralScoringUnscored,deleteReferralGroup,getReferralGroup,postReferralGroup,getReferralGroupAll,getReferralGroupVisitors,getProfileBotVisitors,postProfileExportCsv,getProfileCustomerJourneyStepScores,getProfileDetails,getProfilePageEvents,getProfileExport,getProfileGoalCompletions,getProfileStatisticsGrowth,getProfileStatisticsIdentification,getProfileLastActiveSegment,postProfileOverview,getProfilePageviews,getProfilePersonaScores,getProfilePotential,getProfileRelated,getProfileSessions,getProfileStatisticsTotal,postPersonaLock,getPersonaEmpty,deletePersona,postPersona,getPersonaAll,getPersonaDetails,postPersonaUnlock,postUmbracoEngagePagedataCollectEvent,postUmbracoEngagePagedataCollect,getUmbracoEngagePagedataPing,postUmbracoEngagePagedataPing,getMainSwitch,postMainSwitchTurnOff,postMainSwitchTurnOn,postHeatmapsEnd,postHeatmapsGenerateScrollHeatmap,getHeatmapsVariants,postHeatmapsStart,getGoalsAll,getGoalsMain,getGoalsTreeRoot,getGoalsItem,postGoalAll,getGoalAllTypes,getGoalDetails,postGoal,getPermissionsDocumentTypeAll,getPermissionsDocumentType,postPermissionsDocumentType,getDataGenerationLogs,getDataCleanupLastRun,getDataCleanupLogs,getDataCleanupRuns,postCustomerJourneyLock,getCustomerJourneyEmpty,deleteCustomerJourney,postCustomerJourney,getCustomerJourneyAll,getCustomerJourneyDetails,postCustomerJourneyUnlock,getCultures,getContentTypesAll,getContentTypesSegmentedProperty,deleteContentScoringJourney,deleteContentScoringPersona,getContentScoringExportCustomerJourney,getContentScoringExportPersona,getContentScoringAll,postContentScoringSave,getConfiguration,postCockpitAuthGenerateToken,getCockpitAuthDomains,postCockpitDeleteCookie,getCockpitGetAbTests,getCockpitCustomerJourneyAll,postCockpitGoalAll,getCockpitGetPageStats,getCockpitPersonaAll,getCockpitGetUmbracoPageInfo,getCampaigns,deleteCampaignGroup,getCampaignGroup,postCampaignGroup,getCampaignGroupAll,getCampaignGroupUnscored,getCampaignGroupVisitors,postAppliedPersonalizationSegment,getAppliedPersonalizationSegment,deleteAppliedPersonalization,postAppliedPersonalization,getAppliedPersonalizationAll,getAppliedPersonalizationId,deleteAnnotations,postAnnotations,getAnnotationsAll,getAnnotationsEmpty,getAnnotationsGlobal,getAnnotationsPage,getAnalyticsDistinct,postAnalyticsQuery,postAnalyticsRenderedSegments,postAnalyticsSegmentInsights,postAbTestVariantCreate,deleteAbTestVariant,getAbTestVariant,postAbTestVariant,postAbTestVariantDisable,getAbTestVariantAll,getAbTestVariantSegment,postAbTestProject,deleteAbTestProject,getAbTestProject,putAbTestProject,getAbTestProjectAll,getAbTestProjectDetails,getAbTestProjectTreeRoot,getAbTestProjectItem,postAbTestArchive,getAbTestEmpty,postAbTestSegment,deleteAbTest,getAbTest,postAbTest,postAbTestEnd,getAbTestAll,getAbTestPage,postAbTestVariantDetails,getAbTestViewModel,postAbTestRuntimeIndication,postAbTestUnschedule}};
 export type GetPackageResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getPackage']>>>
 export type GetTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getTrafficFilter']>>>
 export type DeleteTrafficFilterResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteTrafficFilter']>>>
@@ -5221,6 +5233,7 @@ export type GetAnnotationsPageResult = NonNullable<Awaited<ReturnType<ReturnType
 export type GetAnalyticsDistinctResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAnalyticsDistinct']>>>
 export type PostAnalyticsQueryResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsQuery']>>>
 export type PostAnalyticsRenderedSegmentsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsRenderedSegments']>>>
+export type PostAnalyticsSegmentInsightsResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAnalyticsSegmentInsights']>>>
 export type PostAbTestVariantCreateResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['postAbTestVariantCreate']>>>
 export type DeleteAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['deleteAbTestVariant']>>>
 export type GetAbTestVariantResult = NonNullable<Awaited<ReturnType<ReturnType<typeof getUmbracoEngageManagementAPI>['getAbTestVariant']>>>

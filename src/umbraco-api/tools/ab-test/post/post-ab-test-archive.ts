@@ -10,10 +10,9 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
-// The generated schema marks both query params optional, but the real API
-// treats a missing `unique` as the all-zero guid ("No AbTest exists with key
-// 00000000-...") and a missing `archived` as false (confirmed against Engage
-// 19.0.0-rc2) - both required here so a caller can't unarchive by accident.
+// Both query params are required, so a caller can't unarchive by accident:
+// Engage 19.0.0-rc2 treated a missing `unique` as the all-zero guid and a
+// missing `archived` as false. Engage 19.0.0's spec marks both required too.
 const inputSchema = z.object({
   unique: z
     .uuid()

@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [19.0.0] - 2026-12-10
+
+First stable release on the Umbraco 19 line. It requires Umbraco 19 and Umbraco Engage 19.
+
+### Changed
+
+- CMS tool chaining moves to the stable `@umbraco-cms/mcp-dev@19` (19.0.0), from `^19.0.0-rc.2`, for
+  stdio and the hosted Worker.
+- Generated from and tested against stable Umbraco 19.0.0 and Umbraco Engage 19.0.0 (was 19.0.0-rc2).
+  Umbraco Engage 19.0.0-rc2 is still supported.
+- `post-ab-test-end`: Engage 19.0.0 requires `onCompleteAction`. The tool keeps it optional and sends
+  `Nothing` (leave the page content untouched) when it's omitted.
+
+### Fixed
+
+- `get-content-scoring-export-customer-journey` returns the CSV export again on Engage 19.0.0. Engage
+  19.0.0-rc2 answered it with a 500 ("A CSV record must contain at least one field").
+
 ## [19.0.0-beta.3] - 2026-12-06
 
 ### Changed

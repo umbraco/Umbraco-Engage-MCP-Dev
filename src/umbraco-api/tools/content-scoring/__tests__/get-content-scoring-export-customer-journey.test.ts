@@ -1,33 +1,29 @@
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
+  createSnapshotResult,
 } from "./setup.js";
 import tool from "../get/get-content-scoring-export-customer-journey.js";
+import { normalizeVolatileFields } from "../../../../testing/normalize-volatile-fields.js";
 
-/**
- * KNOWN BUG in Umbraco Engage 19.0.0-rc2 - documented here, not worked around.
- *
- * On Engage 18 this endpoint returned the CSV export as plain text (on a
- * fresh instance just the header row), and this test snapshotted it. On
- * Engage 19.0.0-rc2 the same request, against the same kind of fresh demo
- * site, fails inside Engage itself: the server answers a 500 with
- * "System.InvalidOperationException: A CSV record must contain at least one
- * field." thrown by CsvHelper from Umbraco.Engage.Infrastructure's
- * CsvService.ExportToStream. Nothing in the request can avoid it (the
- * endpoint takes no parameters).
- *
- * The test pins that real response so CI stays meaningful: when Engage fixes
- * the export, this test fails and should go back to snapshotting the CSV
- * (see git history for the Engage 18 version).
- */
+// The tool declares no input params (`z.object({})`) and the endpoint always
+// succeeds — verified empirically it returns a CSV export as plain text
+// (structuredContent is the raw CSV string, not an object; the generated
+// output schema's `zod.instanceof(File)` doesn't reflect what the handler
+// actually returns to the MCP client). On a fresh instance with no scored
+// customer-journey documents, this is just the header row with no data rows,
+// which is stable across runs — no volatile fields (dates/ids) appear in this
+// response, but `normalizeVolatileFields` is still applied defensively in
+// case a data row is ever present when this runs against a seeded instance.
 describe("get-content-scoring-export-customer-journey", () => {
   setupTestEnvironment();
 
-  it("documents Engage 19.0.0-rc2's 500 from the customer journey CSV export (known bug)", async () => {
+  it("returns the customer journey content scoring CSV export", async () => {
     const result = await tool.handler({}, createMockRequestHandlerExtra());
 
-    expect(result.isError).toBe(true);
-    const text = result.content.map((c) => ("text" in c ? c.text : "")).join("\n");
-    expect(text).toContain("A CSV record must contain at least one field");
+    expect(result.isError).toBeFalsy();
+    expect(
+      normalizeVolatileFields(createSnapshotResult(result))
+    ).toMatchSnapshot();
   });
 });
