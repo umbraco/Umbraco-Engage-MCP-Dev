@@ -127,16 +127,16 @@ stages:
             version=$(node -p "require('./package.json').version")
 
             # Determine release channel from the version suffix, and publish under
-            # the matching lts-18 dist-tag: this is the Umbraco 18 line, so it must
+            # the matching sts-18 dist-tag: this is the Umbraco 18 line, so it must
             # never claim alpha/beta/rc/latest, which belong to v19/main (Umbraco 19).
             if [[ "${version}" == *"alpha"* ]]; then
-              tag="lts-18-alpha"
+              tag="sts-18-alpha"
             elif [[ "${version}" == *"beta"* ]]; then
-              tag="lts-18-beta"
+              tag="sts-18-beta"
             elif [[ "${version}" == *"rc"* ]]; then
-              tag="lts-18-rc"
+              tag="sts-18-rc"
             else
-              tag="lts-18"
+              tag="sts-18"
             fi
 
             echo "Publishing version ${version} to MyGet ($(myGetRegistry)) with tag ${tag}"
@@ -184,16 +184,16 @@ stages:
             version=$(node -p "require('./package.json').version")
 
             # Determine release channel from version. This is the Umbraco 18 line,
-            # so publish under lts-18 dist-tags and never claim alpha/beta/rc/latest,
+            # so publish under sts-18 dist-tags and never claim alpha/beta/rc/latest,
             # which belong to v19/main (Umbraco 19).
             if [[ "${version}" == *"alpha"* ]]; then
-              channel="lts-18-alpha"
+              channel="sts-18-alpha"
             elif [[ "${version}" == *"beta"* ]]; then
-              channel="lts-18-beta"
+              channel="sts-18-beta"
             elif [[ "${version}" == *"rc"* ]]; then
-              channel="lts-18-rc"
+              channel="sts-18-rc"
             else
-              channel="lts-18"
+              channel="sts-18"
             fi
 
             echo "Publishing version ${version} with tag ${channel}"
