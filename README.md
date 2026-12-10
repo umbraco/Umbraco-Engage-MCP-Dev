@@ -21,11 +21,11 @@ Install the line that matches your Umbraco major:
 
 | Umbraco | Package version | Source branches |
 |---|---|---|
-| 19 (with Umbraco Engage 19.0.0-rc2 or later) | `19.0.0-beta.x` (npm `beta` dist-tag) | `v19/main`, `v19/dev` |
+| 19 (with Umbraco Engage 19) | `19.x` | `v19/main`, `v19/dev` |
 | 18 (with Umbraco Engage 18.2.0 or later) | `18.x` | `v18/main`, `v18/dev` |
 | 17 (with Umbraco Engage 17.x) | `17.x` | `main`, `dev` |
 
-Umbraco 19 isn't released as stable yet, so the Umbraco 19 line is published as `19.0.0-beta.x` under the `beta` dist-tag and needs Umbraco Engage 19.0.0-rc2 or later. Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
+The Umbraco 19 line needs Umbraco Engage 19 (19.0.0-rc2 or later). Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
 
 The server checks the connected Umbraco's major version at startup and blocks the first tool call with a warning if it doesn't match. Set `UMBRACO_EXPECTED_MAJOR` only to override that deliberately.
 

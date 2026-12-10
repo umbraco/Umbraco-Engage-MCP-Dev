@@ -10,9 +10,8 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
-// The generated schema marks `unique` optional, but the real API treats a
-// missing one as the all-zero guid (confirmed against Engage 19.0.0-rc2) -
-// required here so a caller gets a schema error instead.
+// `unique` is required, so a caller gets a schema error instead of Engage
+// 19.0.0-rc2's all-zero-guid fallback. Engage 19.0.0's spec marks it required too.
 const inputSchema = z.object({
   unique: z
     .uuid()

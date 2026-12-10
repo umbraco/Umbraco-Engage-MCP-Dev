@@ -18,7 +18,7 @@ exports[`get-package returns Umbraco Engage package information 1`] = `
     "licenseStatus": "Valid",
     "monthlyPageviewLimit": 2147483647,
     "tierName": "Unknown",
-    "version": "19.0.0-rc2+c2f6ad3",
+    "version": "19.0.0+982434a",
     "whitelistedDomainRegexes": [
       "^localhost$",
       "^.*\\.local$",
