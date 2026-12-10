@@ -158,9 +158,9 @@ Custom fields defined in `config/server-config.ts`.
 
 ## PR / CI Workflow
 
-`dev` is the base branch — always work via a branch off `dev` + PR into `dev`, never push directly to `dev`. Create a branch, push it, open a PR, and let `.github/workflows/test.yml` run before merging. (`main` stays at GitHub's default and receives periodic release merges from `dev`, mirroring `umbraco-mcp-dev-cms`'s `v17/dev` model.)
+`v17/dev` is the base branch for this line — always work via a branch off `v17/dev` + PR into `v17/dev`, never push directly to `v17/dev`. Create a branch, push it, open a PR, and let `.github/workflows/test.yml` run before merging. `v17/main` receives periodic release merges from `v17/dev`, mirroring `umbraco-mcp-dev-cms`'s `v17/dev` model.
 
-This is the Umbraco 17 line. The Umbraco 18 line lives on `v18/main` (releases) and `v18/dev` (integration) and never merges into `main`/`dev` - the reverse of the CMS, Forms and Automate MCPs, whose `main`/`dev` carry the newest major. Releases from `main` publish under the `lts-17`, `lts-17-beta`, `lts-17-alpha` and `lts-17-rc` npm dist-tags and are never marked latest on GitHub; `latest`/`beta`/`alpha`/`rc` belong to `v18/main`. `.github/dependabot.yml` is read only from `main`, so it also carries the `v18/dev` entries.
+This is the Umbraco 17 line, on `v17/main` (releases) and `v17/dev` (integration). As in the CMS, Forms and Automate MCPs, `main`/`dev` carry the newest Umbraco major (19); Umbraco 18 lives on `v18/main`/`v18/dev`. The lines never merge into each other. Releases from `v17/main` publish under the `lts-17`, `lts-17-beta`, `lts-17-alpha` and `lts-17-rc` npm dist-tags and are never marked latest on GitHub; `latest`/`beta`/`alpha`/`rc` belong to `main`. `.github/dependabot.yml` is read only from the default branch (`main`), so the `v17/dev` entries live there.
 
 Whenever you open a new PR or push updates to an existing one, do NOT consider the task done at push time. Watch the CI checks and fix any failures automatically:
 
@@ -274,7 +274,7 @@ as in the CMS repos: newer 1.0.x releases drop the Inspector's proxy settings on
 never reconnect.
 
 - `@umbraco-cms/mcp-dev` is a **devDependency**: only the Worker bundle uses it, and wrangler builds
-  that from a checkout. Keep its major on this line's Umbraco major (`^17` here on `dev`, `^18` on `v18/dev`).
+  that from a checkout. Keep its major on this line's Umbraco major (`^17` here on `v17/dev`, `^18` on `v18/dev`, `^19` on `dev`).
 - It must share **one copy** of `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` with
   this package. The hosted library puts the signed-in user's token on its SDK client; a second,
   nested SDK copy under `mcp-dev` would send every CMS call without it. After bumping either,

@@ -2,9 +2,9 @@ name: Test
 
 on:
   push:
-    branches: [dev, main]
+    branches: [v17/dev, v17/main]
   pull_request:
-    branches: [dev, main]
+    branches: [v17/dev, v17/main]
 
 jobs:
   test:
