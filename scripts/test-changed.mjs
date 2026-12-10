@@ -58,7 +58,7 @@ function refExists(ref) {
  * Resolve the diff base to compare HEAD against. Prefers the PR's actual
  * base branch (GITHUB_BASE_REF, set by GitHub Actions on pull_request
  * events) so the "changed files" set matches what the PR will merge. Falls
- * back to this repo's gitflow integration branch, dev, then main (main is
+ * back to this repo's gitflow integration branch, v17/dev, then v17/main (v17/main is
  * reserved for release PRs).
  */
 function resolveDiffBase() {
@@ -66,7 +66,7 @@ function resolveDiffBase() {
   if (process.env.GITHUB_BASE_REF) {
     candidates.push(`origin/${process.env.GITHUB_BASE_REF}`);
   }
-  candidates.push("origin/dev", "dev", "origin/main", "main");
+  candidates.push("origin/v17/dev", "v17/dev", "origin/v17/main", "v17/main");
 
   for (const candidate of candidates) {
     if (refExists(candidate)) {

@@ -75,12 +75,12 @@ stages:
         artifact: 'npm-package'
 
 # Runs in parallel with the build and gates both release stages: a failed SBOM (e.g. a license policy
-# violation) must stop a publish. Runs on main, or on any branch when sbom_generate is set (a forced run
+# violation) must stop a publish. Runs on v17/main, or on any branch when sbom_generate is set (a forced run
 # is also flagged isLatest in Dependency-Track).
 - stage: GenerateSBOM
   displayName: Generate SBOM
   dependsOn: []
-  condition: or(eq(variables['Build.SourceBranch'], 'refs/heads/main'), eq('${{ parameters.sbom_generate }}', 'true'))
+  condition: or(eq(variables['Build.SourceBranch'], 'refs/heads/v17/main'), eq('${{ parameters.sbom_generate }}', 'true'))
   jobs:
   - job: GenerateSBOM
     displayName: Generate SBOM
@@ -93,7 +93,7 @@ stages:
 
 - stage: Deploy_Prerelease
   displayName: Prerelease (MyGet)
-  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/v17/main'))
   dependsOn:
     - BuildAndTest
     - GenerateSBOM
@@ -126,7 +126,7 @@ stages:
 
             # Determine release channel from the version suffix, and publish under
             # the matching lts-17 dist-tag: this is the Umbraco 17 line, so it must
-            # never claim alpha/beta/rc/latest, which belong to v18/main (Umbraco 18).
+            # never claim alpha/beta/rc/latest, which belong to main (the newest Umbraco major).
             if [[ "${version}" == *"alpha"* ]]; then
               tag="lts-17-alpha"
             elif [[ "${version}" == *"beta"* ]]; then
@@ -147,7 +147,7 @@ stages:
 
 - stage: Deploy_Npm
   displayName: Npm release
-  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/v17/main'))
   dependsOn:
     - BuildAndTest
     - GenerateSBOM
@@ -183,7 +183,7 @@ stages:
 
             # Determine release channel from version. This is the Umbraco 17 line,
             # so publish under lts-17 dist-tags and never claim alpha/beta/rc/latest,
-            # which belong to v18/main (Umbraco 18).
+            # which belong to main (the newest Umbraco major).
             if [[ "${version}" == *"alpha"* ]]; then
               channel="lts-17-alpha"
             elif [[ "${version}" == *"beta"* ]]; then
@@ -208,7 +208,7 @@ stages:
 #
 # - stage: Deploy_MCP_Registry
 #   displayName: MCP Registry release
-#   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+#   condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/v17/main'))
 #   dependsOn:
 #     - Deploy_Npm
 #   jobs:

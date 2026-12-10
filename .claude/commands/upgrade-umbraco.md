@@ -24,7 +24,7 @@ ARGUMENTS: $ARGUMENTS
 ### 1. Set up an isolated worktree
 
 ```bash
-git worktree add .claude/worktrees/upgrade-umbraco-<version> -b chore/upgrade-umbraco-<version> dev
+git worktree add .claude/worktrees/upgrade-umbraco-<version> -b v17/chore/upgrade-umbraco-<version> origin/v17/dev
 cd .claude/worktrees/upgrade-umbraco-<version>
 npm install
 npm run compile   # confirm a clean baseline before changing anything
@@ -149,7 +149,7 @@ When tests are green (or only have snapshot diffs), summarize:
 - Modified response schemas worth flagging (deprecated fields, additive fields)
 - List of tests with snapshot drift the user should review
 
-Then follow this repo's PR / CI Workflow (CLAUDE.md): push the branch, open a PR against `dev`, and watch `.github/workflows/test.yml` to green before reporting done.
+Then follow this repo's PR / CI Workflow (CLAUDE.md): push the branch, open a PR against `v17/dev`, and watch `.github/workflows/test.yml` to green before reporting done.
 
 ## Common pitfalls
 
