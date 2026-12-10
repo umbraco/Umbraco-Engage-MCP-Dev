@@ -1,71 +1,98 @@
 import { jest } from "@jest/globals";
-import { randomUUID } from "node:crypto";
-import { setupTestEnvironment, createMockRequestHandlerExtra } from "./setup.js";
-import postAbTestStartTool from "../post/post-ab-test-start.js";
-import postAbTestEndTool from "../post/post-ab-test-end.js";
+import {
+  setupTestEnvironment,
+  createMockRequestHandlerExtra,
+  createSnapshotResult,
+} from "./setup.js";
 import postAbTestArchiveTool from "../post/post-ab-test-archive.js";
-import getAbTestTool from "../get/get-ab-test.js";
+import postAbTestStartTool from "../post/post-ab-test-start.js";
+import postAbTestStopTool from "../post/post-ab-test-stop.js";
+import getAbTestViewModelTool from "../get/get-ab-test-view-model.js";
 import { AbTestBuilder } from "./helpers/ab-test-builder.js";
 import { disconnectChainedCms } from "../../../../testing/content-page-fixture.js";
 
 jest.setTimeout(60000);
 
-type Validation = { isValid: boolean; errors: string[] | null };
+const TEST_NON_EXISTENT_UNIQUE = "00000000-0000-0000-0000-000000000000";
 
 describe("post-ab-test-archive", () => {
   setupTestEnvironment();
+
+  let builder: AbTestBuilder | undefined;
+
+  afterEach(async () => {
+    if (builder) await builder.delete();
+    builder = undefined;
+  });
 
   afterAll(async () => {
     await disconnectChainedCms();
   }, 30000);
 
-  it("archives a stopped test and restores it again", async () => {
-    const builder = await new AbTestBuilder().create();
+  it("archives and unarchives a stopped test", async () => {
+    // Only Stopped/Completed tests can be archived, and Engage only deletes
+    // Draft/Scheduled tests - so the stopped test this builds is left behind
+    // (builder.delete() still removes its content page), the same accepted
+    // leftover as post-ab-test-stop's own tests.
+    builder = await new AbTestBuilder().create();
     const context = createMockRequestHandlerExtra();
+    const unique = builder.getUnique();
+    const pageUnique = builder.getPageKey();
     await postAbTestStartTool.handler(
-      { unique: builder.getUnique(), startTime: undefined, pageUnique: builder.getPageKey(), secondVariantPageUnique: undefined },
+      { unique, startTime: undefined, pageUnique, secondVariantPageUnique: undefined },
       context,
     );
-    await postAbTestEndTool.handler(
-      { unique: builder.getUnique(), status: "Stopped", winnerKey: undefined, onCompleteAction: undefined },
+    await postAbTestStopTool.handler(
+      { unique, endTime: undefined, isCompleted: undefined, pageUnique, secondVariantPageUnique: undefined },
       context,
     );
 
-    const archived = await postAbTestArchiveTool.handler({ unique: builder.getUnique(), archived: true }, context);
-    expect(archived.isError).toBeFalsy();
-    expect((archived.structuredContent as Validation).isValid).toBe(true);
-    const afterArchive = await getAbTestTool.handler({ id: builder.getId() }, context);
-    expect((afterArchive.structuredContent as { isArchived: boolean }).isArchived).toBe(true);
+    const result = await postAbTestArchiveTool.handler({ unique, archived: true }, context);
+    expect(createSnapshotResult(result)).toMatchSnapshot();
 
-    const restored = await postAbTestArchiveTool.handler({ unique: builder.getUnique(), archived: false }, context);
-    expect((restored.structuredContent as Validation).isValid).toBe(true);
-    const afterRestore = await getAbTestTool.handler({ id: builder.getId() }, context);
-    expect((afterRestore.structuredContent as { isArchived: boolean }).isArchived).toBe(false);
+    const archived = await getAbTestViewModelTool.handler({ unique }, context);
+    expect(
+      (archived.structuredContent as { test: { isArchived: boolean } }).test.isArchived,
+    ).toBe(true);
 
-    await builder.delete();
+    const restored = await postAbTestArchiveTool.handler({ unique, archived: false }, context);
+    expect((restored.structuredContent as { isValid: boolean }).isValid).toBe(true);
+    const unarchived = await getAbTestViewModelTool.handler({ unique }, context);
+    expect(
+      (unarchived.structuredContent as { test: { isArchived: boolean } }).test.isArchived,
+    ).toBe(false);
   });
 
-  it("refuses to archive a test that is not Stopped or Completed", async () => {
-    const builder = await new AbTestBuilder().create();
+  it("rejects archiving a Draft test", async () => {
+    builder = await new AbTestBuilder().create();
     const context = createMockRequestHandlerExtra();
 
-    const result = await postAbTestArchiveTool.handler({ unique: builder.getUnique(), archived: true }, context);
+    const result = await postAbTestArchiveTool.handler(
+      { unique: builder.getUnique(), archived: true },
+      context,
+    );
 
     expect(result.isError).toBeFalsy();
-    const validation = result.structuredContent as Validation;
-    expect(validation.isValid).toBe(false);
-    expect(validation.errors?.join(" ")).toContain("'Completed' or 'Stopped'");
-
-    await builder.delete();
+    expect(result.structuredContent).toEqual({
+      isValid: false,
+      warnings: [],
+      errors: ["Only AbTests with status 'Completed' or 'Stopped' can be archived."],
+    });
   });
 
-  it("reports a non-existent unique in the validation result", async () => {
+  it("returns an invalid result for a non-existent unique", async () => {
     const context = createMockRequestHandlerExtra();
 
-    const result = await postAbTestArchiveTool.handler({ unique: randomUUID(), archived: true }, context);
+    const result = await postAbTestArchiveTool.handler(
+      { unique: TEST_NON_EXISTENT_UNIQUE, archived: true },
+      context,
+    );
 
-    const validation = result.structuredContent as Validation;
-    expect(validation.isValid).toBe(false);
-    expect(validation.errors?.join(" ")).toContain("No AbTest exists");
+    expect(result.isError).toBeFalsy();
+    expect(result.structuredContent).toEqual({
+      isValid: false,
+      warnings: [],
+      errors: [`No AbTest exists with key ${TEST_NON_EXISTENT_UNIQUE}.`],
+    });
   });
 });

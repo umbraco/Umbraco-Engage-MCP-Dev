@@ -111,7 +111,6 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
         name: params.name,
         description: null,
         createdByUmbracoUserName: null,
-        isArchived: false,
         testType: params.testType,
         startTime: null,
         endTime: null,
@@ -129,6 +128,8 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
         contentTypes: [],
         winner: null,
         isCompleted: false,
+        // Required since Engage 19; a test built here is never archived.
+        isArchived: false,
         completedOn: null,
         completedByUmbracoUserKey: null,
         stoppedByUmbracoUserKey: null,
@@ -136,10 +137,9 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
         baselineConversionRate: params.baselineConversionRate,
         viableVisitorThreshold: null,
         previewNodeKey: null,
-        // Required by Engage 17.5's model. Not exposed as an input: POST
-        // /ab-test doesn't persist it (checked against Engage 18.2.0, which
-        // shares this model - a test saved with 'Publish' or 'Draft' reads
-        // back as 'Nothing').
+        // Required by Engage 18's model. Not exposed as an input: POST
+        // /ab-test doesn't persist it (checked against 18.2.0 - a test saved
+        // with 'Publish' or 'Draft' reads back as 'Nothing').
         onCompleteAction: "Nothing",
       },
       indication: null,

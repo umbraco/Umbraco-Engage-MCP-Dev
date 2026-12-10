@@ -6,23 +6,47 @@ This file provides guidance to Claude Code (claude.ai/code) when working on the 
 
 An MCP server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/), built from the `@umbraco-cms/mcp-template` starter kit.
 
-**Minimum Umbraco Engage: 17.6.0.** Compared with 17.2.1 (the version this line was generated
-against before), Engage 17.5.0 brought 17.x's Management API in line with Engage 18.2.0: A/B tests
-reference goals and projects by `goalKey`/`projectKey` (plus a required `onCompleteAction`), A/B
-page variants need `nodeKey`/`contentTypeKey`, applied personalization references `segmentKey`, `GET
-/content-types/segmented-property` returns an object, and `GET /ab-test/preview-url` and `DELETE
-/segments/delete-segment-content` were removed. The tools on this line follow that API, so
-`post-ab-test`, `post-applied-personalization` and friends fail against Engage 17.2.x. 17.3.x/17.4.x
-weren't checked, so treat 17.5.0 as the floor for the A/B and personalization tools.
+## Branches
 
-Engage 17.6.0 then removed `GET /add-ons` and the `/preview/start` and `/preview/end` endpoints (heatmap
-preview moved to `/heatmaps/start` and `/heatmaps/end`, deliberately not exposed as tools: they only
-toggle a backoffice preview mode), moved user-group permissions into Umbraco's own user-group verbs (the
-`/permissions/user-group` endpoints stay in the spec but return 404), made `isArchived` required on A/B
-tests, added `POST /ab-test/archive`, `/end` and `/unschedule`, and added configuration fields
-(`isDataGenerationTimeAutomatic`, `resolvedDataGenerationTime`, `queryCommandTimeout`,
-`profileBuildCommandTimeout`; `dataGenerationTime` is null when automatic). Those tools and fields need
-17.6.0, so that is the minimum now.
+| Umbraco | Branches | Package version | npm dist-tags |
+|---------|----------|-----------------|---------------|
+| **19** | **`main` (releases), `dev` (integration)** | **19.x** | **`latest`**, `beta`, `rc`, `alpha` |
+| 18 | `v18/main` (releases), `v18/dev` (integration) | 18.x | `sts-18`, `sts-18-beta`, ... |
+| 17 | `v17/main` (releases), `v17/dev` (integration) | 17.x | `lts-17`, `lts-17-beta`, ... |
+
+This is the Umbraco 19 line: Umbraco 19 + Umbraco Engage 19.x, generated from Umbraco 19's
+`/umbraco/openapi/engage-management.json` (OpenAPI 3.1, the same path as on 18). The chained CMS MCP is
+`@umbraco-cms/mcp-dev@19`,
+and `UMBRACO_TARGET_MAJOR` (`src/config/umbraco-target.generated.ts`, stamped by `npm run generate`) is
+`"19"`. Feature branches come off `dev`; Umbraco 19 work never merges into `v18/*` or `v17/*`,
+and the other lines' work never merges into `main`/`dev`. The SDK packages aren't versioned per Umbraco
+major, so all lines stay on the same `1.1.x`.
+
+19.0.0 is the first stable release on this line (19.0.0-beta.1 to beta.3 came before it under `beta`).
+The pipeline picks the npm dist-tag from the version suffix, so a stable 19.x publishes under `latest`.
+19.0.0 was released from the former `v19/main` branch; the 19 line moved onto `main`/`dev` after it.
+The older lines publish under `sts-18*` (18, from `v18/main`) and `lts-17*` (17, from `v17/main`), with
+`--latest=false` on their GitHub releases.
+
+**Minimum Umbraco Engage: 19.0.0-rc2.** This line is generated from Engage 19.0.0-rc2's spec. Engage
+19.0.0-rc1 differs from it: rc1 still has the `pageviewsBot` analytics metric/column and the
+`useLegacySegmentNames` setting, and has no `POST /analytics/rendered-segments`. A prerelease sorts
+below its release, so the minimum names the RC: `19.0.0` would refuse rc2. Compared with Engage 18.2,
+Engage 19 removed `GET /add-ons`, the `/permissions/user-group` endpoints and `/preview/start|end`,
+added A/B test archive/end/unschedule, rendered segments, heatmap start/end, editable segments, the
+cockpit and the start-page setup status, and changed 36 schemas (among them `isArchived` on A/B tests
+and a nested `paging` object on the analytics query). The 18.0/18.1/18.2 notes live on `v18/dev`.
+Engage 19.0.0 (stable) made the A/B archive/end/unschedule query params required, among them
+`onCompleteAction` on end (`post-ab-test-end` keeps it optional and sends `Nothing` when omitted), made
+the analytics query's `realtime` optional, and added `POST /analytics/segment-insights`, which has no tool
+yet. None of that breaks rc2, so the minimum stays at rc2.
+When upgrading, check the new release's spec against the previous one, not only the major.
+
+Two groups of new Engage 19 endpoints have no tools, on purpose: `POST /heatmaps/start|end` only set
+or clear a `UMB_PREVIEW` cookie on the HTTP response (nothing changes on the server, so a tool would
+do nothing), and the five `/cockpit/*` endpoints reject the API user's bearer token - they need an
+`engage_cockpit_session` cookie from the cockpit-auth token exchange, which the generated client
+doesn't do.
 
 `MIN_ENGAGE_VERSION` in `src/config/engage-version.ts` enforces this minimum at runtime. At startup
 (`src/index.ts`, after the CLI commands, only with client credentials) the server reads the installed
@@ -32,6 +56,11 @@ returns an error naming the required version (`src/config/engage-version-guard.t
 can't be read, nothing is blocked. **Raise `MIN_ENGAGE_VERSION` whenever an alignment with a newer
 Engage changes the API**, and re-derive `VERSION_SENSITIVE_TOOLS` from that alignment's tools/list
 diff (the tools whose input or output schema changed).
+
+**Branch layout matches the CMS, Forms and Automate MCPs:** the newest Umbraco major (19) is on
+`main`/`dev`, Umbraco 18 on `v18/main`/`v18/dev` and Umbraco 17 on `v17/main`/`v17/dev`.
+`.github/dependabot.yml` is read only from the default branch (`main`), so it carries the entries for
+`v18/dev` and `v17/dev` too.
 
 ## Commands
 
@@ -96,6 +125,7 @@ tests/
 | `UMBRACO_CLIENT_ID` | `--umbraco-client-id` | OAuth client ID |
 | `UMBRACO_CLIENT_SECRET` | `--umbraco-client-secret` | OAuth client secret |
 | `UMBRACO_BASE_URL` | `--umbraco-base-url` | Umbraco instance URL |
+| `UMBRACO_EXPECTED_MAJOR` | `--umbraco-expected-major` | Override the Umbraco major the startup version check expects (normally unset) |
 | `UMBRACO_TOOL_MODES` | `--umbraco-tool-modes` | Comma-separated modes |
 | `UMBRACO_INCLUDE_SLICES` | `--umbraco-include-slices` | Include only these slices |
 | `UMBRACO_EXCLUDE_SLICES` | `--umbraco-exclude-slices` | Exclude these slices |
@@ -158,9 +188,7 @@ Custom fields defined in `config/server-config.ts`.
 
 ## PR / CI Workflow
 
-`dev` is the base branch — always work via a branch off `dev` + PR into `dev`, never push directly to `dev`. Create a branch, push it, open a PR, and let `.github/workflows/test.yml` run before merging. (`main` stays at GitHub's default and receives periodic release merges from `dev`, mirroring `umbraco-mcp-dev-cms`'s `v17/dev` model.)
-
-This is the Umbraco 17 line. The Umbraco 18 line lives on `v18/main` (releases) and `v18/dev` (integration) and never merges into `main`/`dev` - the reverse of the CMS, Forms and Automate MCPs, whose `main`/`dev` carry the newest major. Releases from `main` publish under the `lts-17`, `lts-17-beta`, `lts-17-alpha` and `lts-17-rc` npm dist-tags and are never marked latest on GitHub; `latest`/`beta`/`alpha`/`rc` belong to `v18/main`. `.github/dependabot.yml` is read only from `main`, so it also carries the `v18/dev` entries.
+`dev` is the base branch — always work via a branch off `dev` + PR into `dev`, never push directly to `dev`. Create a branch, push it, open a PR, and let `.github/workflows/test.yml` run before merging. `main` (GitHub's default branch) receives periodic release merges from `dev`; a version bump landing on it tags a release (`release-tag.yml`) and publishes (`build/azure-pipelines.yml`).
 
 Whenever you open a new PR or push updates to an existing one, do NOT consider the task done at push time. Watch the CI checks and fix any failures automatically:
 
@@ -174,16 +202,16 @@ Treat a CI failure the same as a local test failure — it's a real regression t
 
 ## Demo Site Setup
 
-Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 17.6.0 + Umbraco.Cms.DevelopmentMode.Backoffice 17.6.0 + Umbraco.Engage 17.6.0 — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
+Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 19.0.0 + Umbraco.Cms.DevelopmentMode.Backoffice 19.0.0 + Umbraco.Engage 19.0.0 on `net11.0`, so it needs the .NET 11 SDK — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
 
-After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
+After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string - give the Umbraco 19 site its **own** database (e.g. `umbraco-engage-mcp-v19`): Umbraco can't migrate down, so never point it at a database an Umbraco 17 or 18 site has used, or the reverse (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
 
 CI (`.github/workflows/test.yml`) does this from scratch on every push/PR: boots a SQL Server service container, bootstraps `demo-site/` from the template, creates the database and the API user, generates Engage's reporting tables (a brand-new install has never run that background job, and several tools query those tables unconditionally), then runs the integration suite collection-by-collection — each collection in its own `jest` process, to avoid a single long-lived process accumulating enough heap across ~35 collections' worth of real API calls to OOM. Before Umbraco starts, a separate "Run unit tests" step runs the unit tests outside the tool collections (`src/__tests__`, `src/config/__tests__`); `src/testing/__tests__` needs a live Umbraco and is not run in CI.
 
 If you ever need to rebuild `demo-site-template/` from scratch instead (e.g. bumping the Umbraco/Engage version), the original manual steps were:
 
-1. **`demo-site/demo-site.csproj`** — `Microsoft.NET.Sdk.Web`, `net10.0`, referencing:
-   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Core` → `Umbraco.Cms.Web.Website` dependency range; `17.6.0` paired with `Umbraco.Engage 17.6.0` is confirmed working). Use exactly `17.6.0` — the `get-package` integration test's checked-in snapshot expects `version: "17.6.0+048f859"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
+1. **`demo-site/demo-site.csproj`** — `Microsoft.NET.Sdk.Web`, `net11.0`, referencing:
+   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `19.0.0` paired with `Umbraco.Engage 19.0.0` is confirmed working). Use exactly `19.0.0` — the `get-package` integration test's checked-in snapshot expects `version: "19.0.0+982434a"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
    - `Umbraco.Cms.DevelopmentMode.Backoffice` (same version)
    - `Umbraco.Engage` — do **not** add the `Clean` starter-kit package alongside it unless you pin a `Clean` version whose own `Umbraco.Cms.Web.Website` dependency matches (mismatched ranges cause an `NU1107` version-conflict restore failure)
 2. **`Program.cs`** — copy the minimal `CreateUmbracoBuilder().AddBackOffice().AddWebsite().AddComposers().Build()` pattern from a sibling `umbraco-mcp-*` repo's `demo-site/Program.cs`
@@ -207,7 +235,7 @@ Integration tests and the `.mcp.json` server both require an API user in Umbraco
 NODE_TLS_REJECT_UNAUTHORIZED=0 node scripts/create-api-user.mjs https://localhost:44448 admin@admin.com 1234567890
 ```
 
-This script was copied from `umbraco-mcp-dev-cms/scripts/`. **Check the hardcoded Swagger OAuth `redirect_uri` before reusing it against a different Umbraco version** — it must match the `umbraco-swagger` OpenIddict client's registered redirect URI for your installed CMS version (query `SELECT ClientId, RedirectUris FROM umbracoOpenIddictApplications` in the demo-site's DB to confirm; this changed from `/umbraco/openapi/oauth2-redirect.html` to `/umbraco/swagger/oauth2-redirect.html` between versions).
+This script was copied from `umbraco-mcp-dev-cms/scripts/`. **Check the hardcoded Swagger OAuth `redirect_uri` before reusing it against a different Umbraco version** — it must match the `umbraco-swagger` OpenIddict client's registered redirect URI for your installed CMS version (query `SELECT ClientId, RedirectUris FROM umbracoOpenIddictApplications` in the demo-site's DB to confirm): `/umbraco/openapi/oauth2-redirect.html` on Umbraco 18 and 19 (this line), `/umbraco/swagger/oauth2-redirect.html` on Umbraco 17 (`main`/`dev`).
 
 **Fallback: manually via the Umbraco backoffice UI** (Settings > Users > Create > API User) if the script's OAuth flow doesn't match your version — grant the user appropriate permissions for the APIs being tested, then set the same Client ID/Secret above.
 
@@ -226,7 +254,7 @@ See the [SDK docs](../packages/mcp-server-sdk/README.md) and the published [Tool
 ## API Client
 
 Uses Orval to generate typed client from OpenAPI spec:
-1. Configure `orval.config.ts` with the Swagger URL
+1. `orval.config.ts` reads the spec from `UMBRACO_BASE_URL` in `.env` (`/umbraco/openapi/engage-management.json` on Umbraco 18 and 19)
 2. Run `npm run generate`
 3. Client and Zod schemas generated to `src/umbraco-api/api/generated/`
 
@@ -251,7 +279,7 @@ The Cloudflare Worker entry point for hosted deployment. Key configuration:
 
 ### CMS chaining
 
-stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@17` subprocess (`config/mcp-servers.ts`); a
+stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@19` subprocess (`config/mcp-servers.ts`); a
 Worker can't spawn one, so `worker.ts` chains `@umbraco-cms/mcp-dev` **in-process** with
 `registerChainedTools` from `@umbraco-cms/mcp-hosted`. Same `cms--` prefix, and admin
 readonly/mode/slice settings apply to them too. CMS calls use the signed-in user's token.
@@ -274,7 +302,7 @@ as in the CMS repos: newer 1.0.x releases drop the Inspector's proxy settings on
 never reconnect.
 
 - `@umbraco-cms/mcp-dev` is a **devDependency**: only the Worker bundle uses it, and wrangler builds
-  that from a checkout. Keep its major on this line's Umbraco major (`^17` here on `dev`, `^18` on `v18/dev`).
+  that from a checkout. Keep its major on this line's Umbraco major (`^19` here on `dev`, `^18` on `v18/dev`, `^17` on `v17/dev`).
 - It must share **one copy** of `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` with
   this package. The hosted library puts the signed-in user's token on its SDK client; a second,
   nested SDK copy under `mcp-dev` would send every CMS call without it. After bumping either,

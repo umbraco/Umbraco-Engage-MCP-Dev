@@ -71,7 +71,6 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
       name: null,
       description: null,
       createdByUmbracoUserName: null,
-      isArchived: false,
       testType: params.testType,
       startTime: null,
       endTime: null,
@@ -82,6 +81,8 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
       contentTypes: [],
       winner: null,
       isCompleted: false,
+      // Required since Engage 19; a test built here is never archived.
+      isArchived: false,
       completedOn: null,
       completedByUmbracoUserKey: null,
       stoppedByUmbracoUserKey: null,

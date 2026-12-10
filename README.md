@@ -5,8 +5,8 @@
 An MCP (Model Context Protocol) server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/) that enables AI-powered marketing, analytics, and personalization workflows. It provides comprehensive access to the Umbraco Engage Management API, allowing your AI agent to run A/B tests, query analytics, manage personas and segments, configure campaigns and goals, inspect visitor profiles, and more — all through natural conversation.
 
 > **Renamed:** this package was previously published as `@umbraco-engage/mcp-dev`. If your MCP
-> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 18) or
-> `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
+> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 19), `@umbraco-engage/mcp@sts-18`
+> (Umbraco 18) or `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
 > but update any script that runs the old command directly.
 
 ## Intro
@@ -15,23 +15,21 @@ The MCP server authenticates using an Umbraco API user, ensuring secure, permiss
 
 It chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco-cms/mcp-dev), proxying its tools with a `cms--` prefix. This gives your AI agent access to both Engage and CMS capabilities in a single session — useful when personalization, A/B tests, or campaigns need to reference real documents, media, or content types.
 
-## Which version for which Umbraco
+## Versions
 
-| Umbraco | Umbraco Engage | Package |
-|---------|----------------|---------|
-| 18 | 18.2.0 or later | `@umbraco-engage/mcp` (18.x, built from `v18/main`) |
-| **17** | **17.6.0 or later** | **`@umbraco-engage/mcp@lts-17`** (built from `main`) |
+Install the line that matches your Umbraco major:
 
-Install the version that matches your site's Umbraco major — the API client differs between them.
+| Umbraco | Package version | Source branches |
+|---|---|---|
+| 19 (with Umbraco Engage 19) | `19.x` (`@umbraco-engage/mcp`) | `main`, `dev` |
+| 18 (with Umbraco Engage 18.2.0 or later) | `18.x` (`@umbraco-engage/mcp@sts-18`) | `v18/main`, `v18/dev` |
+| 17 (with Umbraco Engage 17.6.0 or later) | `17.x` (`@umbraco-engage/mcp@lts-17`) | `v17/main`, `v17/dev` |
 
-Umbraco Engage 17.5.0 changed its Management API (A/B tests and applied personalization reference
-goals, projects and segments by key, and two endpoints were removed), so the Umbraco 17 line needs
-Umbraco Engage 17.6.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization,
-analytics queries and a few others) refuse to run, with a message naming the required version; the
-other tools keep working.
+The Umbraco 19 line needs Umbraco Engage 19 (19.0.0-rc2 or later). Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.2.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
 
-The Umbraco 17 line is published under its own `lts-17` dist-tags, so it never takes over `latest`
-or `beta` from the Umbraco 18 line. Install `@lts-17`.
+The server checks the connected Umbraco's major version at startup and blocks the first tool call with a warning if it doesn't match. Set `UMBRACO_EXPECTED_MAJOR` only to override that deliberately.
+
+Note for contributors: as in the Umbraco CMS, Forms and Automate MCP repos, the newest major (19) is on `main`/`dev`, Umbraco 18 on `v18/*` and Umbraco 17 on `v17/*`.
 
 ## Quick Start
 
@@ -52,7 +50,7 @@ Add the server to your MCP client configuration (Claude Desktop, Cursor, VS Code
   "mcpServers": {
     "umbraco-engage": {
       "command": "npx",
-      "args": ["@umbraco-engage/mcp@lts-17"],
+      "args": ["@umbraco-engage/mcp"],
       "env": {
         "NODE_TLS_REJECT_UNAUTHORIZED": "0",
         "UMBRACO_CLIENT_ID": "your-api-user-id",
@@ -83,6 +81,7 @@ client's `env` block) win over a `.env` file in the working directory. A file pa
 | `UMBRACO_CLIENT_ID` | `--umbraco-client-id` | OAuth client ID |
 | `UMBRACO_CLIENT_SECRET` | `--umbraco-client-secret` | OAuth client secret |
 | `UMBRACO_BASE_URL` | `--umbraco-base-url` | Umbraco instance URL |
+| `UMBRACO_EXPECTED_MAJOR` | `--umbraco-expected-major` | Override the Umbraco major this server expects (normally leave unset) |
 
 ### Tool Filtering
 
@@ -110,7 +109,7 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `campaigns` | `campaigns`, `campaign-group`, `goal`, `goals`, `annotations` |
 | `scoring` | `content-scoring`, `referral-scoring`, `referral-group` |
 | `profiles` | `profile` |
-| `administration` | `configuration`, `main-switch`, `package`, `cultures`, `content-types`, `document-type-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity` |
+| `administration` | `configuration`, `main-switch`, `package`, `cultures`, `content-types`, `document-type-permissions`, `data-cleanup`, `traffic-filter`, `suspicious-activity`, `start-page` |
 
 ### Collections
 
@@ -119,7 +118,7 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `ab-test` | 15 | A/B test CRUD, start/stop/end, archive, unschedule, pages, runtime indication, view model |
 | `ab-test-project` | 6 | A/B test project CRUD and details |
 | `ab-test-variant` | 7 | Variants: create, disable, details, segment lookup |
-| `analytics` | 2 | Analytics distinct values and ad-hoc query endpoint |
+| `analytics` | 3 | Analytics distinct values, ad-hoc query endpoint and rendered segments |
 | `annotations` | 6 | Global and page annotations CRUD |
 | `applied-personalization` | 6 | Apply personalization to content and segments |
 | `campaign-group` | 6 | Campaign groups, scored / unscored, visitors |
@@ -142,7 +141,8 @@ Modes are named groups that enable related collections together. Set `UMBRACO_TO
 | `referral-scoring` | 2 | Mark referrals as scored / unscored |
 | `reporting` | 6 | Reporting generation, segment and goal performance |
 | `search-terms` | 1 | Search terms report |
-| `segments` | 7 | Segments CRUD, content assignment, priority, locations |
+| `segments` | 7 | Segments CRUD, priority, locations, editable segments |
+| `start-page` | 1 | Engage start-page setup status |
 | `statistics` | 1 | Overall Engage statistics |
 | `suspicious-activity` | 1 | Suspicious activity overview |
 | `traffic-filter` | 5 | Traffic filter CRUD |

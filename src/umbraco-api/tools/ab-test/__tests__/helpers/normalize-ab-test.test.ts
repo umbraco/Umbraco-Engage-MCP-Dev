@@ -21,7 +21,7 @@ describe("normalizeAbTestIdentifiers", () => {
     });
   });
 
-  it("blanks Engage 17.5's guid *Key references and auto-generated previewSegment", () => {
+  it("blanks Engage 18's guid *Key references and auto-generated previewSegment", () => {
     const input = {
       goalKey: "1f3ae040-2913-4918-9d1f-08e91a6000ae",
       nodeKey: "3781345e-515f-4001-b646-4dae16e3e8a6",
