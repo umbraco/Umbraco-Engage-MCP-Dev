@@ -10,7 +10,8 @@ An MCP server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/)
 
 | Umbraco | Branches | Package version | npm dist-tags |
 |---------|----------|-----------------|---------------|
-| **18** | **`v18/main` (releases), `v18/dev` (integration)** | **18.x** | **`latest`, `beta`** |
+| 19 | `v19/main` (releases), `v19/dev` (integration) | 19.x | `latest` |
+| **18** | **`v18/main` (releases), `v18/dev` (integration)** | **18.x** | **`sts-18`** (prereleases `sts-18-alpha`/`-beta`/`-rc`) |
 | 17 | `main` (releases), `dev` (integration) | 17.x | see `main`'s CLAUDE.md |
 
 This is the Umbraco 18 line: Umbraco 18 + Umbraco Engage 18.x, generated from Umbraco 18's

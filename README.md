@@ -5,8 +5,8 @@
 An MCP (Model Context Protocol) server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/) that enables AI-powered marketing, analytics, and personalization workflows. It provides comprehensive access to the Umbraco Engage Management API, allowing your AI agent to run A/B tests, query analytics, manage personas and segments, configure campaigns and goals, inspect visitor profiles, and more — all through natural conversation.
 
 > **Renamed:** this package was previously published as `@umbraco-engage/mcp-dev`. If your MCP
-> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 18) or
-> `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
+> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 19),
+> `@umbraco-engage/mcp@sts-18` (Umbraco 18) or `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
 > but update any script that runs the old command directly.
 
 ## Intro
@@ -21,10 +21,14 @@ Install the line that matches your Umbraco major:
 
 | Umbraco | Package version | Source branches |
 |---|---|---|
-| 18 (with Umbraco Engage 18.3.0 or later) | `18.x` | `v18/main`, `v18/dev` |
+| 19 (with Umbraco Engage 19) | `19.x` (`latest`) | `v19/main`, `v19/dev` |
+| 18 (with Umbraco Engage 18.3.0 or later) | `18.x` (`@sts-18`) | `v18/main`, `v18/dev` |
 | 17 (with Umbraco Engage 17.x) | `17.x` | `main`, `dev` |
 
 Engage changed its Management API within 18.x, so the Umbraco 18 line needs Umbraco Engage 18.3.0 or later. On an older Umbraco Engage the affected tools (A/B tests, personalization, analytics queries and a few others) refuse to run, with a message naming the required version; the other tools keep working.
+
+The Umbraco 18 line is published under its own `sts-18` dist-tags, so it never takes over `latest`
+from the Umbraco 19 line. Install `@sts-18`.
 
 The server checks the connected Umbraco's major version at startup and blocks the first tool call with a warning if it doesn't match. Set `UMBRACO_EXPECTED_MAJOR` only to override that deliberately.
 
@@ -49,7 +53,7 @@ Add the server to your MCP client configuration (Claude Desktop, Cursor, VS Code
   "mcpServers": {
     "umbraco-engage": {
       "command": "npx",
-      "args": ["@umbraco-engage/mcp"],
+      "args": ["@umbraco-engage/mcp@sts-18"],
       "env": {
         "NODE_TLS_REJECT_UNAUTHORIZED": "0",
         "UMBRACO_CLIENT_ID": "your-api-user-id",
