@@ -1,6 +1,6 @@
 {
   "name": "@umbraco-engage/mcp",
-  "version": "17.6.1",
+  "version": "19.0.0",
   "type": "module",
   "description": "MCP server for Umbraco Engage — A/B testing, personalization, personas, segments, campaigns, and analytics tools for AI agents.",
   "main": "dist/index.js",
@@ -69,7 +69,7 @@
     "@types/node": "^26.1.2",
     "@types/uuid": "^10.0.0",
     "@types/yargs": "^17.0.33",
-    "@umbraco-cms/mcp-dev": "^17.8.2",
+    "@umbraco-cms/mcp-dev": "^19.0.0",
     "agents": "^0.6.0",
     "jest": "^30.4.2",
     "msw": "^2.14.6",

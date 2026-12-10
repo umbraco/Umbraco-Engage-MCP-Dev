@@ -8,36 +8,53 @@
  */
 
 /** Oldest Umbraco Engage release this line's tools are generated against. */
-export const MIN_ENGAGE_VERSION = "17.6.0";
+// The Umbraco 19 line is generated from Engage 19.0.0-rc2's spec. A prerelease
+// sorts below its release, so the minimum names the RC itself: "19.0.0" would
+// refuse rc2. rc1 differs (pageviewsBot metric, useLegacySegmentNames setting,
+// no POST /analytics/rendered-segments), so it stays below the minimum.
+export const MIN_ENGAGE_VERSION = "19.0.0-rc2";
 
 /**
- * Tools that behave differently on an Engage older than `MIN_ENGAGE_VERSION`,
- * from the tools/list diff of the Engage 17.6.0 alignment: 15 tools whose input
- * or output schema changed (the A/B test family gained a required `isArchived`,
- * `get-configuration` gained fields and a nullable `dataGenerationTime`, and
- * `post-analytics-query` changed) plus the 3 tools for endpoints that only exist
- * from 17.6.0 (`post-ab-test-archive`, `-end`, `-unschedule`). On an older
- * Engage these fail with schema errors or 404s, so they refuse to run there.
- * The same set applies on the Umbraco 18 line (Engage 18.3.0).
+ * Tools whose inputSchema or outputSchema changed when the Umbraco 17 line was
+ * aligned with Engage 17.5.0 (the full tools/list diff of that alignment;
+ * Engage 17.5.0 brought the 17.x Management API in line with 18.2.0). On an
+ * older Engage these fail with schema errors or, worse, silently drop fields
+ * (e.g. `post-applied-personalization`'s `segmentKey`), so they refuse to run
+ * there. The same set is used on the Umbraco 17, 18 and 19 lines; on 19 the
+ * rc1 -> rc2 changes only touch tools already in it (post-analytics-query,
+ * get-configuration) plus the new rendered-segments tool, which rc1 lacks.
  */
 export const VERSION_SENSITIVE_TOOLS: ReadonlySet<string> = new Set([
   "get-ab-test",
   "get-ab-test-all",
   "get-ab-test-empty",
-  "get-ab-test-page",
   "get-ab-test-project",
   "get-ab-test-project-all",
-  "get-ab-test-project-details",
+  "get-ab-test-variant",
+  "get-ab-test-variant-all",
+  "get-ab-test-variant-segment",
   "get-ab-test-view-model",
+  "get-applied-personalization-all",
+  "get-applied-personalization-id",
+  "get-applied-personalization-segment",
   "get-configuration",
+  "get-content-types-segmented-property",
+  "get-data-cleanup-last-run",
+  "get-heatmaps-variants",
+  "get-suspicious-activity-overview",
   "post-ab-test",
-  "post-ab-test-archive",
-  "post-ab-test-end",
   "post-ab-test-project",
+  "post-ab-test-runtime-indication",
+  "post-ab-test-segment",
   "post-ab-test-start",
   "post-ab-test-stop",
-  "post-ab-test-unschedule",
+  "post-ab-test-variant",
+  "post-ab-test-variant-create",
+  "post-ab-test-variant-details",
+  "post-ab-test-variant-disable",
   "post-analytics-query",
+  "post-applied-personalization",
+  "post-applied-personalization-segment",
   "put-ab-test-project",
 ]);
 

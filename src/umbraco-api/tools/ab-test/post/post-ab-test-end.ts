@@ -13,19 +13,28 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
+// The generated schema lets `status` be any AbTestStatus, but Engage only
+// accepts Stopped/Completed as end states, so `status` is narrowed here.
+// Engage 19.0.0 made `onCompleteAction` a required query param (rc2 had it
+// optional); it stays optional for callers and defaults to Nothing, which
+// leaves the page content untouched.
 const inputSchema = z.object({
   unique: z
     .uuid()
-    .describe("The real, existing A/B test's `unique` guid (from post-ab-test's response, or get-ab-test-all)."),
-  status: z.enum(["Stopped", "Completed"]).describe(
-    "The status to end the test with: `Stopped` (halted, no winner chosen) or `Completed` (finished, usually with a `winnerKey`).",
-  ),
+    .describe("The A/B test's `unique` guid (from post-ab-test's response, or get-ab-test-all)."),
+  status: z
+    .enum(["Stopped", "Completed"])
+    .describe(
+      "The end state. Stopped halts a Running test without picking a winner (it can still be completed later). Completed finishes a Running or Stopped test for good, optionally with a winner.",
+    ),
   winnerKey: z
     .uuid()
     .optional()
-    .describe("The `unique` of the winning variant (from get-ab-test-variant-all / get-ab-test-view-model). Used when status is `Completed`."),
-  onCompleteAction: postAbTestEndQueryParams.shape.onCompleteAction.describe(
-    "What to do with the winning variant's page when completing: `Nothing`, `Publish` or `Draft`.",
+    .describe(
+      "Only with status Completed: the `unique` of the winning variant (from get-ab-test-view-model's `variants`). Must be one of this test's own variants. Omit to complete without declaring a winner.",
+    ),
+  onCompleteAction: postAbTestEndQueryParams.shape.onCompleteAction.optional().describe(
+    "Only with status Completed and a winnerKey: what Engage does with the winning variant's content on the page - Nothing (leave the page as it is), Publish (apply it and publish), or Draft (apply it as an unpublished draft). Omit or use Nothing to leave content untouched.",
   ),
 });
 const outputSchema = postAbTestEndResponse;
@@ -33,21 +42,16 @@ const outputSchema = postAbTestEndResponse;
 const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
   name: "post-ab-test-end",
   description:
-    "End an A/B test through Engage's dedicated end endpoint, optionally choosing a winning variant and what to do with it. Requires Umbraco Engage 18.3.0 or later. Unlike post-ab-test-stop (which resubmits the whole test through the save endpoint and needs the page uniques again), this takes just the test, the final `status` and the optional winner. Only a started test can be ended (a Draft test is refused). Engage reports a refusal (or a `unique` that matches no test) in `validationResults` rather than as an HTTP error, so always check `validationResults.isValid` and `errors`; `test` is null when refused.",
+    "End an A/B test: stop a Running test (status Stopped), or complete a Running or Stopped test (status Completed), optionally declaring the winning variant. This is Engage's own end/select-winner action. It cannot be undone: a stopped or completed test can't be restarted, and Engage only deletes Draft or Scheduled tests, so an ended test can afterwards only be archived (post-ab-test-archive). Draft and Scheduled tests can't be ended - use post-ab-test-unschedule or delete-ab-test for those. Returns the updated test under `test`. Rejections (unknown test, a transition the current status doesn't allow, a winnerKey that isn't one of the test's variants) come back as HTTP 200 with `test: null` and `validationResults.isValid: false` rather than an error result - check `validationResults`.",
   inputSchema: inputSchema.shape,
   outputSchema,
   slices: ["update"],
-  annotations: { destructiveHint: true, idempotentHint: false },
+  annotations: { destructiveHint: true, idempotentHint: true },
   handler: async (params) => {
     return executeGetApiCall<ReturnType<ApiClient["postAbTestEnd"]>, ApiClient>(
       (client) =>
         client.postAbTestEnd(
-          {
-            unique: params.unique,
-            status: params.status,
-            winnerKey: params.winnerKey,
-            onCompleteAction: params.onCompleteAction,
-          },
+          { ...params, onCompleteAction: params.onCompleteAction ?? "Nothing" },
           CAPTURE_RAW_HTTP_RESPONSE,
         ),
     );

@@ -15,8 +15,8 @@ type FullBody = z.infer<typeof postAppliedPersonalizationBody>;
 // `id`/`created`/`unique` (top-level and per-page/content-type) are
 // mechanical join-row identifiers the server assigns - the caller supplies
 // the real foreign keys (`nodeId`, `contentTypeId`) instead. The full
-// Engage 17.5 references the segment by `segmentKey` (its `unique` guid; the
-// numeric `segmentId` and embedded `segment` DTO of Engage 17.2 are gone), or
+// Engage 18 references the segment by `segmentKey` (its `unique` guid; the
+// numeric `segmentId` and embedded `segment` DTO of Engage 17 are gone), or
 // by `umbracoSegmentAlias`.
 const inputSchema = z.object({
   name: z.string().nullish(),

@@ -5,82 +5,112 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [17.6.1] - 2026-12-06
+## [19.0.0] - 2026-12-10
+
+First stable release on the Umbraco 19 line. It requires Umbraco 19 and Umbraco Engage 19.
 
 ### Changed
 
-- Bumped the chained CMS MCP (`@umbraco-cms/mcp-dev`) to `17.8.2`. `@umbraco-cms/mcp-server-sdk` and
-  `@umbraco-cms/mcp-hosted` move from `1.1.3` to `1.2.0` to match, since mcp-dev 17.8.2 depends on
-  `^1.2.0` of both and the Worker needs a single deduped copy shared with mcp-dev.
+- CMS tool chaining moves to the stable `@umbraco-cms/mcp-dev@19` (19.0.0), from `^19.0.0-rc.2`, for
+  stdio and the hosted Worker.
+- Generated from and tested against stable Umbraco 19.0.0 and Umbraco Engage 19.0.0 (was 19.0.0-rc2).
+  Umbraco Engage 19.0.0-rc2 is still supported.
+- `post-ab-test-end`: Engage 19.0.0 requires `onCompleteAction`. The tool keeps it optional and sends
+  `Nothing` (leave the page content untouched) when it's omitted.
 
-## [17.6.0] - 2026-12-04
+### Fixed
 
-Aligned with Umbraco Engage 17.6.0. The package's major.minor follows the Engage release it targets.
+- `get-content-scoring-export-customer-journey` returns the CSV export again on Engage 19.0.0. Engage
+  19.0.0-rc2 answered it with a 500 ("A CSV record must contain at least one field").
 
-### Added
-
-- `post-ab-test-archive`, `post-ab-test-end` and `post-ab-test-unschedule`, for Engage 17.6.0's new
-  `/ab-test/archive`, `/ab-test/end` and `/ab-test/unschedule` endpoints. Refusals (wrong status, unknown
-  test) come back in `validationResults`, as Engage reports them.
+## [19.0.0-beta.3] - 2026-12-06
 
 ### Changed
 
-- **Minimum Umbraco Engage is now 17.6.0** (was 17.5.0). `VERSION_SENSITIVE_TOOLS` is re-derived from the
-  17.6.0 tools/list diff, so those tools refuse to run with a clear message on an older Engage.
-- Regenerated the API client against Engage 17.6.0. A/B test payloads carry the new required
-  `isArchived` flag; `get-configuration` reports `isDataGenerationTimeAutomatic`,
-  `resolvedDataGenerationTime`, `queryCommandTimeout` and `profileBuildCommandTimeout`, and
-  `dataGenerationTime` is `null` when automatic.
-- The demo site and integration tests run on Engage 17.6.0.
+- CMS tool chaining moves to `@umbraco-cms/mcp-dev@^19.0.0-rc.2` (stdio and the hosted Worker);
+  `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` bump 1.1.3 → 1.2.0 to match, which
+  mcp-dev 19.0.0-rc.2 requires.
 
 ### Fixed
 
 - `get-profile-export` now returns a `total` (a lower bound, since the endpoint reports none) so cursor
-  pagination offers a `nextCursor`; before, it could never advertise a next page.
+  pagination offers a `nextCursor`; before, it could never advertise a next page (the build warned
+  about it).
+
+## [19.0.0-beta.1] - 2026-12-02
+
+First release on the Umbraco 19 line (`v19/*` branches, npm `beta` dist-tag). Requires Umbraco 19
+and Umbraco Engage 19.0.0-rc2 or later; the 18 line stays on `latest`.
+
+### Added
+
+- `post-ab-test-archive`, `post-ab-test-end` and `post-ab-test-unschedule` for Engage 19's new A/B
+  test endpoints.
+- `post-analytics-rendered-segments`, which builds the backoffice's table and chart queries (the
+  only ones Engage accepts) and only takes a locale-shaped `culture`.
+- `get-segments-editable-segments`, which pages itself (at most 50 pages, stopping if a page repeats).
+- `get-start-page-setup-status`, in a new `start-page` collection.
+
+### Changed
+
+- Targets Umbraco 19 and Umbraco Engage 19 on .NET 11; the generated client is regenerated from
+  Engage 19.0.0-rc2. The version check requires Engage `19.0.0-rc2` or later.
+- CMS tool chaining moves to `@umbraco-cms/mcp-dev@^19.0.0-beta.3` (stdio and the hosted Worker).
+- `post-analytics-query` sends `page`/`pageSize` in Engage 19's `paging` object, which the server
+  now honours.
+- The A/B test tools send the `isArchived` field Engage 19 requires.
+- The bundled plugin skills install `@umbraco-engage/mcp@beta`.
 
 ### Removed
 
-- `get-add-ons` (and the `add-ons` collection): Engage 17.6.0 removed the `/add-ons` endpoint.
-- `get-permissions-user-group`, `get-permissions-user-group-all` and `post-permissions-user-group` (the
-  `user-group-permissions` collection): Engage 17.6.0 moved user-group permissions into Umbraco's own
-  user-group verbs; the old endpoints return 404.
+- `get-add-ons` and the `add-ons` collection, and `get-permissions-user-group-all`,
+  `get-permissions-user-group` and `post-permissions-user-group` with the `user-group-permissions`
+  collection: Engage 19 removed these endpoints.
 
-## [17.5.2] - 2026-11-30
+### Known issues
+
+- Engage 19.0.0-rc2's customer-journey content-scoring export
+  (`get-content-scoring-export-customer-journey`) returns a 500 on a fresh site.
+- There are no tools for Engage 19's `/cockpit/*` and heatmap start/end endpoints; they need the
+  backoffice's cookie-based auth.
+
+## [18.2.2] - 2026-11-30
 
 ### Added
 
-- The hosted Worker (`src/worker.ts`) now passes Workers tracing (`telemetry: { tracing }` from
-  `cloudflare:workers`) to `@umbraco-cms/mcp-hosted`, matching the CMS and Automate Workers, so
-  `tools/call {tool-name}` spans are emitted once `[observability.traces]` names an OTLP
-  destination in `wrangler.toml`.
+- The hosted Cloudflare Worker now passes Workers tracing (`cloudflare:workers`'s `tracing`) to the
+  SDK's `telemetry` option, matching the CMS and Automate Workers, so `tools/call {tool-name}` spans
+  are recorded once `[observability.traces]` in `wrangler.toml` names an OTLP destination.
 
 ### Changed
 
-- `wrangler.toml` and `tests/hosted-e2e/wrangler.e2e.toml`: bumped `compatibility_date` to
-  `2025-04-01` and `nodejs_compat` to `nodejs_compat_v2`, matching the generated deployment
-  config's catalog defaults.
+- `wrangler.toml` and the hosted E2E config moved from `compatibility_date` 2025-02-24 +
+  `nodejs_compat` to the catalog defaults the generated deployment config uses (2025-04-01 +
+  `nodejs_compat_v2`), so local runs match what is deployed.
 
-## [17.5.1] - 2026-11-30
+## [18.2.1] - 2026-11-30
 
 ### Added
 
-- The hosted Worker (`src/worker.ts`) now chains the CMS developer MCP in-process (via
-  `registerChainedTools` from `@umbraco-cms/mcp-hosted`), the same `cms--`-prefixed approach used
-  over stdio. CMS calls use the signed-in backoffice user's token; `ENABLE_CONSENT_TOOL_SELECTION`
-  and `DISABLE_MCP_CHAINING` behave the same as on stdio.
+- The hosted Cloudflare Worker now chains `@umbraco-cms/mcp-dev` in-process, exposing CMS tools
+  alongside Engage's own (a Worker can't spawn the stdio `npx` subprocess the stdio server uses
+  for chaining). Also fixes the Worker's identity, which was still the `mcp-template` starter
+  (example API client, `my-umbraco-mcp` names).
 
 ### Changed
 
-- Upgraded `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` to `1.1.2` (the npm publish
-  retried at this version after the initial `1.1.1` attempt failed Azure's SBOM stage — see
-  `v17.5.1`'s published package), and bumped `hono`, `@hono/node-server` and `undici` to resolve
-  open security advisories.
+- Upgraded `@umbraco-cms/mcp-server-sdk`/`@umbraco-cms/mcp-hosted` to `1.1.1` and
+  `@umbraco-cms/mcp-dev` to `^18.3.0` (Worker-only `devDependencies`/chaining deps).
 
-## [17.5.0] - 2026-11-16
+### Security
+
+- Bumped `hono`, `@hono/node-server` and `undici` (lockfile only).
+
+## [18.2.0] - 2026-11-16
 
 ### Added
 
-- On an Umbraco Engage older than 17.5.0, the server now warns at startup (on stderr and in the MCP
+- On an Umbraco Engage older than 18.2.0, the server now warns at startup (on stderr and in the MCP
   `instructions`), and the 31 tools whose Engage API changed (A/B tests, applied personalization,
   analytics queries, configuration and a few others) return an error naming the required version
   instead of calling Engage. Other tools are unaffected, and if the Engage version can't be read
@@ -96,14 +126,6 @@ Aligned with Umbraco Engage 17.6.0. The package's major.minor follows the Engage
   - Environment variables (including an MCP client's `env` block) now take precedence over `./.env`;
     a file passed with `--env <path>` still overrides both.
   - The hosted server accepts only S256 PKCE.
-- **Breaking:** requires Umbraco Engage 17.5.0 or later. Engage 17.5.0 changed its Management API
-  (A/B tests and applied personalization reference goals, projects and segments by key), and the
-  tools now follow it. Earlier 17.x releases aren't supported.
-
-### Removed
-
-- **Breaking:** the `get-ab-test-preview-url` and `delete-segments-delete-segment-content` tools,
-  because Engage 17.5.0 removed their endpoints.
 
 ## [17.0.0-beta.2] - 2026-09-11
 

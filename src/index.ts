@@ -21,9 +21,16 @@ import {
   createCollectionConfigLoader,
   shouldIncludeTool,
   handleCliCommands,
+  checkUmbracoVersion,
+  configureVersionCheckHook,
+  getVersionCheckMessage,
   jsonSchemaObjectToZodObject,
   useDraft202012ToolSchemas,
+  UmbracoManagementClient,
+  CAPTURE_RAW_HTTP_RESPONSE,
+  SERVER_INFORMATION_PATH,
   type CollectionConfiguration,
+  type HttpResponse,
 } from "@umbraco-cms/mcp-server-sdk";
 
 // Import the Orval-generated API client
@@ -58,6 +65,7 @@ import referralScoringCollection from "./umbraco-api/tools/referral-scoring/inde
 import reportingCollection from "./umbraco-api/tools/reporting/index.js";
 import searchTermsCollection from "./umbraco-api/tools/search-terms/index.js";
 import segmentsCollection from "./umbraco-api/tools/segments/index.js";
+import startPageCollection from "./umbraco-api/tools/start-page/index.js";
 import statisticsCollection from "./umbraco-api/tools/statistics/index.js";
 import suspiciousActivityCollection from "./umbraco-api/tools/suspicious-activity/index.js";
 import trafficFilterCollection from "./umbraco-api/tools/traffic-filter/index.js";
@@ -69,7 +77,14 @@ import { mcpClientManager } from "./umbraco-api/mcp-client.js";
 import { mcpServers } from "./config/mcp-servers.js";
 
 // Import registries for tool filtering
-import { allModes, allModeNames, allSliceNames, loadServerConfig, clearConfigCache } from "./config/index.js";
+import {
+  allModes,
+  allModeNames,
+  allSliceNames,
+  loadServerConfig,
+  clearConfigCache,
+  UMBRACO_TARGET_MAJOR,
+} from "./config/index.js";
 import {
   checkEngageVersion,
   readInstalledEngageVersion,
@@ -95,15 +110,48 @@ if (clientId) {
 // This connects your generated Orval client to executeGetApiCall, executeVoidApiCall, etc.
 configureApiClient(() => getUmbracoEngageManagementAPI());
 
-// ============================================================================
-// Tool Filtering Setup
-// ============================================================================
-
 // Clear config cache to ensure fresh config for each server start
 clearConfigCache();
 
 // Load server configuration (includes filtering settings from env vars)
 const serverConfig = await loadServerConfig(true);
+
+// ============================================================================
+// Version Check
+// ============================================================================
+//
+// Verify the connected Umbraco major matches the major this server's tools
+// were generated against: `UMBRACO_TARGET_MAJOR` in
+// `config/umbraco-target.generated.ts`, which `npm run generate` reads from
+// the Umbraco instance in `.env`. `UMBRACO_EXPECTED_MAJOR` /
+// `--umbraco-expected-major` overrides it for a deliberate mismatch.
+//
+// `configureVersionCheckHook()` makes a mismatch block the first tool call
+// with the warning until the user retries; `getVersionCheckMessage()` folds
+// the same warning into the server's `instructions`. Skipped when no client
+// credentials are configured, so CLI introspection never calls the network.
+if (clientId) {
+  await checkUmbracoVersion({
+    mcpVersion: packageJson.version,
+    expectedUmbracoMajor: serverConfig.custom.expectedUmbracoMajor ?? UMBRACO_TARGET_MAJOR,
+    client: {
+      getServerInformation: async () => {
+        const response = (await UmbracoManagementClient<{ version: string }>(
+          { url: SERVER_INFORMATION_PATH, method: "GET" },
+          CAPTURE_RAW_HTTP_RESPONSE,
+        )) as unknown as HttpResponse<{ version: string }>;
+        return { version: response.data.version };
+      },
+    },
+  });
+  configureVersionCheckHook();
+}
+
+const versionCheckMessage = getVersionCheckMessage();
+
+// ============================================================================
+// Tool Filtering Setup
+// ============================================================================
 
 // Create collection config loader with our registries
 const configLoader = createCollectionConfigLoader({
@@ -148,6 +196,7 @@ const collections = [
   reportingCollection,
   searchTermsCollection,
   segmentsCollection,
+  startPageCollection,
   statisticsCollection,
   suspiciousActivityCollection,
   trafficFilterCollection,
@@ -191,10 +240,12 @@ const engageVersionStatus = clientId
 // per-tool repetition. Mirror the same value in `worker.ts` so stdio and
 // hosted deployments behave consistently.
 //
-// Here it surfaces the Engage version warning when one was detected (no
-// instructions otherwise). Extend the list if you also want custom guidance,
-// e.g. "When summarising results, refer to items by name, not by ID."
-const instructions = [engageVersionWarning(engageVersionStatus)].filter(Boolean).join("\n\n");
+// Here it surfaces the Umbraco-major mismatch warning and the Engage version
+// warning when either was detected (no instructions otherwise). Extend the
+// list if you also want custom guidance, e.g. "Refer to items by name, not by ID."
+const instructions = [versionCheckMessage, engageVersionWarning(engageVersionStatus)]
+  .filter(Boolean)
+  .join("\n\n");
 const server = new McpServer(
   { name: "umbraco-engage-mcp", version: packageJson.version },
   instructions ? { instructions } : undefined,
