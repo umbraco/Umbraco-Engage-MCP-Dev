@@ -16,7 +16,7 @@ An MCP server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/)
 
 This is the Umbraco 19 line: Umbraco 19 + Umbraco Engage 19.x, generated from Umbraco 19's
 `/umbraco/openapi/engage-management.json` (OpenAPI 3.1, the same path as on 18). The chained CMS MCP is
-`@umbraco-cms/mcp-dev@^19.0.0-beta.3` (a bare `@19` doesn't resolve while only 19.x prereleases exist),
+`@umbraco-cms/mcp-dev@19`,
 and `UMBRACO_TARGET_MAJOR` (`src/config/umbraco-target.generated.ts`, stamped by `npm run generate`) is
 `"19"`. Feature branches come off `v19/dev`; Umbraco 19 work never merges into `main`/`dev` or `v18/*`,
 and the other lines' work never merges into `v19/*`. The SDK packages aren't versioned per Umbraco
@@ -276,7 +276,7 @@ The Cloudflare Worker entry point for hosted deployment. Key configuration:
 
 ### CMS chaining
 
-stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@^19.0.0-beta.3` subprocess (`config/mcp-servers.ts`); a
+stdio chains the CMS MCP as an `npx @umbraco-cms/mcp-dev@19` subprocess (`config/mcp-servers.ts`); a
 Worker can't spawn one, so `worker.ts` chains `@umbraco-cms/mcp-dev` **in-process** with
 `registerChainedTools` from `@umbraco-cms/mcp-hosted`. Same `cms--` prefix, and admin
 readonly/mode/slice settings apply to them too. CMS calls use the signed-in user's token.
@@ -299,7 +299,7 @@ as in the CMS repos: newer 1.0.x releases drop the Inspector's proxy settings on
 never reconnect.
 
 - `@umbraco-cms/mcp-dev` is a **devDependency**: only the Worker bundle uses it, and wrangler builds
-  that from a checkout. Keep its major on this line's Umbraco major (`^19.0.0-beta.3` here on `v19/dev`, `^18` on `v18/dev`, `^17` on `dev`).
+  that from a checkout. Keep its major on this line's Umbraco major (`^19` here on `v19/dev`, `^18` on `v18/dev`, `^17` on `dev`).
 - It must share **one copy** of `@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted` with
   this package. The hosted library puts the signed-in user's token on its SDK client; a second,
   nested SDK copy under `mcp-dev` would send every CMS call without it. After bumping either,

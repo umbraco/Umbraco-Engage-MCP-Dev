@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [19.0.0] - 2026-12-10
 
-First stable release on the Umbraco 19 line. No functional changes since 19.0.0-beta.3; it requires
-Umbraco 19 and Umbraco Engage 19.
+First stable release on the Umbraco 19 line. It requires Umbraco 19 and Umbraco Engage 19.
+
+### Changed
+
+- CMS tool chaining moves to the stable `@umbraco-cms/mcp-dev@19` (19.0.0), from `^19.0.0-rc.2`, for
+  stdio and the hosted Worker.
 
 ## [19.0.0-beta.3] - 2026-12-06
 
