@@ -24,7 +24,7 @@ major, so all lines stay on the same `1.1.x`.
 
 19.0.0 is the first stable release on this line (19.0.0-beta.1 to beta.3 came before it under `beta`).
 The pipeline picks the npm dist-tag from the version suffix, so a stable 19.x publishes under `latest`.
-Before the first one is published, `v18/main` has to move to `lts-18*` dist-tags and `--latest=false`.
+Before the first one is published, `v18/main` has to move to `sts-18*` dist-tags and `--latest=false`.
 
 **Minimum Umbraco Engage: 19.0.0-rc2.** This line is generated from Engage 19.0.0-rc2's spec. Engage
 19.0.0-rc1 differs from it: rc1 still has the `pageviewsBot` analytics metric/column and the
