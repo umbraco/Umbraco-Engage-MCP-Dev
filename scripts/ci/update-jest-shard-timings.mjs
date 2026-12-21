@@ -30,6 +30,7 @@ if (jobs.length === 0) {
   process.exit(1);
 }
 
+const ANSI = new RegExp(String.fromCharCode(27) + "\\[[0-9;]*m", "g");
 const LINE = /^(\d{4}-\d\d-\d\dT[\d:.]+Z) (.*)$/;
 // Jest prints the project's displayName between the status and the path.
 const RESULT = /^(?:PASS|FAIL) (?:\S+ )?(\S+\.test\.ts)/;
@@ -41,7 +42,10 @@ for (const job of jobs) {
     continue;
   }
   let previous;
-  for (const raw of gh("api", `repos/{owner}/{repo}/actions/jobs/${job.id}/logs`).split("\n")) {
+  // Jest colours its output, and gh refuses to print a log with escape
+  // sequences unless told to; strip them before matching.
+  const log = gh("api", "--allow-escape-sequences", `repos/{owner}/{repo}/actions/jobs/${job.id}/logs`);
+  for (const raw of log.replace(ANSI, "").split("\n")) {
     const line = LINE.exec(raw.trimEnd());
     if (!line) continue;
     const [, stamp, text] = line;
