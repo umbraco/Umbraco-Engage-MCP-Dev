@@ -73,7 +73,7 @@ import trafficFilterCollection from "./umbraco-api/tools/traffic-filter/index.js
 import { mcpClientManager } from "./umbraco-api/mcp-client.js";
 
 // Import MCP server chain configuration
-import { mcpServers } from "./config/mcp-servers.js";
+import { mcpServers, configureChainedServerAuth } from "./config/mcp-servers.js";
 
 // Import registries for tool filtering
 import {
@@ -92,11 +92,26 @@ import {
   ENGAGE_VERSION_NOT_CHECKED,
 } from "./config/engage-version-guard.js";
 
+// Configure the API client for use with toolkit helpers
+// This connects your generated Orval client to executeGetApiCall, executeVoidApiCall, etc.
+configureApiClient(() => getUmbracoEngageManagementAPI());
+
+// Clear config cache to ensure fresh config for each server start
+clearConfigCache();
+
+// Load server configuration (credentials and filtering settings). This is what loads an
+// `--env <file>` and reads `--umbraco-*` CLI flags, so credentials must come from it rather
+// than from process.env before it (umbraco/Umbraco-Engage-MCP-Dev#180).
+const serverConfig = await loadServerConfig(true);
+
 // Initialize the SDK's fetch client for real Umbraco API calls.
 // This enables the Orval-generated client to authenticate via client_credentials.
-const baseUrl = process.env.UMBRACO_BASE_URL || "";
-const clientId = process.env.UMBRACO_CLIENT_ID || "";
-const clientSecret = process.env.UMBRACO_CLIENT_SECRET || "";
+// Precedence (resolved by loadServerConfig): --umbraco-* CLI flag, then the environment,
+// which an explicit --env file overrides and ./.env only fills in.
+const { auth } = serverConfig.umbraco;
+const baseUrl = auth.baseUrl;
+const clientId = auth.clientId;
+const clientSecret = auth.clientSecret;
 if (clientId) {
   if (!baseUrl) {
     console.error("Error: UMBRACO_BASE_URL is required");
@@ -105,15 +120,8 @@ if (clientId) {
   initializeUmbracoFetch({ baseUrl, clientId, clientSecret });
 }
 
-// Configure the API client for use with toolkit helpers
-// This connects your generated Orval client to executeGetApiCall, executeVoidApiCall, etc.
-configureApiClient(() => getUmbracoEngageManagementAPI());
-
-// Clear config cache to ensure fresh config for each server start
-clearConfigCache();
-
-// Load server configuration (includes filtering settings from env vars)
-const serverConfig = await loadServerConfig(true);
+// The chained CMS server authenticates with the same credentials.
+configureChainedServerAuth({ baseUrl, clientId, clientSecret });
 
 // ============================================================================
 // Version Check
