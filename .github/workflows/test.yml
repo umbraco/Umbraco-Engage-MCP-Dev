@@ -239,6 +239,10 @@ jobs:
           name: snapshots-${{ matrix.group }}-${{ strategy.job-index }}
           path: src/umbraco-api/tools/*/__tests__/__snapshots__/*.snap
 
+      - name: TEMP persona cleanup log
+        if: failure()
+        run: grep -n -i -E 'persona|background|cleanup|exception|error' /tmp/umbraco.log | tail -80 || true
+
       - name: Dump Umbraco log on failure
         if: failure()
         run: tail -200 /tmp/umbraco.log || true
