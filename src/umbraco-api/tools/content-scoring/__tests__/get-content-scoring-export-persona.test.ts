@@ -4,7 +4,6 @@ import {
   createSnapshotResult,
 } from "./setup.js";
 import tool from "../get/get-content-scoring-export-persona.js";
-import personaAllTool from "../../persona/get/get-persona-all.js";
 import { normalizeVolatileFields } from "../../../../testing/normalize-volatile-fields.js";
 
 // The tool declares no input params (`z.object({})`) and, like its
@@ -21,11 +20,7 @@ describe("get-content-scoring-export-persona", () => {
   setupTestEnvironment();
 
   it("returns the persona content scoring CSV export", async () => {
-    // TEMP diagnostic
-    const personas = await personaAllTool.handler({}, createMockRequestHandlerExtra());
-    console.log("DIAG personas", JSON.stringify(personas.structuredContent));
     const result = await tool.handler({}, createMockRequestHandlerExtra());
-    console.log("DIAG export", JSON.stringify(result.structuredContent));
 
     expect(result.isError).toBeFalsy();
     expect(
