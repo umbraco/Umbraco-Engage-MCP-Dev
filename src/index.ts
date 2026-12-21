@@ -263,11 +263,13 @@ async function main() {
             description: `[Proxied from ${pt.serverName}] ${pt.originalTool.description || "No description"}`,
             inputSchema: jsonSchemaObjectToZodObject(pt.originalTool.inputSchema),
           },
-          (async (args: Record<string, unknown>): Promise<CallToolResult> => {
+          async (args: unknown): Promise<CallToolResult> => {
             const { serverName, toolName } = parseProxiedToolName(pt.prefixedName);
-            const result = await mcpClientManager.callTool(serverName, toolName, args);
+            // jsonSchemaObjectToZodObject returns ZodTypeAny, so registerTool
+            // types args as unknown; the schema is always a z.object.
+            const result = await mcpClientManager.callTool(serverName, toolName, args as Record<string, unknown>);
             return result as CallToolResult;
-          }) as any,
+          },
         );
       }
 

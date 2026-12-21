@@ -24,7 +24,7 @@ describe("get-annotations-page", () => {
     const normalized = {
       ...result,
       structuredContent: Array.isArray(result.structuredContent)
-        ? result.structuredContent.map((a: any) => AnnotationTestHelper.normalizeAnnotation(a))
+        ? result.structuredContent.map((a: unknown) => AnnotationTestHelper.normalizeAnnotation(a))
         : result.structuredContent,
     };
     expect(createSnapshotResult(normalized)).toMatchSnapshot();

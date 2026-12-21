@@ -18,7 +18,7 @@ describe("get-permissions-document-type-all", () => {
   it("returns an array of document-type permission entries", async () => {
     const result = await tool.handler({}, createMockRequestHandlerExtra());
     expect(result.isError).toBeFalsy();
-    const items = (result.structuredContent as { items: any[] }).items;
+    const items = (result.structuredContent as { items: unknown[] }).items;
     expect(Array.isArray(items)).toBe(true);
   });
 });

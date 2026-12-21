@@ -1,19 +1,22 @@
 import { createMockRequestHandlerExtra } from "@umbraco-cms/mcp-server-sdk/testing";
+import type { z } from "zod";
+import type { getGoalDetailsResponse } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
 import getGoalDetailsTool from "../../get/get-goal-details.js";
 import postGoalAllTool from "../../post/post-goal-all.js";
 import { deleteTestGoals } from "./sql-cleanup.js";
 
 type GoalAllParams = Parameters<typeof postGoalAllTool.handler>[0];
+type GoalDetails = z.infer<typeof getGoalDetailsResponse>;
 type GoalRow = { unique: string; name: string | null; [key: string]: unknown };
 
 export class GoalTestHelper {
-  static async getDetails(id: string): Promise<any> {
+  static async getDetails(id: string): Promise<GoalDetails> {
     const context = createMockRequestHandlerExtra();
     const result = await getGoalDetailsTool.handler({ id }, context);
     if (result.isError) {
       throw new Error(`Failed to get goal details for "${id}": ${JSON.stringify(result.content)}`);
     }
-    return result.structuredContent;
+    return result.structuredContent as GoalDetails;
   }
 
   static async listAll(params?: Partial<GoalAllParams>): Promise<GoalRow[]> {

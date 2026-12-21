@@ -1,5 +1,5 @@
 import { jest } from "@jest/globals";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
 import {
   setupTestEnvironment,
@@ -52,10 +52,10 @@ describe("SegmentsBuilder", () => {
 
   it("deletes a non-existent segment id idempotently", async () => {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.deleteSegments(
+    const response = (await client.deleteSegments(
       { id: crypto.randomUUID() },
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<void>;
 
     expect(response.status).toBeLessThan(400);
   });

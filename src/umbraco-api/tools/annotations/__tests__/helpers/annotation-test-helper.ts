@@ -1,11 +1,14 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type AnnotationModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
 import { TEST_ANNOTATION_PREFIX } from "./annotation-builder.js";
 
 export class AnnotationTestHelper {
-  static async listAll(): Promise<any[]> {
+  static async listAll(): Promise<AnnotationModel[]> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.getAnnotationsAll(
+    const response = await client.getAnnotationsAll(
       undefined,
       CAPTURE_RAW_HTTP_RESPONSE,
     );
@@ -16,7 +19,7 @@ export class AnnotationTestHelper {
     return [];
   }
 
-  static async findByDescription(description: string): Promise<any | undefined> {
+  static async findByDescription(description: string): Promise<AnnotationModel | undefined> {
     const all = await this.listAll();
     return all.find((a) => a.description === description);
   }
@@ -24,7 +27,7 @@ export class AnnotationTestHelper {
   static async cleanupTestAnnotations(): Promise<void> {
     const client = getUmbracoEngageManagementAPI();
     const all = await this.listAll();
-    const toDelete = all.filter((a: any) =>
+    const toDelete = all.filter((a) =>
       typeof a?.description === "string" &&
       a.description.startsWith(TEST_ANNOTATION_PREFIX),
     );
@@ -37,9 +40,9 @@ export class AnnotationTestHelper {
     }
   }
 
-  static normalizeAnnotation(a: any): any {
+  static normalizeAnnotation(a: unknown): unknown {
     if (!a) return a;
-    const { id: _id, created: _created, timestamp: _timestamp, ...rest } = a;
+    const { id: _id, created: _created, timestamp: _timestamp, ...rest } = a as Record<string, unknown>;
     return {
       id: 0,
       created: "1970-01-01T00:00:00.000Z",
