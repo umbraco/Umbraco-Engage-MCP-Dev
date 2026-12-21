@@ -67,6 +67,8 @@ diff (the tools whose input or output schema changed).
 ```bash
 npm run build          # Build with tsup
 npm run compile        # Type-check only
+npm run lint           # ESLint (flat config in eslint.config.js); CI fails on any lint error
+npm run lint:fix       # Apply ESLint auto-fixes
 npm run generate       # Generate API client from OpenAPI spec (Orval)
 npm run inspect        # Run MCP inspector
 npm run test           # Unit tests only
@@ -76,7 +78,9 @@ npm run test:all       # Both unit and eval tests
 
 **Single test:** `npm test -- --testPathPatterns=src/path/__tests__/file.test.ts`
 
-**Always use npm scripts** (`npm run compile`, `npm test`, `npm run build`) — never run `node`, `npx tsc`, or `jest` directly.
+**Always use npm scripts** (`npm run compile`, `npm run lint`, `npm test`, `npm run build`) — never run `node`, `npx tsc`, or `jest` directly.
+
+**After changing any code, run `npm run compile` and `npm run lint` and fix all errors before committing or reporting the task done.** Both run in CI (Build & Lint job) and block the PR.
 
 ## Source Structure
 
@@ -206,7 +210,7 @@ Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and lau
 
 After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string - give the Umbraco 19 site its **own** database (e.g. `umbraco-engage-mcp-v19`): Umbraco can't migrate down, so never point it at a database an Umbraco 17 or 18 site has used, or the reverse (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
 
-CI (`.github/workflows/test.yml`) does this from scratch on every push/PR: boots a SQL Server service container, bootstraps `demo-site/` from the template, creates the database and the API user, generates Engage's reporting tables (a brand-new install has never run that background job, and several tools query those tables unconditionally), then runs the integration suite collection-by-collection — each collection in its own `jest` process, to avoid a single long-lived process accumulating enough heap across ~35 collections' worth of real API calls to OOM. Before Umbraco starts, a separate "Run unit tests" step runs the unit tests outside the tool collections (`src/__tests__`, `src/config/__tests__`); `src/testing/__tests__` needs a live Umbraco and is not run in CI.
+CI (`.github/workflows/test.yml`) does this from scratch on every push/PR. A **Build & Lint** job compiles, lints and builds without Umbraco. The Jest suite runs in **Integration** legs, each on its own runner with its own SQL Server (started in the background with `docker run`), its own `demo-site/` bootstrapped from the template, database and API user, so legs can't interfere. A fresh Engage install only creates its reporting tables two minutes after start-up (a fixed delay in Engage's `StarGenerationBackgroundJob`), so the tests that need them (`REPORTING_TESTS` in `scripts/ci/jest-shard-sequencer.mjs`) run in their own *Integration (reporting)* leg, which waits for the tables; the *Integration i/n* legs run every other test with `Engage__Reporting__DataGenerationEnabled=false`. A test that starts needing the reporting tables fails in a main leg: add it to `REPORTING_TESTS`. Each leg runs Jest once with `--shard`; the sequencer splits a group by the durations in `scripts/ci/jest-shard-timings.json` (refresh with `node scripts/ci/update-jest-shard-timings.mjs <run-id>`). Jest runs in one worker that `workerIdleMemoryLimit` recycles, so one long-lived process doesn't build up enough heap to OOM. The required `Test Suite` check is a gate job that fails unless every other job passed. Locally `npm test` is unchanged.
 
 If you ever need to rebuild `demo-site-template/` from scratch instead (e.g. bumping the Umbraco/Engage version), the original manual steps were:
 
@@ -309,7 +313,7 @@ never reconnect.
   `npm ls @umbraco-cms/mcp-server-sdk` must show `deduped` under `mcp-dev`.
 - Its collections are imported **on first use**, not at module scope (`umbraco-api/cms-collections-loader.ts`):
   importing them builds every CMS tool's schemas, and Cloudflare caps Worker startup at 1 s of CPU.
-  `src/__tests__/startup-imports.test.ts` (run in CI's unit-test step) fails on a static import of
+  `src/__tests__/startup-imports.test.ts` (run in CI's main Integration leg) fails on a static import of
   `mcp-dev` in `worker.ts`. The Engage collections themselves still load at module scope (~150 ms locally).
 - Don't call mcp-dev's `setUmbracoVersion` — it's a module-level global, and one Worker serves many
   sites. File-path uploads stay off (mcp-dev's default), since a Worker has no filesystem.
