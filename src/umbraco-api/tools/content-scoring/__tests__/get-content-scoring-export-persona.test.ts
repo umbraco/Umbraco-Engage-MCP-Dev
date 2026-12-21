@@ -20,11 +20,12 @@ import { normalizeVolatileFields } from "../../../../testing/normalize-volatile-
 // The export has a column per persona that isn't marked invalid, and deleting
 // a persona only marks its group invalid at once: the group and its personas
 // are removed in a background task Engage queues
-// (PersonalizationGroupRepositoryBase.DeleteInternal). So for a moment after
-// another test deletes its persona, the export still pivots over it (and with
-// no documents comes back empty). Wait for those deletes to finish first.
+// (PersonalizationGroupRepositoryBase.DeleteInternal). Umbraco runs that queue
+// one item at a time, so after a run of deletes from earlier tests the cleanup
+// can take half a minute or more, and until then the export still pivots over
+// the deleted persona. Wait for those deletes to finish first.
 const HEADER_ONLY = /^ContentLink,ContentName\r?\n$/;
-const WAIT_MS = 30000;
+const WAIT_MS = 120000;
 
 async function exportWhenNoPersonasRemain() {
   const deadline = Date.now() + WAIT_MS;
