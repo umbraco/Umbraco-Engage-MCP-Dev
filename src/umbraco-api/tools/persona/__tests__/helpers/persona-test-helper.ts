@@ -1,10 +1,13 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type PersonasDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
 
 export class PersonaTestHelper {
-  static async listAll(): Promise<any[]> {
+  static async listAll(): Promise<PersonasDtoModel[]> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.getPersonaAll(CAPTURE_RAW_HTTP_RESPONSE);
+    const response = await client.getPersonaAll(CAPTURE_RAW_HTTP_RESPONSE);
     // customInstance may return either HttpResponse<T> or T directly depending on
     // the underlying transport — handle both shapes.
     if (Array.isArray(response)) return response;
@@ -12,7 +15,7 @@ export class PersonaTestHelper {
     return [];
   }
 
-  static async findByName(name: string): Promise<any | undefined> {
+  static async findByName(name: string): Promise<PersonasDtoModel | undefined> {
     const all = await this.listAll();
     return all.find((p) => p.title === name);
   }
@@ -25,7 +28,7 @@ export class PersonaTestHelper {
     const all = await this.listAll();
 
     const toDelete = all.filter(
-      (p: any) => typeof p?.title === "string" && p.title.startsWith(namePrefix),
+      (p) => typeof p?.title === "string" && p.title.startsWith(namePrefix),
     );
 
     for (const persona of toDelete) {
@@ -40,13 +43,13 @@ export class PersonaTestHelper {
     }
   }
 
-  static normalizeIds(data: any): any {
+  static normalizeIds(data: unknown): unknown {
     if (Array.isArray(data)) {
       return data.map((item) => this.normalizeIds(item));
     }
 
     if (data && typeof data === "object") {
-      const normalized: any = { ...data };
+      const normalized: Record<string, unknown> = { ...data };
       if (normalized.unique) {
         normalized.unique = "00000000-0000-0000-0000-000000000000";
       }

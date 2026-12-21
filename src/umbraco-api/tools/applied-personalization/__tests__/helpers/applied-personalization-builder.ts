@@ -1,6 +1,9 @@
 import { randomUUID } from "crypto";
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import {
+  getUmbracoEngageManagementAPI,
+  type AppliedPersonalizationDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type {
   AppliedPersonalizationContentTypeDtoModel,
   AppliedPersonalizationTypeModel,
@@ -78,10 +81,10 @@ export class AppliedPersonalizationBuilder {
     this.model.unique = randomUUID();
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postAppliedPersonalization(
+    const response = (await client.postAppliedPersonalization(
       this.model,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<AppliedPersonalizationDtoModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create applied personalization: HTTP ${response.status} ${JSON.stringify(response.data)}`,

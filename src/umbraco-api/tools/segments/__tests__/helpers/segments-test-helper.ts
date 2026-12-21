@@ -1,11 +1,14 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type SegmentDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
 import { TEST_SEGMENT_NAME_PREFIX } from "./segments-builder.js";
 
 export class SegmentsTestHelper {
-  static async listAll(): Promise<any[]> {
+  static async listAll(): Promise<SegmentDtoModel[]> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.getSegmentsAll(
+    const response = await client.getSegmentsAll(
       undefined,
       CAPTURE_RAW_HTTP_RESPONSE,
     );
@@ -16,7 +19,7 @@ export class SegmentsTestHelper {
     return [];
   }
 
-  static async findByName(name: string): Promise<any | undefined> {
+  static async findByName(name: string): Promise<SegmentDtoModel | undefined> {
     const all = await this.listAll();
     return all.find((s) => s.name === name);
   }
@@ -30,7 +33,7 @@ export class SegmentsTestHelper {
     const all = await this.listAll();
 
     const toDelete = all.filter(
-      (s: any) => typeof s?.name === "string" && s.name.startsWith(namePrefix),
+      (s) => typeof s?.name === "string" && s.name.startsWith(namePrefix),
     );
 
     for (const segment of toDelete) {
@@ -45,13 +48,13 @@ export class SegmentsTestHelper {
     }
   }
 
-  static normalizeIds(data: any): any {
+  static normalizeIds(data: unknown): unknown {
     if (Array.isArray(data)) {
       return data.map((item) => this.normalizeIds(item));
     }
 
     if (data && typeof data === "object") {
-      const normalized: any = { ...data };
+      const normalized: Record<string, unknown> = { ...data };
       if (normalized.unique) {
         normalized.unique = "00000000-0000-0000-0000-000000000000";
       }
