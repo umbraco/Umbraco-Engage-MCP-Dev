@@ -1,6 +1,9 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type AbTestProjectDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { postAbTestProjectBody } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type { z } from "zod";
 
 // Fixed unique so the fixture matches the checked-in snapshot exactly across runs/environments.
@@ -50,10 +53,10 @@ export class AbTestProjectBuilder {
     const validated = postAbTestProjectBody.parse(this.model);
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postAbTestProject(
+    const response = (await client.postAbTestProject(
       validated,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<AbTestProjectDtoModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create A/B test project: HTTP ${response.status} ${JSON.stringify(response.data)}`,

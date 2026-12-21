@@ -1,6 +1,6 @@
 import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { postTrafficFilterBody } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type { z } from "zod";
 
 export const TEST_TRAFFIC_FILTER_NAME = "_Test Traffic Filter";
@@ -77,10 +77,10 @@ export class TrafficFilterBuilder {
     const validated = postTrafficFilterBody.parse(this.model);
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postTrafficFilter(
+    const response = (await client.postTrafficFilter(
       validated,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<string>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create traffic filter: HTTP ${response.status} ${JSON.stringify(response.data)}`,

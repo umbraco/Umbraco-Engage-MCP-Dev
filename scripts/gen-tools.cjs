@@ -71,7 +71,7 @@ function methodHasPathParam(methodName) {
 
 // Build per-collection op buckets
 const opsByCollection = {};
-for (const [coll, tag] of Object.entries(collMap)) {
+for (const coll of Object.keys(collMap)) {
   opsByCollection[coll] = [];
 }
 for (const p of Object.keys(swagger.paths)) {
@@ -84,7 +84,7 @@ for (const p of Object.keys(swagger.paths)) {
   }
 }
 
-function buildToolFile({ coll, p, method, op }) {
+function buildToolFile({ p, method, op }) {
   const opId = op.operationId;
   const methodName = opId.charAt(0).toLowerCase() + opId.slice(1);
   const isVoid = voidMethods.has(methodName);

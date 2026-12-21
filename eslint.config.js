@@ -44,4 +44,15 @@ export default tseslint.config(
     files: ["**/__tests__/**", "**/*.test.ts", "tests/**", "jest*.ts"],
     languageOptions: { globals: { ...globals.jest } },
   },
+  {
+    // CommonJS scripts (e.g. scripts/gen-tools.cjs) load modules with require().
+    files: ["**/*.cjs"],
+    languageOptions: {
+      sourceType: "commonjs",
+      globals: { ...globals.node },
+    },
+    rules: {
+      "@typescript-eslint/no-require-imports": "off",
+    },
+  },
 );
