@@ -27,11 +27,14 @@ import sequencerModule from "@jest/test-sequencer";
 const DefaultSequencer = sequencerModule.default ?? sequencerModule;
 
 // Test files (paths relative to the repository root) that need the reporting
-// tables. A test that needs them and is missing here fails in a "main" leg.
+// tables, or reporting generation turned on. A test that needs them and is
+// missing here fails in a "main" leg.
 export const REPORTING_TESTS = [
   /^src\/umbraco-api\/tools\/analytics\//,
   /^src\/umbraco-api\/tools\/reporting\//,
   /^src\/umbraco-api\/tools\/ab-test\/__tests__\/get-ab-test-empty\.test\.ts$/,
+  // Snapshots reporting.dataGenerationEnabled, which the main legs turn off.
+  /^src\/umbraco-api\/tools\/configuration\/__tests__\/get-configuration\.test\.ts$/,
 ];
 
 const timings = JSON.parse(
