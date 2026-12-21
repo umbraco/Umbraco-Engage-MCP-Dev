@@ -60,7 +60,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: 'Integration 1/1', group: main, shard: '1/1', reporting: false }
+          - { name: 'Integration 1/2', group: main, shard: '1/2', reporting: false }
+          - { name: 'Integration 2/2', group: main, shard: '2/2', reporting: false }
           - { name: 'Integration (reporting)', group: reporting, shard: '1/1', reporting: true }
 
     env:
