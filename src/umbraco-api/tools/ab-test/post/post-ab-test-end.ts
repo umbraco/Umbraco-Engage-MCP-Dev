@@ -13,6 +13,8 @@ import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbra
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
+// Engage 17.6.2 requires the `onCompleteAction` query param; it stays optional
+// for callers and defaults to Nothing, which leaves the page content untouched.
 const inputSchema = z.object({
   unique: z
     .uuid()
@@ -24,8 +26,8 @@ const inputSchema = z.object({
     .uuid()
     .optional()
     .describe("The `unique` of the winning variant (from get-ab-test-variant-all / get-ab-test-view-model). Used when status is `Completed`."),
-  onCompleteAction: postAbTestEndQueryParams.shape.onCompleteAction.describe(
-    "What to do with the winning variant's page when completing: `Nothing`, `Publish` or `Draft`.",
+  onCompleteAction: postAbTestEndQueryParams.shape.onCompleteAction.optional().describe(
+    "What to do with the winning variant's page when completing: `Nothing` (the default), `Publish` or `Draft`.",
   ),
 });
 const outputSchema = postAbTestEndResponse;
@@ -46,7 +48,7 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
             unique: params.unique,
             status: params.status,
             winnerKey: params.winnerKey,
-            onCompleteAction: params.onCompleteAction,
+            onCompleteAction: params.onCompleteAction ?? "Nothing",
           },
           CAPTURE_RAW_HTTP_RESPONSE,
         ),
