@@ -1,6 +1,9 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type SavePersonaResponseModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { postPersonaBody } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type { z } from "zod";
 
 export const TEST_PERSONA_NAME = "_Test Persona";
@@ -37,10 +40,10 @@ export class PersonaBuilder {
     const validated = postPersonaBody.parse(this.model);
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postPersona(
+    const response = (await client.postPersona(
       validated,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<SavePersonaResponseModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create persona: HTTP ${response.status} ${JSON.stringify(response.data)}`,

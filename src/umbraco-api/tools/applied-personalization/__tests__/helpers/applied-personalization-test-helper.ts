@@ -1,11 +1,14 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type AppliedPersonalizationDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
 import { TEST_APPLIED_PERSONALIZATION_PREFIX } from "./applied-personalization-builder.js";
 
 export class AppliedPersonalizationTestHelper {
-  static async listAll(): Promise<any[]> {
+  static async listAll(): Promise<AppliedPersonalizationDtoModel[]> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.getAppliedPersonalizationAll(
+    const response = await client.getAppliedPersonalizationAll(
       CAPTURE_RAW_HTTP_RESPONSE,
     );
     // customInstance may return either HttpResponse<T> or T directly depending on
@@ -15,7 +18,7 @@ export class AppliedPersonalizationTestHelper {
     return [];
   }
 
-  static async findByName(name: string): Promise<any | undefined> {
+  static async findByName(name: string): Promise<AppliedPersonalizationDtoModel | undefined> {
     const all = await this.listAll();
     return all.find((a) => a.name === name);
   }
@@ -24,7 +27,7 @@ export class AppliedPersonalizationTestHelper {
     const client = getUmbracoEngageManagementAPI();
     const all = await this.listAll();
     const toDelete = all.filter(
-      (a: any) => typeof a?.name === "string" && a.name.startsWith(namePrefix),
+      (a) => typeof a?.name === "string" && a.name.startsWith(namePrefix),
     );
     for (const a of toDelete) {
       try {
@@ -43,7 +46,7 @@ export class AppliedPersonalizationTestHelper {
    * `umbracoSegmentAlias` and `previewSegment` are all derived from a site-wide auto-increment
    * counter, and `unique` is a freshly minted GUID per create() call.
    */
-  static normalizeIds(data: any): any {
+  static normalizeIds(data: unknown): unknown {
     if (Array.isArray(data)) {
       return data.map((item) => this.normalizeIds(item));
     }

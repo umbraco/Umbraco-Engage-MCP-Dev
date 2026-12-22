@@ -4,6 +4,7 @@ import {
   createToolResultError,
   getApiClient,
   CAPTURE_RAW_HTTP_RESPONSE,
+  type HttpResponse,
   type ToolDefinition,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
@@ -11,7 +12,10 @@ import {
   getSegmentsEditableSegmentsQueryParams,
   getSegmentsEditableSegmentsResponse,
 } from "../../../api/generated/umbracoEngageManagementApi.zod.js";
-import type { getUmbracoEngageManagementAPI } from "../../../api/generated/umbracoEngageManagementApi.js";
+import type {
+  getUmbracoEngageManagementAPI,
+  EngageSegmentModel,
+} from "../../../api/generated/umbracoEngageManagementApi.js";
 
 type ApiClient = ReturnType<typeof getUmbracoEngageManagementAPI>;
 
@@ -59,10 +63,10 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
     // Bounded: stops after MAX_PAGES pages, and if the server ignores `skip`
     // and sends the same page again, rather than looping forever.
     for (let page = 0, skip = 0; page < MAX_PAGES; page++, skip += PAGE_SIZE) {
-      const response: any = await client.getSegmentsEditableSegments(
+      const response = (await client.getSegmentsEditableSegments(
         { ...params, skip, take: PAGE_SIZE },
         CAPTURE_RAW_HTTP_RESPONSE,
-      );
+      )) as HttpResponse<EngageSegmentModel[]>;
       if (response.status >= 400) {
         return createToolResultError(response.data);
       }

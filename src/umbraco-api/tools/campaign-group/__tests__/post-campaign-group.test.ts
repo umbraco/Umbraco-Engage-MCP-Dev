@@ -40,7 +40,7 @@ describe("post-campaign-group", () => {
     );
 
     expect(result.isError).toBeFalsy();
-    createdId = (result.structuredContent as any)?.unique;
+    createdId = (result.structuredContent as { unique?: string } | undefined)?.unique;
 
     const normalized = {
       ...result,

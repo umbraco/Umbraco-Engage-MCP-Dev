@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [19.0.1] - 2026-12-22
+
+### Changed
+
+- Bumped the MCP Base SDK (`@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted`) from `1.2.0`
+  to `1.3.0`. On the hosted Worker, a connection whose sign-in has expired now gets a 401 on its first
+  request, and an empty initialize response gets a 502 instead of leaving the client waiting.
+- Tested against Umbraco Engage 19.0.1 (was 19.0.0). Umbraco Engage 19.0.0-rc2 is still the minimum.
+
+### Fixed
+
+- Credentials set only in an `--env` file now work, for the Engage tools and for the chained CMS server.
+  Before, tool calls failed with "UmbracoFetch not initialized" and the CMS server didn't start.
+
 ## [19.0.0] - 2026-12-10
 
 First stable release on the Umbraco 19 line. It requires Umbraco 19 and Umbraco Engage 19.
