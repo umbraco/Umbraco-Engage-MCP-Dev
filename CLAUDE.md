@@ -20,7 +20,7 @@ This is the Umbraco 19 line: Umbraco 19 + Umbraco Engage 19.x, generated from Um
 and `UMBRACO_TARGET_MAJOR` (`src/config/umbraco-target.generated.ts`, stamped by `npm run generate`) is
 `"19"`. Feature branches come off `dev`; Umbraco 19 work never merges into `v18/*` or `v17/*`,
 and the other lines' work never merges into `main`/`dev`. The SDK packages aren't versioned per Umbraco
-major, so all lines stay on the same `1.1.x`.
+major, so all lines stay on the same `1.3.x`.
 
 19.0.0 is the first stable release on this line (19.0.0-beta.1 to beta.3 came before it under `beta`).
 The pipeline picks the npm dist-tag from the version suffix, so a stable 19.x publishes under `latest`.
@@ -206,7 +206,7 @@ Treat a CI failure the same as a local test failure — it's a real regression t
 
 ## Demo Site Setup
 
-Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 19.0.0 + Umbraco.Cms.DevelopmentMode.Backoffice 19.0.0 + Umbraco.Engage 19.0.0 on `net11.0`, so it needs the .NET 11 SDK — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
+Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 19.0.0 + Umbraco.Cms.DevelopmentMode.Backoffice 19.0.0 + Umbraco.Engage 19.0.1 on `net11.0`, so it needs the .NET 11 SDK — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
 
 After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string - give the Umbraco 19 site its **own** database (e.g. `umbraco-engage-mcp-v19`): Umbraco can't migrate down, so never point it at a database an Umbraco 17 or 18 site has used, or the reverse (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
 
@@ -215,7 +215,7 @@ CI (`.github/workflows/test.yml`) does this from scratch on every push/PR. A **B
 If you ever need to rebuild `demo-site-template/` from scratch instead (e.g. bumping the Umbraco/Engage version), the original manual steps were:
 
 1. **`demo-site/demo-site.csproj`** — `Microsoft.NET.Sdk.Web`, `net11.0`, referencing:
-   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `19.0.0` paired with `Umbraco.Engage 19.0.0` is confirmed working). Use exactly `19.0.0` — the `get-package` integration test's checked-in snapshot expects `version: "19.0.0+982434a"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
+   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `19.0.0` paired with `Umbraco.Engage 19.0.1` is confirmed working). Use exactly `19.0.1` — the `get-package` integration test's checked-in snapshot expects `version: "19.0.1+76b69f1"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
    - `Umbraco.Cms.DevelopmentMode.Backoffice` (same version)
    - `Umbraco.Engage` — do **not** add the `Clean` starter-kit package alongside it unless you pin a `Clean` version whose own `Umbraco.Cms.Web.Website` dependency matches (mismatched ranges cause an `NU1107` version-conflict restore failure)
 2. **`Program.cs`** — copy the minimal `CreateUmbracoBuilder().AddBackOffice().AddWebsite().AddComposers().Build()` pattern from a sibling `umbraco-mcp-*` repo's `demo-site/Program.cs`
