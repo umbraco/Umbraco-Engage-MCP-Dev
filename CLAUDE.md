@@ -201,7 +201,7 @@ Treat a CI failure the same as a local test failure — it's a real regression t
 
 ## Demo Site Setup
 
-Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 18.2.1 + Umbraco.Cms.DevelopmentMode.Backoffice 18.2.1 + Umbraco.Engage 18.3.0 — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
+Run `npm run umbraco:bootstrap` (or `npm run umbraco:start` to bootstrap and launch it in one step) to materialize `demo-site/` from the tracked `demo-site-template/` via `scripts/bootstrap-demo-site.sh` — idempotent, pass `--force` to recreate it. `demo-site-template/` is the source of truth (Umbraco.Cms 18.2.1 + Umbraco.Cms.DevelopmentMode.Backoffice 18.2.1 + Umbraco.Engage 18.3.2 — see its `demo-site-template.csproj`); `demo-site/` itself stays gitignored, since it's each developer's/CI's own working instance including generated `bin/`/`obj/`/`wwwroot/`/`umbraco/` and local secrets in `appsettings.local.json`.
 
 After bootstrapping, write `demo-site/appsettings.local.json` with your DB connection string - give the Umbraco 18 site its **own** database (e.g. `umbraco-engage-mcp-v18`): Umbraco can't migrate down, so never point it at a database an Umbraco 17 site has used, or the reverse (see `.github/workflows/test.yml`'s "Configure Umbraco for CI" step for the exact shape), then run `npm run umbraco:start` (or `cd demo-site && dotnet run` if already bootstrapped).
 
@@ -210,7 +210,7 @@ CI (`.github/workflows/test.yml`) does this from scratch on every push/PR. A **B
 If you ever need to rebuild `demo-site-template/` from scratch instead (e.g. bumping the Umbraco/Engage version), the original manual steps were:
 
 1. **`demo-site/demo-site.csproj`** — `Microsoft.NET.Sdk.Web`, `net10.0`, referencing:
-   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `18.2.1` paired with `Umbraco.Engage 18.3.0` is confirmed working). Use exactly `18.3.0` — the `get-package` integration test's checked-in snapshot expects `version: "18.3.0+cc78659"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
+   - `Umbraco.Cms` — pin to a version Engage supports (check the target `Umbraco.Engage` nuspec's `Umbraco.Engage.Web` → `Umbraco.Cms.Api.Management` dependency; `18.2.1` paired with `Umbraco.Engage 18.3.2` is confirmed working). Use exactly `18.3.2` — the `get-package` integration test's checked-in snapshot expects `version: "18.3.2+bbf3044"` (the NuGet package's embedded repository commit); any other Engage version fails that snapshot on build/version alone.
    - `Umbraco.Cms.DevelopmentMode.Backoffice` (same version)
    - `Umbraco.Engage` — do **not** add the `Clean` starter-kit package alongside it unless you pin a `Clean` version whose own `Umbraco.Cms.Web.Website` dependency matches (mismatched ranges cause an `NU1107` version-conflict restore failure)
 2. **`Program.cs`** — copy the minimal `CreateUmbracoBuilder().AddBackOffice().AddWebsite().AddComposers().Build()` pattern from a sibling `umbraco-mcp-*` repo's `demo-site/Program.cs`

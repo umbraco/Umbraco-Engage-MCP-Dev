@@ -970,6 +970,10 @@ export interface AnalyticsQueryGetModel {
   endDate: string | null;
   metrics: MetricModel[];
   dimensions: DimensionModel[];
+  /**
+     * Realtime analytics queries are removed in Umbraco Engage 19, where every analytics query reads the reporting tables. Set Realtime to false (the default) to query the reporting tables.
+     * @deprecated
+     */
   realtime: boolean;
   sort?: null | ColumnModel;
   ascending: boolean;
@@ -3497,8 +3501,8 @@ id?: string[];
 };
 
 export type PostAbTestArchiveParams = {
-unique?: string;
-archived?: boolean;
+unique: string;
+archived: boolean;
 };
 
 export type GetAbTestEmptyParams = {
@@ -3521,10 +3525,10 @@ id?: number;
 };
 
 export type PostAbTestEndParams = {
-unique?: string;
-status?: AbTestStatusModel;
+unique: string;
+status: AbTestStatusModel;
 winnerKey?: string;
-onCompleteAction?: AbTestCompletionActionModel;
+onCompleteAction: AbTestCompletionActionModel;
 };
 
 export type GetAbTestPageParams = {
@@ -3537,7 +3541,7 @@ unique?: string;
 };
 
 export type PostAbTestUnscheduleParams = {
-unique?: string;
+unique: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -4950,7 +4954,7 @@ const getAbTestProjectItem = (
     }
 
 const postAbTestArchive = (
-    params?: PostAbTestArchiveParams,
+    params: PostAbTestArchiveParams,
  options?: SecondParameter<typeof customInstance<ValidationResultsModel>>,) => {
       return customInstance<ValidationResultsModel>(
       {url: `/umbraco/engage/management/api/v1/ab-test/archive`, method: 'POST',
@@ -5011,7 +5015,7 @@ const postAbTest = (
     }
 
 const postAbTestEnd = (
-    params?: PostAbTestEndParams,
+    params: PostAbTestEndParams,
  options?: SecondParameter<typeof customInstance<EndAbTestResponseModel>>,) => {
       return customInstance<EndAbTestResponseModel>(
       {url: `/umbraco/engage/management/api/v1/ab-test/end`, method: 'POST',
@@ -5072,7 +5076,7 @@ const postAbTestRuntimeIndication = (
     }
 
 const postAbTestUnschedule = (
-    params?: PostAbTestUnscheduleParams,
+    params: PostAbTestUnscheduleParams,
  options?: SecondParameter<typeof customInstance<UnscheduleAbTestResponseModel>>,) => {
       return customInstance<UnscheduleAbTestResponseModel>(
       {url: `/umbraco/engage/management/api/v1/ab-test/unschedule`, method: 'POST',
