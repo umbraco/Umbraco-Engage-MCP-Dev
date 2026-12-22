@@ -5,8 +5,8 @@
 An MCP (Model Context Protocol) server for [Umbraco Engage](https://umbraco.com/products/umbraco-engage/) that enables AI-powered marketing, analytics, and personalization workflows. It provides comprehensive access to the Umbraco Engage Management API, allowing your AI agent to run A/B tests, query analytics, manage personas and segments, configure campaigns and goals, inspect visitor profiles, and more — all through natural conversation.
 
 > **Renamed:** this package was previously published as `@umbraco-engage/mcp-dev`. If your MCP
-> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 18) or
-> `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
+> client config still names it, change it to `@umbraco-engage/mcp` (Umbraco 19),
+> `@umbraco-engage/mcp@sts-18` (Umbraco 18) or `@umbraco-engage/mcp@lts-17` (Umbraco 17). The command is now `engage-mcp-server` (it was `umbraco-engage-mcp-dev`): `npx` finds it automatically,
 > but update any script that runs the old command directly.
 
 ## Intro
@@ -19,8 +19,9 @@ It chains to the [Umbraco CMS MCP server](https://www.npmjs.com/package/@umbraco
 
 | Umbraco | Umbraco Engage | Package |
 |---------|----------------|---------|
-| 18 | 18.2.0 or later | `@umbraco-engage/mcp` (18.x, built from `v18/main`) |
-| **17** | **17.6.0 or later** | **`@umbraco-engage/mcp@lts-17`** (built from `main`) |
+| 19 | 19.0.0 or later | `@umbraco-engage/mcp` (19.x, built from `main`) |
+| 18 | 18.2.0 or later | `@umbraco-engage/mcp@sts-18` (18.x, built from `v18/main`) |
+| **17** | **17.6.0 or later** | **`@umbraco-engage/mcp@lts-17`** (built from `v17/main`) |
 
 Install the version that matches your site's Umbraco major — the API client differs between them.
 

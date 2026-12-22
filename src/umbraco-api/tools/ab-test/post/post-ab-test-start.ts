@@ -5,6 +5,7 @@ import {
   getApiClient,
   ToolValidationError,
   CAPTURE_RAW_HTTP_RESPONSE,
+  type HttpResponse,
   type ToolDefinition,
 } from "@umbraco-cms/mcp-server-sdk";
 import { z } from "zod";
@@ -52,10 +53,10 @@ const tool: ToolDefinition<typeof inputSchema.shape, typeof outputSchema> = {
   annotations: { destructiveHint: false, idempotentHint: true },
   handler: async (params) => {
     const client = getApiClient<ApiClient>();
-    const current: any = await client.getAbTestViewModel(
+    const current = (await client.getAbTestViewModel(
       { unique: params.unique },
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<AbTestDetailModel>;
     if (current.status >= 400) {
       return createToolResultError(current.data);
     }

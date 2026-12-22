@@ -1751,8 +1751,8 @@ export const getAbTestAllResponse = zod.array(getAbTestAllResponseItem)
 
 
 export const postAbTestArchiveQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "archived": zod.boolean().optional()
+  "unique": zod.guid(),
+  "archived": zod.boolean()
 })
 
 export const postAbTestArchiveResponse = zod.object({
@@ -2134,10 +2134,10 @@ export const getAbTestEmptyResponse = zod.object({
 
 
 export const postAbTestEndQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "status": zod.enum(['Unknown', 'Scheduled', 'Running', 'Stopped', 'Completed', 'Draft']).optional(),
+  "unique": zod.guid(),
+  "status": zod.enum(['Unknown', 'Scheduled', 'Running', 'Stopped', 'Completed', 'Draft']),
   "winnerKey": zod.guid().optional(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft']).optional()
+  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft'])
 })
 
 export const postAbTestEndResponse = zod.object({
@@ -2869,7 +2869,7 @@ export const postAbTestSegmentResponse = zod.object({
 
 
 export const postAbTestUnscheduleQueryParams = zod.object({
-  "unique": zod.guid().optional()
+  "unique": zod.guid()
 })
 
 export const postAbTestUnscheduleResponse = zod.object({
