@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - `post-ab-test-end`: Engage 17.6.2 requires `onCompleteAction`. The tool keeps it optional and sends
   `Nothing` (leave the page content untouched) when it's omitted.
 
+### Fixed
+
+- Credentials set only in an `--env` file now work, for the Engage tools and for the chained CMS server.
+  Before, tool calls failed with "UmbracoFetch not initialized" and the CMS server didn't start.
+
 ## [17.6.1] - 2026-12-06
 
 ### Changed
