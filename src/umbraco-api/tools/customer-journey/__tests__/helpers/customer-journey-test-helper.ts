@@ -1,11 +1,14 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type CustomerJourneyDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
 import { TEST_CUSTOMER_JOURNEY_TITLE_PREFIX } from "./customer-journey-builder.js";
 
 export class CustomerJourneyTestHelper {
-  static async listAll(): Promise<any[]> {
+  static async listAll(): Promise<CustomerJourneyDtoModel[]> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.getCustomerJourneyAll(
+    const response = await client.getCustomerJourneyAll(
       CAPTURE_RAW_HTTP_RESPONSE,
     );
     // customInstance may return either HttpResponse<T> or T directly depending on
@@ -15,7 +18,7 @@ export class CustomerJourneyTestHelper {
     return [];
   }
 
-  static async findByTitle(title: string): Promise<any | undefined> {
+  static async findByTitle(title: string): Promise<CustomerJourneyDtoModel | undefined> {
     const all = await this.listAll();
     return all.find((journey) => journey.title === title);
   }
@@ -26,7 +29,7 @@ export class CustomerJourneyTestHelper {
     const client = getUmbracoEngageManagementAPI();
     const all = await this.listAll();
     const toDelete = all.filter(
-      (journey: any) =>
+      (journey) =>
         typeof journey?.title === "string" && journey.title.startsWith(titlePrefix),
     );
     for (const journey of toDelete) {
@@ -41,13 +44,13 @@ export class CustomerJourneyTestHelper {
     }
   }
 
-  static normalizeIds(data: any): any {
+  static normalizeIds(data: unknown): unknown {
     if (Array.isArray(data)) {
       return data.map((item) => this.normalizeIds(item));
     }
 
     if (data && typeof data === "object") {
-      const normalized: any = { ...data };
+      const normalized: Record<string, unknown> = { ...data };
       if (typeof normalized.id === "number") {
         normalized.id = 0;
       }
