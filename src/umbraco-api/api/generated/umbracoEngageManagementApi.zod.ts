@@ -2578,7 +2578,7 @@ export const postAnalyticsQueryBody = zod.object({
   "endDate": zod.iso.datetime({"offset":true}).nullable(),
   "metrics": zod.array(zod.enum(['UNDEFINED', 'users', 'newVisitors', 'percentNewSessions', 'sessions', 'bounceRate', 'sessionDuration', 'avgSessionDuration', 'goalCompletionsAll', 'goalValueAll', 'pageviews', 'pageviewsWithSubpages', 'pageviewsPerSession', 'uniquePageviews', 'avgTimeOnPage', 'totalEvents', 'eventValue', 'avgEventValue', 'abTestVariantVisitors', 'abTestVariantCompletionsAll', 'videoPlays', 'videoPlaytime', 'avgVideoPlaytime', 'avgRelativeVideoPlaytime', 'videoEvents', 'umbracoFormsViews', 'umbracoFormsSubmissions', 'umbracoFormsStarts', 'umbracoFormsAbandons', 'umbracoFormsErrors', 'umbracoFormsFieldFocusses', 'umbracoFormsFieldAbandons', 'umbracoFormsFieldErrors', 'avgEngagedTimeOnPage', 'pageviewsBot', 'pageSessions', 'pageVisitors', 'pageSessionsWithSubpages', 'pageVisitorsWithSubpages', 'activeSegmentPageviews', 'inactiveSegmentPageviews', 'activeSegmentSessions', 'inactiveSegmentSessions', 'activeSegmentProfiles', 'inactiveSegmentProfiles', 'activePersonalizedSegmentPageviews', 'inactivePersonalizedSegmentPageviews', 'activePersonalizedSegmentSessions', 'inactivePersonalizedSegmentSessions', 'activePersonalizedSegmentProfiles', 'inactivePersonalizedSegmentProfiles', 'searchVolume', 'searchVolumeWithSubpages', 'visitors', 'campaignEntries', 'campaignVisitors', 'campaignGoals', 'campaignGoalValue', 'campaignFormSubmissions', 'campaignCommerceOrders', 'entrySessions'])),
   "dimensions": zod.array(zod.enum(['UNDEFINED', 'usertype', 'referralPath', 'fullReferrer', 'campaign', 'source', 'medium', 'sourceMedium', 'browser', 'browserVersion', 'operatingSystem', 'operatingSystemVersion', 'deviceCategory', 'country', 'city', 'hostname', 'pageUrl', 'pageId', 'NodeId', 'NodeCulture', 'NodeSegment', 'NodeContentType', 'pagePath', 'eventCategory', 'eventAction', 'eventLabel', 'date', 'year', 'month', 'week', 'day', 'hour', 'minute', 'nthMonth', 'nthWeek', 'nthDay', 'nthMinute', 'nthHour', 'abTest', 'abTestVariant', 'goal', 'goalId', 'goalType', 'isMainGoal', 'visitorType', 'bot', 'botId', 'botVersion', 'botVersionId', 'referralHostname', 'referralIsInternalPage', 'referralPathAndQuery', 'browserId', 'datetime', 'pageviewSegmentId', 'pageviewSegmentName', 'pageviewAppliedSegmentId', 'pageviewAppliedSegmentName', 'pageviewAppliedPersonalizationId', 'pageviewAppliedPersonalizationName', 'videoName', 'videoUrl', 'videoEventType', 'videoEventTypeName', 'umbracoFormsName', 'umbracoFormsId', 'umbracoFormsFieldName', 'umbracoFormsFieldId', 'umbracoFormsFieldError', 'cityId', 'countryId', 'province', 'provinceId', 'county', 'countyId', 'sourcePlatform', 'creativeFormat', 'marketingTactic', 'segmentId', 'segmentName', 'searchTerm'])),
-  "realtime": zod.boolean(),
+  "realtime": zod.boolean().describe('Realtime analytics queries are removed in Umbraco Engage 19, where every analytics query reads the reporting tables. Set Realtime to false (the default) to query the reporting tables.'),
   "sort": zod.union([zod.null(),zod.enum(['UNDEFINED', 'usertype', 'referralPath', 'fullReferrer', 'campaign', 'source', 'medium', 'sourceMedium', 'browser', 'browserVersion', 'operatingSystem', 'operatingSystemVersion', 'deviceCategory', 'country', 'city', 'hostname', 'pageUrl', 'pageId', 'NodeId', 'NodeCulture', 'NodeSegment', 'NodeContentType', 'pagePath', 'eventCategory', 'eventAction', 'eventLabel', 'date', 'year', 'month', 'week', 'day', 'hour', 'minute', 'nthMonth', 'nthWeek', 'nthDay', 'nthMinute', 'nthHour', 'abTest', 'abTestVariant', 'goal', 'goalId', 'goalType', 'isMainGoal', 'visitorType', 'bot', 'botId', 'botVersion', 'botVersionId', 'referralHostname', 'referralIsInternalPage', 'referralPathAndQuery', 'browserId', 'datetime', 'pageviewSegmentId', 'pageviewSegmentName', 'pageviewAppliedSegmentId', 'pageviewAppliedSegmentName', 'pageviewAppliedPersonalizationId', 'pageviewAppliedPersonalizationName', 'videoName', 'videoUrl', 'videoEventType', 'videoEventTypeName', 'umbracoFormsName', 'umbracoFormsId', 'umbracoFormsFieldName', 'umbracoFormsFieldId', 'umbracoFormsFieldError', 'cityId', 'countryId', 'province', 'provinceId', 'county', 'countyId', 'sourcePlatform', 'creativeFormat', 'marketingTactic', 'segmentId', 'segmentName', 'searchTerm', 'users', 'newVisitors', 'percentNewSessions', 'sessions', 'bounceRate', 'sessionDuration', 'avgSessionDuration', 'goalCompletionsAll', 'goalValueAll', 'pageviews', 'pageviewsWithSubpages', 'pageviewsPerSession', 'uniquePageviews', 'avgTimeOnPage', 'totalEvents', 'eventValue', 'avgEventValue', 'abTestVariantVisitors', 'abTestVariantCompletionsAll', 'videoPlays', 'videoPlaytime', 'avgVideoPlaytime', 'avgRelativeVideoPlaytime', 'videoEvents', 'umbracoFormsViews', 'umbracoFormsSubmissions', 'umbracoFormsStarts', 'umbracoFormsAbandons', 'umbracoFormsErrors', 'umbracoFormsFieldFocusses', 'umbracoFormsFieldAbandons', 'umbracoFormsFieldErrors', 'avgEngagedTimeOnPage', 'pageviewsBot', 'pageSessions', 'pageVisitors', 'pageSessionsWithSubpages', 'pageVisitorsWithSubpages', 'activeSegmentPageviews', 'inactiveSegmentPageviews', 'activeSegmentSessions', 'inactiveSegmentSessions', 'activeSegmentProfiles', 'inactiveSegmentProfiles', 'activePersonalizedSegmentPageviews', 'inactivePersonalizedSegmentPageviews', 'activePersonalizedSegmentSessions', 'inactivePersonalizedSegmentSessions', 'activePersonalizedSegmentProfiles', 'inactivePersonalizedSegmentProfiles', 'searchVolume', 'searchVolumeWithSubpages', 'visitors', 'campaignEntries', 'campaignVisitors', 'campaignGoals', 'campaignGoalValue', 'campaignFormSubmissions', 'campaignCommerceOrders', 'entrySessions'])]).optional(),
   "ascending": zod.boolean(),
   "page": zod.int(),
@@ -3436,8 +3436,8 @@ export const getAbTestProjectItemResponse = zod.array(getAbTestProjectItemRespon
 
 
 export const postAbTestArchiveQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "archived": zod.boolean().optional()
+  "unique": zod.guid(),
+  "archived": zod.boolean()
 })
 
 export const postAbTestArchiveResponse = zod.object({
@@ -4667,10 +4667,10 @@ export const postAbTestResponse = zod.object({
 
 
 export const postAbTestEndQueryParams = zod.object({
-  "unique": zod.guid().optional(),
-  "status": zod.union([zod.literal('Unknown'),zod.literal('Scheduled'),zod.literal('Running'),zod.literal('Stopped'),zod.literal('Completed'),zod.literal('Draft'),zod.literal(null)]).optional(),
+  "unique": zod.guid(),
+  "status": zod.union([zod.literal('Unknown'),zod.literal('Scheduled'),zod.literal('Running'),zod.literal('Stopped'),zod.literal('Completed'),zod.literal('Draft'),zod.literal(null)]),
   "winnerKey": zod.guid().optional(),
-  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft']).optional()
+  "onCompleteAction": zod.enum(['Nothing', 'Publish', 'Draft'])
 })
 
 export const postAbTestEndResponse = zod.object({
@@ -5978,7 +5978,7 @@ export const postAbTestRuntimeIndicationResponse = zod.object({
 
 
 export const postAbTestUnscheduleQueryParams = zod.object({
-  "unique": zod.guid().optional()
+  "unique": zod.guid()
 })
 
 export const postAbTestUnscheduleResponse = zod.object({

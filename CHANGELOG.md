@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [18.3.2] - 2026-12-22
+
+### Changed
+
+- Bumped the MCP Base SDK (`@umbraco-cms/mcp-server-sdk` and `@umbraco-cms/mcp-hosted`) from `1.2.0`
+  to `1.3.0`. On the hosted Worker, a connection whose sign-in has expired now gets a 401 on its first
+  request, and an empty initialize response gets a 502 instead of leaving the client waiting.
+- Tested against Umbraco Engage 18.3.2 (was 18.3.0). Umbraco Engage 18.3.0 is still the minimum.
+- `post-ab-test-end`: Engage 18.3.2 requires `onCompleteAction`. The tool keeps it optional and sends
+  `Nothing` (leave the page content untouched) when it's omitted.
+
 ## [18.3.1] - 2026-12-06
 
 ### Changed
