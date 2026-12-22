@@ -1,11 +1,14 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type CampaignGroupDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
 import { TEST_CAMPAIGN_GROUP_PREFIX } from "./campaign-group-builder.js";
 
 export class CampaignGroupTestHelper {
-  static async listAll(): Promise<any[]> {
+  static async listAll(): Promise<CampaignGroupDtoModel[]> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.getCampaignGroupAll(
+    const response = await client.getCampaignGroupAll(
       CAPTURE_RAW_HTTP_RESPONSE,
     );
     // customInstance may return either HttpResponse<T> or T directly depending on
@@ -15,16 +18,16 @@ export class CampaignGroupTestHelper {
     return [];
   }
 
-  static async findByName(name: string): Promise<any | undefined> {
+  static async findByName(name: string): Promise<CampaignGroupDtoModel | undefined> {
     const all = await this.listAll();
-    return all.find((item: any) => item.name === name);
+    return all.find((item) => item.name === name);
   }
 
   static async cleanup(namePrefix: string = TEST_CAMPAIGN_GROUP_PREFIX): Promise<void> {
     const client = getUmbracoEngageManagementAPI();
     const all = await this.listAll();
     const toDelete = all.filter(
-      (item: any) =>
+      (item) =>
         typeof item?.name === "string" && item.name.startsWith(namePrefix),
     );
     for (const item of toDelete) {
@@ -39,13 +42,13 @@ export class CampaignGroupTestHelper {
     }
   }
 
-  static normalizeIds(data: any): any {
+  static normalizeIds(data: unknown): unknown {
     if (Array.isArray(data)) {
       return data.map((item) => this.normalizeIds(item));
     }
 
     if (data && typeof data === "object") {
-      const normalized: any = { ...data };
+      const normalized: Record<string, unknown> = { ...data };
       if (typeof normalized.id === "number") {
         normalized.id = 0;
       }

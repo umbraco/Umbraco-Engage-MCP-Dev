@@ -1,6 +1,9 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type ReferralGroupDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { postReferralGroupBody } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type { z } from "zod";
 
 export const TEST_REFERRAL_GROUP_NAME = "_Test Referral Group";
@@ -44,10 +47,10 @@ export class ReferralGroupBuilder {
     const validated = postReferralGroupBody.parse(this.model);
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postReferralGroup(
+    const response = (await client.postReferralGroup(
       validated,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<ReferralGroupDtoModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create referral group: HTTP ${response.status} ${JSON.stringify(response.data)}`,

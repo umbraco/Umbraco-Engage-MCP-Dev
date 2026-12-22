@@ -1,7 +1,6 @@
 import {
   setupTestEnvironment,
   createMockRequestHandlerExtra,
-  createSnapshotResult,
 } from "./setup.js";
 import tool from "../get/get-profile-details.js";
 
