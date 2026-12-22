@@ -1,5 +1,8 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import {
+  getUmbracoEngageManagementAPI,
+  type AnnotationModel as AnnotationResponseModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 
 export const TEST_ANNOTATION_PREFIX = "_Test Annotation";
 
@@ -44,10 +47,10 @@ export class AnnotationBuilder {
 
   async create(): Promise<this> {
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postAnnotations(
+    const response = (await client.postAnnotations(
       this.model,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<AnnotationResponseModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create annotation: HTTP ${response.status} ${JSON.stringify(response.data)}`,

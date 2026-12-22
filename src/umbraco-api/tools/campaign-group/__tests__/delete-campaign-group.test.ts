@@ -24,7 +24,7 @@ describe("delete-campaign-group", () => {
     expect(result.isError).toBeFalsy();
 
     const all = await CampaignGroupTestHelper.listAll();
-    expect(all.some((item: any) => item.unique === id)).toBe(false);
+    expect(all.some((item) => item.unique === id)).toBe(false);
   });
 
   it("is idempotent when deleting a non-existent id", async () => {

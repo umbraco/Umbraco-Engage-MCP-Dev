@@ -1,6 +1,9 @@
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type SegmentDtoModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { postSegmentsBody } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type { z } from "zod";
 
 export const TEST_SEGMENT_NAME_PREFIX = "_Test Segment";
@@ -64,10 +67,10 @@ export class SegmentsBuilder {
     const validated = postSegmentsBody.parse(this.model);
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postSegments(
+    const response = (await client.postSegments(
       validated,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<SegmentDtoModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create segment: HTTP ${response.status} ${JSON.stringify(response.data)}`,

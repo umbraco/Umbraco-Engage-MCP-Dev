@@ -5,6 +5,8 @@ const config: JestConfigWithTsJest = {
   preset: "ts-jest/presets/js-with-ts-esm",
   testEnvironment: "node",
   reporters: ["default", "<rootDir>/jest-failure-reporter.ts"],
+  // Splits CI's --shard runs by test group and recorded duration; no effect without --shard.
+  testSequencer: "<rootDir>/scripts/ci/jest-shard-sequencer.mjs",
   maxWorkers: 1,
   extensionsToTreatAsEsm: [".ts"],
   moduleNameMapper: {

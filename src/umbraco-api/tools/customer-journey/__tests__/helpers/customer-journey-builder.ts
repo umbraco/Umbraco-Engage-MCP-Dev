@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { getUmbracoEngageManagementAPI } from "../../../../api/generated/umbracoEngageManagementApi.js";
+import {
+  getUmbracoEngageManagementAPI,
+  type SaveCustomerJourneyResponseModel,
+} from "../../../../api/generated/umbracoEngageManagementApi.js";
 import { postCustomerJourneyBody } from "../../../../api/generated/umbracoEngageManagementApi.zod.js";
-import { CAPTURE_RAW_HTTP_RESPONSE } from "@umbraco-cms/mcp-server-sdk";
+import { CAPTURE_RAW_HTTP_RESPONSE, type HttpResponse } from "@umbraco-cms/mcp-server-sdk";
 import type { z } from "zod";
 
 export const TEST_CUSTOMER_JOURNEY_TITLE_PREFIX = "_Test Customer Journey";
@@ -41,10 +44,10 @@ export class CustomerJourneyBuilder {
     const validated = postCustomerJourneyBody.parse(this.model);
 
     const client = getUmbracoEngageManagementAPI();
-    const response: any = await client.postCustomerJourney(
+    const response = (await client.postCustomerJourney(
       validated,
       CAPTURE_RAW_HTTP_RESPONSE,
-    );
+    )) as HttpResponse<SaveCustomerJourneyResponseModel>;
     if (response.status >= 400) {
       throw new Error(
         `Failed to create customer journey: HTTP ${response.status} ${JSON.stringify(response.data)}`,
