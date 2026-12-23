@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   request, and an empty initialize response gets a 502 instead of leaving the client waiting.
 - Tested against Umbraco Engage 19.0.1 (was 19.0.0). Umbraco Engage 19.0.0-rc2 is still the minimum.
 
+### Fixed
+
+- Credentials set only in an `--env` file now work, for the Engage tools and for the chained CMS server.
+  Before, tool calls failed with "UmbracoFetch not initialized" and the CMS server didn't start.
+
 ## [19.0.0] - 2026-12-10
 
 First stable release on the Umbraco 19 line. It requires Umbraco 19 and Umbraco Engage 19.
